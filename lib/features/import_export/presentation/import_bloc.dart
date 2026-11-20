@@ -228,12 +228,16 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
   ) async {
     if (state.step != ImportStep.preview) return;
     emit(state.copyWith(step: ImportStep.running));
+    var step = 'backup';
     try {
       // Automatic pre-import backup (spec 3.3).
       await _backups.saveOnDevice(await _backups.create());
+      step = 'import';
       final report = await _import.run(state.draft!);
+      await _import.recordFailure(null);
       emit(state.copyWith(step: ImportStep.report, report: report));
-    } catch (_) {
+    } catch (e) {
+      await _import.recordFailure(e, step: step);
       emit(
         state.copyWith(
           step: ImportStep.preview,

@@ -42,7 +42,11 @@ enum SettingKey {
   tourDone('false'),
 
   /// Accounts listed most-used first (true) or in the user's drag order.
-  accountsByUse('true');
+  accountsByUse('true'),
+
+  /// Why the last import failed ("UTC time · step · rule"), for the
+  /// "Contact us" report; empty once an import succeeds. Device-only.
+  lastImportError('');
 
   const SettingKey(this.defaultValue);
 
@@ -71,6 +75,7 @@ enum SettingKey {
     country => 'country',
     tourDone => 'tour_done',
     accountsByUse => 'accounts_by_use',
+    lastImportError => 'last_import_error',
   };
 
   /// Settings that describe this phone, not the user's data: a restore
@@ -84,5 +89,6 @@ enum SettingKey {
     lockFailures,
     lockUntil,
     driveAccount,
+    lastImportError,
   };
 }

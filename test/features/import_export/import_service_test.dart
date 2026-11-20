@@ -1,9 +1,11 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:khaata_digital/core/db/app_database.dart';
 import 'package:khaata_digital/core/money/currency.dart';
 import 'package:khaata_digital/features/accounts/domain/account_type.dart';
+import 'package:khaata_digital/features/categories/domain/category_kind.dart';
 import 'package:khaata_digital/features/import_export/data/csv_mapper.dart';
 import 'package:khaata_digital/features/import_export/data/export_service.dart';
 import 'package:khaata_digital/features/import_export/data/import_service.dart';
@@ -11,7 +13,9 @@ import 'package:khaata_digital/features/import_export/data/spreadsheet_codec.dar
 import 'package:khaata_digital/features/import_export/domain/exchange_record.dart';
 import 'package:khaata_digital/features/import_export/domain/exporter.dart';
 import 'package:khaata_digital/features/import_export/domain/import_plan.dart';
+import 'package:khaata_digital/features/settings/domain/setting_key.dart';
 import 'package:khaata_digital/features/transactions/domain/entry_query.dart';
+import 'package:khaata_digital/features/transactions/domain/transaction_type.dart';
 
 import '../../helpers/test_db.dart';
 import '../../helpers/test_repos.dart';
@@ -152,6 +156,110 @@ void main() {
           ImportRole.account,
         );
       });
+    });
+  });
+
+  test('rows Kharcha cannot store are skipped; the rest imports', () async {
+    final long = 'Very long category name ' * 5;
+    final file = SpreadsheetCodec.encodeCsv([
+      [
+        'Voucher Type',
+        'Voucher Date',
+        'Voucher Amount',
+        'Category Name',
+        'Account Name',
+        'Tags',
+      ],
+      ['Expense', '01/09/2026', '-100', 'Food', 'Cash', ''],
+      ['Expense', '01/09/2026', '0', 'Food', 'Cash', ''],
+      ['Transfer', '02/09/2026', '500', '', 'Cash', ''],
+      ['Transfer', '02/09/2026', '-500', '', 'Cash', ''],
+      ['Expense', '03/09/2026', '-40', 'Food', '', ''],
+      ['Expense', '04/09/2026', '-60', long, 'Cash', 'x' * 90],
+    ]);
+    final d = await draft(file);
+    expect(d.warnings.map((w) => (w.row, w.kind)), [
+      (3, ExchangeWarningKind.zeroAmount),
+      (6, ExchangeWarningKind.noAccount),
+    ]);
+
+    final report = await importer.run(d);
+    expect(report.imported, 3);
+    expect(report.skipped.single.reason, ImportSkip.sameAccount);
+    expect(report.skipped.single.lines, [4, 5]);
+    final balances = await accountBalances(db);
+    expect(balances['Cash'], -16000);
+    expect(balances['No Account'], -4000);
+    final names = [for (final c in await db.categoriesDao.active()) c.name];
+    expect(names, contains(ImportService.fitName(long)));
+    expect(ImportService.fitName(long).length, lessThanOrEqualTo(80));
+
+    // Re-importing skips everything that went in.
+    expect(
+      (await draft(file)).newCount,
+      1,
+      reason: 'only the same-account pair',
+    );
+  });
+
+  test('fitName cuts to 80 and never splits an emoji', () {
+    expect(ImportService.fitName('Cash'), 'Cash');
+    final cut = ImportService.fitName('${'a' * 79}😀b');
+    expect(cut, 'a' * 79);
+  });
+
+  group('why an import failed, for support', () {
+    Future<Object> failure(Future<void> Function() op) async {
+      try {
+        await op();
+      } catch (e) {
+        return e;
+      }
+      fail('expected a failure');
+    }
+
+    test('names the broken rule, never the data', () async {
+      final cash = (await db.accountsDao.balances()).first.account.id;
+      final check = await failure(
+        () => db.transactionsDao.add(
+          TransactionsCompanion.insert(
+            type: TransactionType.expense,
+            amountMinor: 0,
+            currencyCode: 'PKR',
+            accountId: cash,
+            occurredAt: DateTime.utc(2026, 9),
+            note: const Value('Secret note'),
+          ),
+        ),
+      );
+      final tooLong = await failure(
+        () => db.categoriesDao.create(
+          name: 'Secret ' * 20,
+          kind: CategoryKind.expense,
+        ),
+      );
+
+      final reasons = [
+        ImportService.failureReason(check),
+        ImportService.failureReason(tooLong),
+        ImportService.failureReason(const FormatException('Secret cell')),
+      ];
+      expect(reasons[0], contains('CHECK constraint failed: amount_minor > 0'));
+      expect(reasons[1], 'name: Must at most be 80 characters long.');
+      expect(reasons[2], 'FormatException');
+      for (final r in reasons) {
+        expect(r, isNot(contains('Secret')));
+      }
+    });
+
+    test('is kept for the report and cleared by a success', () async {
+      Future<String> stored() =>
+          db.settingsDao.read(SettingKey.lastImportError);
+
+      await importer.recordFailure(const FormatException('x'), step: 'backup');
+      expect(await stored(), endsWith(' · backup · FormatException'));
+      await importer.recordFailure(null);
+      expect(await stored(), '');
     });
   });
 

@@ -56,6 +56,10 @@ abstract final class HkColumns {
   ];
 
   static const noCategory = 'No Category';
+
+  /// Where a row with no account name goes: Hysab Kytab's own name for
+  /// entries without an account.
+  static const noAccount = 'No Account';
   static const expense = 'Expense';
   static const income = 'Income';
   static const transfer = 'Transfer';
@@ -204,9 +208,23 @@ abstract final class HkSheet {
             cells.join(' | '),
           ),
         );
-      } else {
-        parsed.add(row);
+        continue;
       }
+      // Hysab Kytab allows both; Kharcha can't store either as it stands.
+      if (row.amount.isZero) {
+        warnings.add(ExchangeWarning(i + 1, ExchangeWarningKind.zeroAmount));
+        continue;
+      }
+      if (col.get(cells, HkColumns.account).isEmpty) {
+        warnings.add(
+          ExchangeWarning(
+            i + 1,
+            ExchangeWarningKind.noAccount,
+            HkColumns.noAccount,
+          ),
+        );
+      }
+      parsed.add(row);
     }
 
     final records = <ExchangeRecord>[];
@@ -390,7 +408,9 @@ class _Row {
       day: get(HkColumns.date),
       at: at,
       amount: amount,
-      account: get(HkColumns.account),
+      account: get(HkColumns.account).isEmpty
+          ? HkColumns.noAccount
+          : get(HkColumns.account),
       note: note,
       category:
           category.isEmpty ||

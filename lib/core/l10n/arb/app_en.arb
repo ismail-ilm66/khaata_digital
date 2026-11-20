@@ -501,6 +501,25 @@
       }
     }
   },
+  "warnZeroAmount": "Row {row}: an amount of 0, so it's skipped",
+  "@warnZeroAmount": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      }
+    }
+  },
+  "warnNoAccount": "Row {row}: no account name, so it's put in {account}",
+  "@warnNoAccount": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
   "namesTitle": "Accounts and people",
   "namesHint": "Hysab Kytab keeps people as accounts. Mark who's a person and their transfers become udhaar.",
   "roleAccount": "Account",
@@ -533,6 +552,14 @@
   },
   "skipPersonAdjustment": "Row {row}: an unpaired transfer on a person isn't imported",
   "@skipPersonAdjustment": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      }
+    }
+  },
+  "skipSameAccount": "Row {row}: a transfer from an account to itself isn't imported",
+  "@skipSameAccount": {
     "placeholders": {
       "row": {
         "type": "int"

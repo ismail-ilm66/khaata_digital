@@ -339,4 +339,27 @@ void main() {
     expect(result.records, hasLength(1));
     expect(result.warnings.single.kind, ExchangeWarningKind.unreadableRow);
   });
+
+  test('skips amounts of 0; a row with no account goes to No Account', () {
+    final result = HkSheet.read([
+      ['Voucher Type', 'Voucher Date', 'Voucher Amount', 'Account Name'],
+      ['Expense', '01/01/2026', '0.00', 'Cash'],
+      ['Expense', '01/01/2026', '-0.001', 'Cash'], // rounds to 0
+      ['Transfer', '02/01/2026', '0', 'Bank'],
+      ['Transfer', '02/01/2026', '-0', 'Cash'],
+      ['Expense', '03/01/2026', '-10.0', ''],
+    ]);
+    expect(result.records.single.account, HkColumns.noAccount);
+    expect(result.records.single.amount, rs('10'));
+    expect(result.lines, [
+      [6],
+    ]);
+    expect(result.warnings.map((w) => (w.row, w.kind, w.detail)), [
+      (2, ExchangeWarningKind.zeroAmount, ''),
+      (3, ExchangeWarningKind.zeroAmount, ''),
+      (4, ExchangeWarningKind.zeroAmount, ''),
+      (5, ExchangeWarningKind.zeroAmount, ''),
+      (6, ExchangeWarningKind.noAccount, 'No Account'),
+    ]);
+  });
 }

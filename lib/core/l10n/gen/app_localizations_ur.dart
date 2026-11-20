@@ -1133,6 +1133,16 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
+  String warnZeroAmount(int row) {
+    return 'قطار $row: رقم 0 ہے، چھوڑ دی گئی';
+  }
+
+  @override
+  String warnNoAccount(int row, String account) {
+    return 'قطار $row: اکاؤنٹ کا نام نہیں، $account میں رکھی گئی';
+  }
+
+  @override
   String get namesTitle => 'اکاؤنٹس اور لوگ';
 
   @override
@@ -1195,6 +1205,11 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String skipPersonAdjustment(int row) {
     return 'قطار $row: کسی شخص پر بغیر جوڑ کی منتقلی امپورٹ نہیں ہوئی';
+  }
+
+  @override
+  String skipSameAccount(int row) {
+    return 'قطار $row: ایک ہی اکاؤنٹ سے اسی اکاؤنٹ میں منتقلی امپورٹ نہیں ہوئی';
   }
 
   @override

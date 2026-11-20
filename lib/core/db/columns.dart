@@ -46,6 +46,10 @@ mixin Sortable on Entity {
   IntColumn get sortOrder => integer().withDefault(const Constant(0))();
 }
 
+/// The longest name an account, category, person, tag or event may have
+/// (kept a literal in [Named] for drift's code generator).
+const int nameMaxLength = 80;
+
 mixin Named on Entity {
   TextColumn get name => text().withLength(min: 1, max: 80)();
 }

@@ -382,6 +382,8 @@ class _Preview extends StatelessWidget {
       switch (w.kind) {
         ExchangeWarningKind.unreadableRow => l.warnUnreadable(w.row),
         ExchangeWarningKind.unpairedTransfer => l.warnUnpaired(w.row, w.detail),
+        ExchangeWarningKind.zeroAmount => l.warnZeroAmount(w.row),
+        ExchangeWarningKind.noAccount => l.warnNoAccount(w.row, w.detail),
       };
 }
 
@@ -478,6 +480,7 @@ class _Report extends StatelessWidget {
                     ImportSkip.personAdjustment => l.skipPersonAdjustment(
                       s.lines.first,
                     ),
+                    ImportSkip.sameAccount => l.skipSameAccount(s.lines.first),
                   }, style: context.text.bodySmall),
               ],
             ),

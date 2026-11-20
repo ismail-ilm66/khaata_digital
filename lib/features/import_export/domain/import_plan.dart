@@ -139,6 +139,9 @@ enum ImportSkip {
 
   /// An unpaired transfer row on a person (no account to move).
   personAdjustment,
+
+  /// A transfer from an account to itself, which moves no money.
+  sameAccount,
 }
 
 /// The outcome shown on the import report screen (spec 3.3).

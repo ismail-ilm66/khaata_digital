@@ -3,6 +3,7 @@ import 'dart:isolate';
 
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
+import 'package:drift/native.dart' show SqliteException;
 import 'package:injectable/injectable.dart';
 
 import '../../../core/db/app_database.dart';
@@ -11,6 +12,7 @@ import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../accounts/domain/account_presets.dart';
 import '../../categories/domain/category_kind.dart';
+import '../../settings/domain/setting_key.dart';
 import '../../transactions/domain/transaction_type.dart';
 import '../domain/exchange_record.dart';
 import '../domain/import_plan.dart';
@@ -99,7 +101,7 @@ class ImportService {
     return {
       for (final r in rows.skip(1))
         if (r.length > opening && r[title].trim().isNotEmpty)
-          r[title].trim(): ?Money.parse(
+          fitName(r[title].trim()): ?Money.parse(
             r[opening],
             cur >= 0 && r.length > cur && r[cur].trim().isNotEmpty
                 ? Currency.of(r[cur].trim())
@@ -109,13 +111,23 @@ class ImportService {
     };
   }
 
+  /// [name] cut to the database's [nameMaxLength], never mid-character.
+  /// Longer names would stop the whole import.
+  static String fitName(String name) {
+    if (name.length <= nameMaxLength) return name;
+    var end = nameMaxLength;
+    // Don't split a surrogate pair (an emoji, say).
+    if (name.codeUnitAt(end - 1) & 0xFC00 == 0xD800) end--;
+    return name.substring(0, end).trim();
+  }
+
   Future<ImportDraft> _draft(
     ImportFormat format,
     ExchangeResult result,
     List<List<String>> rows,
     Map<String, Money> openings,
   ) async {
-    final records = result.records;
+    final records = [for (final r in result.records) r.mapNames(fitName)];
     final hashes = fingerprints(rows, result.lines);
 
     // Already imported, or (Kharcha files) already here by id.
@@ -248,6 +260,38 @@ class ImportService {
   /// Imports every new record of [draft] (with its roles) atomically.
   Future<ImportReport> run(ImportDraft draft) =>
       _db.transaction(() => _Writer(_db, draft).run());
+
+  // ── Support ───────────────────────────────────────────────────────────
+
+  /// Keeps why an import failed during [step] for the "Contact us" report;
+  /// a null [error] (a later success) clears it. Never throws: it runs
+  /// while handling another failure.
+  Future<void> recordFailure(Object? error, {String step = 'import'}) async {
+    try {
+      await _db.settingsDao.write(
+        SettingKey.lastImportError,
+        error == null
+            ? ''
+            : '${DateTime.now().toUtc().toIso8601String()} · $step · '
+                  '${failureReason(error)}',
+      );
+    } catch (_) {}
+  }
+
+  /// The rule an import broke, without the user's data: SQLite's message
+  /// names the constraint, drift's lists only the fields and limits. Other
+  /// errors give just their type, as their messages may quote the file.
+  static String failureReason(Object error) {
+    final reason = switch (error) {
+      final SqliteException e => '${e.extendedResultCode} ${e.message}',
+      final InvalidDataException e => [
+        for (final MapEntry(key: meta, value: result) in e.errors.entries)
+          '${meta.dartGetterName}: ${result.message}',
+      ].join('; '),
+      _ => '${error.runtimeType}',
+    };
+    return reason.length <= 300 ? reason : reason.substring(0, 300);
+  }
 }
 
 /// One import run, inside a database transaction.
@@ -400,6 +444,10 @@ class _Writer {
       );
     }
     if (r.type == TransactionType.transfer) {
+      // Same name, any case: the same account, so nothing would move.
+      if (r.account.toLowerCase() == r.toAccount!.toLowerCase()) {
+        return ImportSkip.sameAccount;
+      }
       final fromPerson = _role(r.account) == ImportRole.person;
       final toPerson = _role(r.toAccount!) == ImportRole.person;
       if (fromPerson && toPerson) return ImportSkip.betweenPeople;

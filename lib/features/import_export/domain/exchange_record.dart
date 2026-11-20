@@ -65,6 +65,25 @@ class ExchangeRecord extends Equatable {
     events,
   ];
 
+  /// The same record with every name (accounts, category, person, tags,
+  /// events) passed through [f].
+  ExchangeRecord mapNames(String Function(String) f) => ExchangeRecord(
+    id: id,
+    type: type,
+    at: at,
+    amount: amount,
+    account: f(account),
+    toAccount: toAccount == null ? null : f(toAccount!),
+    toAmount: toAmount,
+    fxRateMicros: fxRateMicros,
+    category: category == null ? null : f(category!),
+    person: person == null ? null : f(person!),
+    note: note,
+    place: place,
+    tags: [for (final t in tags) f(t)],
+    events: [for (final e in events) f(e)],
+  );
+
   @override
   String toString() =>
       'ExchangeRecord($type $at $amount $account→$toAccount '
@@ -89,6 +108,12 @@ enum ExchangeWarningKind {
 
   /// A row that couldn't be read (bad date or amount); skipped.
   unreadableRow,
+
+  /// A row for an amount of 0; skipped, as it moves no money.
+  zeroAmount,
+
+  /// A row with no account name; kept in the account named in the detail.
+  noAccount,
 }
 
 class ExchangeResult extends Equatable {

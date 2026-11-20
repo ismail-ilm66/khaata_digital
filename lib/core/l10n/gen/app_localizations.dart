@@ -2072,6 +2072,18 @@ abstract class AppLocalizations {
   /// **'Row {row}: a transfer with no matching row, kept as an adjustment on {account}'**
   String warnUnpaired(int row, String account);
 
+  /// No description provided for @warnZeroAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}: an amount of 0, so it\'s skipped'**
+  String warnZeroAmount(int row);
+
+  /// No description provided for @warnNoAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}: no account name, so it\'s put in {account}'**
+  String warnNoAccount(int row, String account);
+
   /// No description provided for @namesTitle.
   ///
   /// In en, this message translates to:
@@ -2173,6 +2185,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Row {row}: an unpaired transfer on a person isn\'t imported'**
   String skipPersonAdjustment(int row);
+
+  /// No description provided for @skipSameAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}: a transfer from an account to itself isn\'t imported'**
+  String skipSameAccount(int row);
 
   /// No description provided for @importNothingNew.
   ///

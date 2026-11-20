@@ -1138,6 +1138,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String warnZeroAmount(int row) {
+    return 'Row $row: an amount of 0, so it\'s skipped';
+  }
+
+  @override
+  String warnNoAccount(int row, String account) {
+    return 'Row $row: no account name, so it\'s put in $account';
+  }
+
+  @override
   String get namesTitle => 'Accounts and people';
 
   @override
@@ -1200,6 +1210,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String skipPersonAdjustment(int row) {
     return 'Row $row: an unpaired transfer on a person isn\'t imported';
+  }
+
+  @override
+  String skipSameAccount(int row) {
+    return 'Row $row: a transfer from an account to itself isn\'t imported';
   }
 
   @override
