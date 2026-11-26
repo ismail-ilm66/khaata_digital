@@ -584,7 +584,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get choosePerson => 'Choose a person';
 
   @override
-  String get noPeople => 'No udhaar yet';
+  String get noPeople => 'No loans yet';
 
   @override
   String get noPeopleBody => 'Add someone you lend to or borrow from.';
@@ -633,10 +633,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settleUp => 'Settle up';
 
   @override
-  String get typeUdhaar => 'Udhaar';
+  String get typeUdhaar => 'Loan';
 
   @override
-  String get saveUdhaar => 'Save udhaar';
+  String get saveUdhaar => 'Save loan';
 
   @override
   String duplicatePersonName(String name) {
@@ -1189,7 +1189,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get namesHint =>
-      'Hysab Kytab keeps people as accounts. Mark who\'s a person and their transfers become udhaar.';
+      'Hysab Kytab keeps people as accounts. Mark who\'s a person and their transfers become loans.';
 
   @override
   String get roleAccount => 'Account';
@@ -1555,7 +1555,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourAddBody =>
-      'Tap + to record money you spend or earn, a transfer between your accounts, or udhaar you give or get back.';
+      'Tap + to record money you spend or earn, a transfer between your accounts, or a loan you give or get back.';
 
   @override
   String get tourSummaryTitle => 'Your month at a glance';
@@ -1588,7 +1588,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourMoreBody =>
-      'Budgets, People (udhaar), backups and settings. You can replay this tour from here anytime.';
+      'Budgets, People (loans), backups and settings. You can replay this tour from here anytime.';
 
   @override
   String get skip => 'Skip';
@@ -1770,7 +1770,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get splitHint =>
-      'Your share is saved as an expense. Each person\'s share is saved as udhaar you gave.';
+      'Your share is saved as an expense. Each person\'s share is saved as a loan you gave.';
 
   @override
   String get splitYou => 'You';

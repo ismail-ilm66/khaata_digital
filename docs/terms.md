@@ -6,7 +6,7 @@ These terms apply when you use Kharcha, a personal expense tracker. By installin
 
 ## The app
 
-Kharcha is free. You don't need an account. It helps you keep track of your own spending, income, budgets and udhaar. It is a record-keeping tool. It is not a bank, a payment service or financial, tax or legal advice.
+Kharcha is free. You don't need an account. It helps you keep track of your own spending, income, budgets and loans with friends and family. It is a record-keeping tool. It is not a bank, a payment service or financial, tax or legal advice.
 
 ## Your data is your responsibility
 

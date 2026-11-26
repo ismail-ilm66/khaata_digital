@@ -1127,7 +1127,7 @@ abstract class AppLocalizations {
   /// No description provided for @noPeople.
   ///
   /// In en, this message translates to:
-  /// **'No udhaar yet'**
+  /// **'No loans yet'**
   String get noPeople;
 
   /// No description provided for @noPeopleBody.
@@ -1223,13 +1223,13 @@ abstract class AppLocalizations {
   /// No description provided for @typeUdhaar.
   ///
   /// In en, this message translates to:
-  /// **'Udhaar'**
+  /// **'Loan'**
   String get typeUdhaar;
 
   /// No description provided for @saveUdhaar.
   ///
   /// In en, this message translates to:
-  /// **'Save udhaar'**
+  /// **'Save loan'**
   String get saveUdhaar;
 
   /// No description provided for @duplicatePersonName.
@@ -2165,7 +2165,7 @@ abstract class AppLocalizations {
   /// No description provided for @namesHint.
   ///
   /// In en, this message translates to:
-  /// **'Hysab Kytab keeps people as accounts. Mark who\'s a person and their transfers become udhaar.'**
+  /// **'Hysab Kytab keeps people as accounts. Mark who\'s a person and their transfers become loans.'**
   String get namesHint;
 
   /// No description provided for @roleAccount.
@@ -2801,7 +2801,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourAddBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap + to record money you spend or earn, a transfer between your accounts, or udhaar you give or get back.'**
+  /// **'Tap + to record money you spend or earn, a transfer between your accounts, or a loan you give or get back.'**
   String get tourAddBody;
 
   /// No description provided for @tourSummaryTitle.
@@ -2855,7 +2855,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourMoreBody.
   ///
   /// In en, this message translates to:
-  /// **'Budgets, People (udhaar), backups and settings. You can replay this tour from here anytime.'**
+  /// **'Budgets, People (loans), backups and settings. You can replay this tour from here anytime.'**
   String get tourMoreBody;
 
   /// No description provided for @skip.
@@ -3161,7 +3161,7 @@ abstract class AppLocalizations {
   /// No description provided for @splitHint.
   ///
   /// In en, this message translates to:
-  /// **'Your share is saved as an expense. Each person\'s share is saved as udhaar you gave.'**
+  /// **'Your share is saved as an expense. Each person\'s share is saved as a loan you gave.'**
   String get splitHint;
 
   /// No description provided for @splitYou.

@@ -156,7 +156,7 @@ void main() {
     await pumpApp(t);
     await t.tap(find.bySemanticsLabel('Add'));
     await t.pumpAndSettle();
-    await t.tap(find.text('Udhaar'));
+    await t.tap(find.text('Loan'));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('personCard')));
     await t.pumpAndSettle();

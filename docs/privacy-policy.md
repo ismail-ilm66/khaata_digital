@@ -14,7 +14,7 @@ Kharcha is a personal expense tracker. It is built so that your financial record
 
 ## What Kharcha stores, and where
 
-Your accounts, entries, budgets, people (udhaar), categories, settings and receipt photos are stored in Kharcha's private storage on your phone. We, the makers of Kharcha, never receive them.
+Your accounts, entries, budgets, people and the loans with them, categories, settings and receipt photos are stored in Kharcha's private storage on your phone. We, the makers of Kharcha, never receive them.
 
 If you turn on app lock, your PIN is stored only as a one-way, salted hash on your phone. Fingerprint and face unlock are handled entirely by your phone's operating system; Kharcha only learns whether the check passed.
 
