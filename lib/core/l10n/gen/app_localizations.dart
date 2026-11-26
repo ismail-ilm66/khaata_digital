@@ -1364,6 +1364,18 @@ abstract class AppLocalizations {
   /// **'Due today'**
   String get reminderTitle;
 
+  /// No description provided for @toPayReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today · To pay'**
+  String get toPayReminderTitle;
+
+  /// No description provided for @toPayRemindTooLate.
+  ///
+  /// In en, this message translates to:
+  /// **'This morning\'s reminder time has passed'**
+  String get toPayRemindTooLate;
+
   /// No description provided for @reminderBody.
   ///
   /// In en, this message translates to:

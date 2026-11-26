@@ -18,6 +18,7 @@ extension PlannedPaymentRowMapping on PlannedPaymentRow {
     note: note,
     paidAt: paidAt,
     transactionId: transactionId,
+    remind: remind,
   );
 }
 
@@ -48,6 +49,7 @@ class ToPayRepositoryImpl implements ToPayRepository {
         categoryId: Value(draft.categoryId),
         dueOn: Value(draft.dueOn?.toStorage()),
         note: Value(draft.note.trim()),
+        remind: Value(draft.remind && draft.dueOn != null),
       ),
     );
   }
@@ -64,6 +66,7 @@ class ToPayRepositoryImpl implements ToPayRepository {
         categoryId: Value(draft.categoryId),
         dueOn: Value(draft.dueOn?.toStorage()),
         note: Value(draft.note.trim()),
+        remind: Value(draft.remind && draft.dueOn != null),
       ),
     );
   }

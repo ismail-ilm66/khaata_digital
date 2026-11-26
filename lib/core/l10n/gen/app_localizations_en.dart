@@ -710,6 +710,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reminderTitle => 'Due today';
 
   @override
+  String get toPayReminderTitle => 'Due today · To pay';
+
+  @override
+  String get toPayRemindTooLate => 'This morning\'s reminder time has passed';
+
+  @override
   String reminderBody(String what, String amount) {
     return '$what · $amount';
   }

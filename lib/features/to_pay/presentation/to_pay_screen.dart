@@ -15,6 +15,7 @@ import '../../../core/widgets/section.dart';
 import '../../../core/widgets/surface_card.dart';
 import '../../../core/widgets/watch.dart';
 import '../../categories/domain/category.dart';
+import '../../recurring/domain/recurring_rule.dart';
 import '../domain/planned_payment.dart';
 import 'to_pay_sheet.dart';
 import 'to_pay_widgets.dart';
@@ -33,6 +34,15 @@ class ToPayScreen extends StatelessWidget {
     if (result is ToPaySaved) {
       await getIt<ToPayRepository>().add(result.draft);
       await Haptics.success();
+      await _askToNotify(result.draft);
+    }
+  }
+
+  /// A reminder needs the OS's permission; asked when one is first saved
+  /// (the OS asks only once).
+  static Future<void> _askToNotify(PlannedPaymentDraft draft) async {
+    if (draft.remind && draft.dueOn != null) {
+      await getIt<ReminderScheduler>().requestPermission();
     }
   }
 
@@ -55,6 +65,7 @@ class ToPayScreen extends StatelessWidget {
         return;
       case ToPaySaved(:final draft):
         await repo.update(item.id, draft);
+        if (!item.remind) await _askToNotify(draft);
       case ToPayMarkedPaid():
         await repo.markPaid(item.id);
         messenger.undo(

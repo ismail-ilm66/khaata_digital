@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -11,6 +12,7 @@ import '../../../core/l10n/gen/app_localizations.dart';
 import '../../../core/money/money_format.dart';
 import '../../settings/domain/setting_key.dart';
 import '../../settings/domain/settings_repository.dart';
+import '../../to_pay/domain/planned_payment.dart';
 import '../domain/recurring_rule.dart';
 
 /// When a rule's bill reminder should fire: 9 am on the due day, or right
@@ -25,18 +27,34 @@ DateTime? reminderTimeFor(RecurringRule rule, DateTime now) {
   return soon.isBefore(due) ? soon : due;
 }
 
+/// When a To pay item's reminder should fire: 9 am on its due day. Null
+/// when it doesn't remind, or that morning has passed (it shows in red in
+/// the app instead).
+DateTime? toPayReminderTimeFor(PlannedPayment item, DateTime now) {
+  final due = item.dueOn;
+  if (!item.remind || item.isPaid || due == null) return null;
+  final morning = DateTime(due.year, due.month, due.day, 9);
+  return morning.isAfter(now) ? morning : null;
+}
+
 /// Stable notification id per rule.
 int reminderIdFor(String ruleId) => ruleId.hashCode & 0x7fffffff;
 
-/// Bill reminders via local notifications — no server, no network.
+/// Stable notification id per To pay item.
+int toPayReminderIdFor(String itemId) => 'toPay:$itemId'.hashCode & 0x7fffffff;
+
+/// Bill reminders (recurring rules and To pay) via local notifications —
+/// no server, no network.
 class LocalReminderScheduler implements ReminderScheduler {
   LocalReminderScheduler(
     this._plugin,
     this._l10n, {
     DateTime Function()? now,
     DateTime? Function(RecurringRule rule, DateTime now)? timeFor,
+    DateTime? Function(PlannedPayment item, DateTime now)? toPayTimeFor,
   }) : _now = now ?? DateTime.now,
-       _timeFor = timeFor ?? reminderTimeFor;
+       _timeFor = timeFor ?? reminderTimeFor,
+       _toPayTimeFor = toPayTimeFor ?? toPayReminderTimeFor;
 
   final FlutterLocalNotificationsPlugin _plugin;
 
@@ -48,6 +66,7 @@ class LocalReminderScheduler implements ReminderScheduler {
   /// When to fire for a rule; [reminderTimeFor] in the app. The on-device
   /// integration test swaps in "a few seconds from now".
   final DateTime? Function(RecurringRule rule, DateTime now) _timeFor;
+  final DateTime? Function(PlannedPayment item, DateTime now) _toPayTimeFor;
 
   static const _channel = AndroidNotificationDetails(
     'bill_reminders',
@@ -58,6 +77,13 @@ class LocalReminderScheduler implements ReminderScheduler {
   );
 
   static bool _ready = false;
+
+  /// Taps, buffered until the app listens (a tap can launch the app).
+  static final StreamController<ReminderKind> _taps = StreamController();
+
+  static void _tapped(String? payload) => _taps.add(
+    ReminderKind.values.asNameMap()[payload] ?? ReminderKind.recurring,
+  );
 
   /// Plugin + timezone setup; safe to call more than once.
   static Future<void> init(FlutterLocalNotificationsPlugin plugin) async {
@@ -78,9 +104,17 @@ class LocalReminderScheduler implements ReminderScheduler {
           requestSoundPermission: false,
         ),
       ),
+      onDidReceiveNotificationResponse: (r) => _tapped(r.payload),
     );
     _ready = true;
+    final launch = await plugin.getNotificationAppLaunchDetails();
+    if (launch?.didNotificationLaunchApp ?? false) {
+      _tapped(launch!.notificationResponse?.payload);
+    }
   }
+
+  @override
+  Stream<ReminderKind> get opened => _taps.stream;
 
   @override
   Future<bool> requestPermission() async {
@@ -101,28 +135,76 @@ class LocalReminderScheduler implements ReminderScheduler {
         false;
   }
 
+  /// Cancels the scheduled reminders of [kind]. Ones from before To pay
+  /// reminders existed carry no payload: those were recurring.
+  Future<void> _cancel(ReminderKind kind) async {
+    for (final p in await _plugin.pendingNotificationRequests()) {
+      final of = ReminderKind.values.asNameMap()[p.payload];
+      if ((of ?? ReminderKind.recurring) == kind) {
+        await _plugin.cancel(id: p.id);
+      }
+    }
+  }
+
+  Future<void> _schedule(
+    ReminderKind kind, {
+    required int id,
+    required DateTime at,
+    required String title,
+    required String body,
+  }) => _plugin.zonedSchedule(
+    id: id,
+    scheduledDate: tz.TZDateTime.from(at, tz.local),
+    notificationDetails: const NotificationDetails(
+      android: _channel,
+      iOS: DarwinNotificationDetails(),
+    ),
+    androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+    title: title,
+    body: body,
+    payload: kind.name,
+  );
+
   @override
   Future<void> sync(List<RecurringRule> rules) async {
     await init(_plugin);
-    await _plugin.cancelAll();
+    await _cancel(ReminderKind.recurring);
     final l10n = await _l10n();
     final now = _now();
     for (final rule in rules) {
       final at = _timeFor(rule, now);
       if (at == null) continue;
       final t = rule.template;
-      await _plugin.zonedSchedule(
+      await _schedule(
+        ReminderKind.recurring,
         id: reminderIdFor(rule.id),
-        scheduledDate: tz.TZDateTime.from(at, tz.local),
-        notificationDetails: const NotificationDetails(
-          android: _channel,
-          iOS: DarwinNotificationDetails(),
-        ),
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        at: at,
         title: l10n.reminderTitle,
         body: l10n.reminderBody(
           t.note.isNotEmpty ? t.note : l10n.recurringEntry,
           const MoneyFormat().format(t.amount),
+        ),
+      );
+    }
+  }
+
+  @override
+  Future<void> syncToPay(List<PlannedPayment> open) async {
+    await init(_plugin);
+    await _cancel(ReminderKind.toPay);
+    final l10n = await _l10n();
+    final now = _now();
+    for (final item in open) {
+      final at = _toPayTimeFor(item, now);
+      if (at == null) continue;
+      await _schedule(
+        ReminderKind.toPay,
+        id: toPayReminderIdFor(item.id),
+        at: at,
+        title: l10n.toPayReminderTitle,
+        body: l10n.reminderBody(
+          item.title,
+          const MoneyFormat().format(item.amount),
         ),
       );
     }

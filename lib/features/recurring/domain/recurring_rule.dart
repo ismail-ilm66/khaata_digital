@@ -5,6 +5,7 @@ import '../../../core/money/money.dart';
 import '../../transactions/domain/ledger_entry.dart';
 import '../../transactions/domain/transaction_type.dart';
 import 'recurrence.dart';
+import '../../to_pay/domain/planned_payment.dart';
 
 /// The fields a repeating entry copies onto every occurrence.
 class EntryTemplate extends Equatable {
@@ -157,12 +158,25 @@ abstract interface class RecurringRepository {
   Future<int> materializeDue(DateTime now);
 }
 
-/// Schedules the bill-reminder notifications for rules with [remind].
+/// Schedules the bill-reminder notifications: recurring rules with
+/// [RecurringRule.remind], and To pay items that remind. Each kind is
+/// replaced on its own, so syncing one never drops the other.
 abstract interface class ReminderScheduler {
-  /// Replaces all scheduled reminders with one per reminding rule, at its
+  /// Replaces the recurring reminders with one per reminding rule, at its
   /// next occurrence.
   Future<void> sync(List<RecurringRule> rules);
 
+  /// Replaces the To pay reminders with one per open item that reminds and
+  /// has a due date still ahead.
+  Future<void> syncToPay(List<PlannedPayment> open);
+
   /// Asks the OS for permission to notify. True if granted.
   Future<bool> requestPermission();
+
+  /// Which list a tapped reminder belongs to ([ReminderKind]), including
+  /// the one that launched the app.
+  Stream<ReminderKind> get opened;
 }
+
+/// What a reminder is about; a tap opens its list.
+enum ReminderKind { recurring, toPay }

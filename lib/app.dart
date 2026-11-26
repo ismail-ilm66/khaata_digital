@@ -18,6 +18,8 @@ import 'features/security/presentation/lock_cubit.dart';
 import 'features/security/presentation/lock_gate.dart';
 import 'core/router/routes.dart';
 import 'features/onboarding/data/app_start.dart';
+import 'features/recurring/domain/recurring_rule.dart';
+import 'features/to_pay/domain/planned_payment.dart';
 
 class KharchaApp extends StatefulWidget {
   const KharchaApp({super.key});
@@ -41,12 +43,37 @@ class _KharchaAppState extends State<KharchaApp> {
   /// the app locks.
   late final StreamSubscription<AppLockState> _relock;
 
+  /// To pay reminders follow the list: any change (add, edit, paid,
+  /// deleted, a restore) re-schedules them.
+  late final StreamSubscription<void> _toPayReminders;
+
+  /// A tapped reminder opens its list.
+  late final StreamSubscription<ReminderKind> _reminderTaps;
+
   @override
   void initState() {
     super.initState();
     _relock = getIt<LockCubit>().stream
         .where((s) => s.locked)
         .listen((_) => getIt<HideBalanceCubit>().relocked());
+    final reminders = getIt<ReminderScheduler>();
+    _toPayReminders = getIt<ToPayRepository>()
+        .watchOpen()
+        .asyncMap((open) async {
+          try {
+            await reminders.syncToPay(open);
+          } catch (e) {
+            // Notifications are best-effort; the list still shows what's due.
+            debugPrint('Kharcha: To pay reminder sync failed: $e');
+          }
+        })
+        .listen(null);
+    _reminderTaps = reminders.opened.listen(
+      (kind) => _router.push(switch (kind) {
+        ReminderKind.toPay => Routes.toPay,
+        ReminderKind.recurring => Routes.recurring,
+      }),
+    );
     _lifecycle = AppLifecycleListener(
       onResume: () {
         catchUpRecurring();
@@ -58,6 +85,8 @@ class _KharchaAppState extends State<KharchaApp> {
   @override
   void dispose() {
     _relock.cancel();
+    _toPayReminders.cancel();
+    _reminderTaps.cancel();
     _lifecycle.dispose();
     _router.dispose();
     super.dispose();

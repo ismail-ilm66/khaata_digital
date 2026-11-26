@@ -211,6 +211,8 @@
   "stopRepeating": "دہرانا بند کریں",
   "stoppedRepeating": "دہرانا بند ہو گیا",
   "reminderTitle": "آج واجب الادا",
+  "toPayReminderTitle": "آج واجب الادا · ادا کرنا ہے",
+  "toPayRemindTooLate": "آج صبح کی یاد دہانی کا وقت گزر چکا ہے",
   "reminderBody": "{what} · {amount}",
   "recurringEntry": "دہرائی جانے والی ادائیگی",
   "monthStart": "مہینہ شروع ہوتا ہے",

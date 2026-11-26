@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/dates/calendar_day.dart';
+import '../../../core/feedback/haptics.dart';
 import '../../../core/l10n/date_labels.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/context_x.dart';
@@ -68,6 +69,9 @@ class _ToPaySheetState extends State<_ToPaySheet> {
   late String? _categoryId = widget.existing?.categoryId;
   late CalendarDay? _due = widget.existing?.dueOn;
 
+  /// On for a new item; shown (and saved) only with a due date.
+  late bool _remind = widget.existing?.remind ?? true;
+
   @override
   void dispose() {
     _title.dispose();
@@ -108,6 +112,7 @@ class _ToPaySheetState extends State<_ToPaySheet> {
           categoryId: _categoryId,
           dueOn: _due,
           note: _note.text.trim(),
+          remind: _due != null && _remind,
         ),
       ),
     );
@@ -200,6 +205,17 @@ class _ToPaySheetState extends State<_ToPaySheet> {
                 ),
               ],
             ),
+            if (_due case final due?) ...[
+              const SizedBox(height: AppSpacing.m),
+              _RemindRow(
+                at: DateTime(due.year, due.month, due.day, 9),
+                value: _remind,
+                onChanged: (v) {
+                  Haptics.selection();
+                  setState(() => _remind = v);
+                },
+              ),
+            ],
             const SizedBox(height: AppSpacing.m),
             TextField(
               key: const Key('toPayNote'),
@@ -244,6 +260,43 @@ class _ToPaySheetState extends State<_ToPaySheet> {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// "Remind me · 9:00 AM, Fri 28 Nov" with a switch; says so when that
+/// morning has already passed.
+class _RemindRow extends StatelessWidget {
+  const _RemindRow({
+    required this.at,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final DateTime at;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final late = !at.isAfter(DateTime.now());
+    return Material(
+      color: c.surfaceMuted,
+      borderRadius: BorderRadius.circular(AppRadii.m),
+      clipBehavior: Clip.antiAlias,
+      child: SwitchListTile(
+        key: const Key('toPayRemind'),
+        secondary: Icon(AppIcons.reminder.regular, color: c.ink),
+        title: Text(l.remindMe, style: context.text.titleSmall),
+        subtitle: Text(
+          late ? l.toPayRemindTooLate : context.dateTimeLabel(at),
+          style: context.text.bodySmall,
+        ),
+        value: value,
+        onChanged: onChanged,
       ),
     );
   }

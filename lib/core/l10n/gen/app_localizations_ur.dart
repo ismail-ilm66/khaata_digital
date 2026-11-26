@@ -707,6 +707,12 @@ class AppLocalizationsUr extends AppLocalizations {
   String get reminderTitle => 'آج واجب الادا';
 
   @override
+  String get toPayReminderTitle => 'آج واجب الادا · ادا کرنا ہے';
+
+  @override
+  String get toPayRemindTooLate => 'آج صبح کی یاد دہانی کا وقت گزر چکا ہے';
+
+  @override
   String reminderBody(String what, String amount) {
     return '$what · $amount';
   }

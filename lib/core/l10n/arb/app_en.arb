@@ -250,6 +250,8 @@
   "stopRepeating": "Stop repeating",
   "stoppedRepeating": "Stopped repeating",
   "reminderTitle": "Due today",
+  "toPayReminderTitle": "Due today · To pay",
+  "toPayRemindTooLate": "This morning's reminder time has passed",
   "reminderBody": "{what} · {amount}",
   "recurringEntry": "Repeating payment",
   "monthStart": "Month starts on",

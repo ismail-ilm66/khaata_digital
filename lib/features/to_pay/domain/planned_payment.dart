@@ -20,6 +20,7 @@ class PlannedPayment extends Equatable {
     this.note = '',
     this.paidAt,
     this.transactionId,
+    this.remind = false,
   });
 
   final String id;
@@ -32,6 +33,9 @@ class PlannedPayment extends Equatable {
   final String note;
   final DateTime? paidAt;
   final String? transactionId;
+
+  /// A notification at 9 am on [dueOn].
+  final bool remind;
 
   bool get isPaid => paidAt != null;
 
@@ -48,6 +52,7 @@ class PlannedPayment extends Equatable {
     categoryId: categoryId,
     dueOn: dueOn,
     note: note,
+    remind: remind,
   );
 
   /// Totals per currency.
@@ -70,6 +75,7 @@ class PlannedPayment extends Equatable {
     note,
     paidAt,
     transactionId,
+    remind,
   ];
 }
 
@@ -81,6 +87,7 @@ class PlannedPaymentDraft extends Equatable {
     this.categoryId,
     this.dueOn,
     this.note = '',
+    this.remind = false,
   });
 
   final String title;
@@ -89,8 +96,11 @@ class PlannedPaymentDraft extends Equatable {
   final CalendarDay? dueOn;
   final String note;
 
+  /// Only meaningful with a [dueOn].
+  final bool remind;
+
   @override
-  List<Object?> get props => [title, amount, categoryId, dueOn, note];
+  List<Object?> get props => [title, amount, categoryId, dueOn, note, remind];
 }
 
 abstract class ToPayRepository {
