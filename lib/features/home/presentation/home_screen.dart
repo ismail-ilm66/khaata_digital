@@ -144,10 +144,10 @@ class _HomeView extends StatelessWidget {
   }
 }
 
-/// The month at a glance. Spent is the headline; under it, the overall
-/// budget's bar and what's left of it, or income when there's no budget.
-/// Net worth closes the card. Every figure opens what's behind it, and the
-/// arrows step through earlier cycles.
+/// Net worth is the headline. Under the line, the month: what's been spent,
+/// then the overall budget's bar and what's left of it, or income when
+/// there's no budget. Every figure opens what's behind it, and the arrows
+/// step through earlier cycles (net worth stays today's).
 class _SummaryCard extends StatelessWidget {
   const _SummaryCard({required this.state, required this.masked});
 
@@ -198,8 +198,39 @@ class _SummaryCard extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // The tour's "your month" step: the headline, which fits a
-              // small phone where the whole card wouldn't.
+              _Figure(
+                key: const Key('homeNetWorth'),
+                onTap: () => context.push(Routes.accounts),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.netWorth,
+                      style: context.text.labelLarge!.copyWith(
+                        color: c.inkMuted,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    AmountText(
+                      net[currency] ?? Money.zero(currency),
+                      key: const Key('netWorth'),
+                      masked: masked,
+                      animated: true,
+                      style: context.text.displayMedium,
+                    ),
+                    for (final m in others)
+                      AmountText(
+                        m,
+                        masked: masked,
+                        style: context.text.bodySmall,
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: AppSpacing.s),
+              Divider(color: c.line),
+              // The tour's "your month" step: the month's row and figure,
+              // which fit a small phone where the whole card wouldn't.
               KeyedSubtree(
                 key: TourTargets.summary,
                 child: Column(
@@ -233,13 +264,13 @@ class _SummaryCard extends StatelessWidget {
                         key: const Key('spent'),
                         masked: masked,
                         animated: true,
-                        style: context.text.displayMedium,
+                        style: context.text.headlineMedium,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.m),
+              const SizedBox(height: AppSpacing.s),
               if (overall != null)
                 _Figure(
                   key: const Key('homeBudgets'),
@@ -304,43 +335,6 @@ class _SummaryCard extends StatelessWidget {
                     ],
                   ),
                 ),
-              const SizedBox(height: AppSpacing.l),
-              Divider(color: c.line),
-              _Figure(
-                key: const Key('homeNetWorth'),
-                onTap: () => context.push(Routes.accounts),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l.netWorth,
-                        style: context.text.bodyMedium!.copyWith(
-                          color: c.inkMuted,
-                        ),
-                      ),
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        AmountText(
-                          net[currency] ?? Money.zero(currency),
-                          key: const Key('netWorth'),
-                          masked: masked,
-                          animated: true,
-                          style: context.text.titleMedium,
-                        ),
-                        for (final m in others)
-                          AmountText(
-                            m,
-                            masked: masked,
-                            style: context.text.bodySmall,
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
             ],
           );
         },
