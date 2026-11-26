@@ -134,6 +134,12 @@ class AppLocalizationsUr extends AppLocalizations {
   String get typeTransfer => 'منتقلی';
 
   @override
+  String get actionLoan => 'ادھار';
+
+  @override
+  String get actionInvest => 'سرمایہ کاری';
+
+  @override
   String get save => 'محفوظ کریں';
 
   @override

@@ -35,6 +35,8 @@
   "typeExpense": "خرچ",
   "typeIncome": "آمدنی",
   "typeTransfer": "منتقلی",
+  "actionLoan": "ادھار",
+  "actionInvest": "سرمایہ کاری",
   "save": "محفوظ کریں",
   "done": "مکمل",
   "clear": "صاف کریں",

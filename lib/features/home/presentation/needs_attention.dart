@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/dates/calendar_day.dart';
-import '../../../core/di/injection.dart';
 import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../core/router/routes.dart';
@@ -12,8 +11,6 @@ import '../../../core/widgets/amount_text.dart';
 import '../../../core/widgets/app_icons.dart';
 import '../../../core/widgets/section.dart';
 import '../../../core/widgets/surface_card.dart';
-import '../../../core/widgets/tinted_badge.dart';
-import '../../backup/presentation/backup_health.dart';
 import '../../budgets/domain/budget.dart';
 import '../../budgets/presentation/budget_bar.dart';
 import '../../categories/presentation/category_badge.dart';
@@ -24,9 +21,9 @@ import '../../to_pay/domain/planned_payment.dart';
 import 'home_cubit.dart';
 
 /// Home: one card for whatever wants the user's attention, a row each,
-/// hidden when nothing does. In order: a damaged database or an old
-/// backup (spec 3.2 #9), category budgets near or over their limit, what's
-/// still to pay, and udhaar either way. Each row opens its screen.
+/// hidden when nothing does. In order: category budgets near or over their
+/// limit, what's still to pay, and udhaar either way. Each row opens its
+/// screen. Backups live on More (#149).
 class NeedsAttention extends StatelessWidget {
   const NeedsAttention({super.key, required this.state, required this.masked});
 
@@ -40,7 +37,6 @@ class NeedsAttention extends StatelessWidget {
   Widget build(BuildContext context) {
     final currency = context.watch<CurrencyCubit>().state;
     final rows = [
-      ?_backup(context),
       ..._budgets(context),
       ?_toPay(context, currency),
       ..._people(context, currency),
@@ -50,39 +46,6 @@ class NeedsAttention extends StatelessWidget {
       key: const Key('needsAttention'),
       title: context.l10n.needsAttention,
       child: SurfaceCard(children: rows),
-    );
-  }
-
-  Widget? _backup(BuildContext context) {
-    final l = context.l10n;
-    final c = context.colors;
-    void open() => context.push(Routes.backup);
-    if (!getIt<BackupHealth>().databaseOk) {
-      return SettingTile(
-        key: const Key('integrityNudge'),
-        leading: TintedBadge(icon: AppIcons.warning, color: c.danger, size: 32),
-        title: l.integrityTitle,
-        subtitle: l.integrityBody,
-        onTap: open,
-      );
-    }
-    // No nagging before the user has recorded anything.
-    if (state.recent!.isEmpty) return null;
-    final last = state.backup!.last;
-    final days = last == null
-        ? null
-        : DateTime.now().toUtc().difference(last.createdAt).inDays;
-    if (days != null && days < backupQuietDays) return null;
-    return SettingTile(
-      key: const Key('backupNudge'),
-      leading: TintedBadge(
-        icon: AppIcons.backup.regular,
-        color: c.warning,
-        size: 32,
-      ),
-      title: l.backupNudgeTitle,
-      subtitle: days == null ? l.backupNudgeNever : l.backupNudgeDays(days),
-      onTap: open,
     );
   }
 

@@ -26,6 +26,7 @@ import '../../../../core/widgets/pressable.dart';
 import '../../../../core/widgets/segmented_picker.dart';
 import '../../../../core/widgets/tinted_badge.dart';
 import '../../../accounts/domain/account.dart';
+import '../../../accounts/domain/account_type.dart';
 import '../../../accounts/presentation/account_badge.dart';
 import '../../../categories/presentation/category_grid.dart';
 import '../../../people/domain/person.dart';
@@ -44,6 +45,22 @@ import '../../../../core/feedback/haptics.dart';
 abstract final class EntryEditor {
   static Future<void> open(BuildContext context, {String? editId}) =>
       context.push(editId == null ? Routes.addEntry : Routes.editEntry(editId));
+
+  /// A new entry of [type] (Home's quick actions); a transfer can go
+  /// straight into the first account of [toAccountType].
+  static Future<void> start(
+    BuildContext context, {
+    TransactionType type = TransactionType.expense,
+    UdhaarDirection? udhaar,
+    AccountType? toAccountType,
+  }) => context.push(
+    Routes.addEntry,
+    extra: EntryEditorArgs(
+      type: type,
+      udhaar: udhaar,
+      toAccountType: toAccountType,
+    ),
+  );
 
   /// Opens a new udhaar entry with [personId] (People screen actions).
   static Future<void> udhaar(
@@ -69,7 +86,19 @@ abstract final class EntryEditor {
 /// Pre-fill for a new entry.
 @immutable
 class EntryEditorArgs {
-  const EntryEditorArgs({this.udhaar, this.personId, this.amount, this.toPay});
+  const EntryEditorArgs({
+    this.type = TransactionType.expense,
+    this.udhaar,
+    this.personId,
+    this.amount,
+    this.toPay,
+    this.toAccountType,
+  });
+
+  final TransactionType type;
+
+  /// A transfer into the first account of this type (Home's Invest).
+  final AccountType? toAccountType;
 
   final UdhaarDirection? udhaar;
   final String? personId;
@@ -98,6 +127,8 @@ class EntryEditorScreen extends StatelessWidget {
         ..add(
           FormStarted(
             editId: editId,
+            type: args?.type ?? TransactionType.expense,
+            toAccountType: args?.toAccountType,
             udhaar: args?.udhaar,
             personId: args?.personId,
             amount: args?.amount ?? args?.toPay?.amount,

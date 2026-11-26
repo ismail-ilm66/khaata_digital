@@ -136,6 +136,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get typeTransfer => 'Transfer';
 
   @override
+  String get actionLoan => 'Loan';
+
+  @override
+  String get actionInvest => 'Invest';
+
+  @override
   String get save => 'Save';
 
   @override

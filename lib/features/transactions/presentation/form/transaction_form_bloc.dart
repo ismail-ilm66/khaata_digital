@@ -8,6 +8,7 @@ import '../../../../core/money/amount_buffer.dart';
 import '../../../../core/money/currency.dart';
 import '../../../../core/money/money.dart';
 import '../../../accounts/domain/account.dart';
+import '../../../accounts/domain/account_type.dart';
 import '../../../categories/domain/category.dart';
 import '../../../categories/domain/category_kind.dart';
 import '../../../people/domain/person.dart';
@@ -32,6 +33,7 @@ final class FormStarted extends TransactionFormEvent {
   const FormStarted({
     this.editId,
     this.type = TransactionType.expense,
+    this.toAccountType,
     this.udhaar,
     this.personId,
     this.amount,
@@ -41,6 +43,10 @@ final class FormStarted extends TransactionFormEvent {
   });
   final String? editId;
   final TransactionType type;
+
+  /// A transfer into the first account of this type (Home's Invest);
+  /// a plain transfer when there is none.
+  final AccountType? toAccountType;
 
   /// Paying something from the To-pay list: its category and title, and
   /// the item to mark paid once the entry is saved.
@@ -671,7 +677,14 @@ class TransactionFormBloc
       );
       return;
     }
-    emit(e.type == TransactionType.expense ? base : _withType(base, e.type));
+    final into = e.type == TransactionType.transfer && e.toAccountType != null
+        ? accounts.where((a) => a.type == e.toAccountType).firstOrNull
+        : null;
+    emit(
+      e.type == TransactionType.expense
+          ? base
+          : _withType(base.copyWith(toAccountId: () => into?.id), e.type),
+    );
   }
 
   void _onType(TypeChanged e, Emitter<TransactionFormState> emit) => emit(

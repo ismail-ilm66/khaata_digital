@@ -33,6 +33,7 @@ import '../../transactions/presentation/form/entry_editor_screen.dart';
 import '../../transactions/presentation/widgets/entry_tile.dart';
 import 'home_cubit.dart';
 import 'needs_attention.dart';
+import 'quick_actions.dart';
 
 /// Home (spec 3.2 #2): the month's spending, accounts, what needs
 /// attention, recent entries.
@@ -93,6 +94,8 @@ class _HomeView extends StatelessWidget {
             sliver: SliverList.list(
               children: [
                 _SummaryCard(state: s, masked: masked),
+                const SizedBox(height: AppSpacing.l),
+                const QuickActions(),
                 const SizedBox(height: AppSpacing.xl),
                 Section(
                   key: TourTargets.accounts,

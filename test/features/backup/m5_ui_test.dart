@@ -52,14 +52,12 @@ void main() {
   Future<String> cashId() async =>
       (await db.accountsDao.balances()).single.account.id;
 
-  testWidgets('Home asks for a backup until one leaves the phone', (t) async {
+  testWidgets('More shows backup age; Home never asks (#149)', (t) async {
     await t.runAsync(() async => TestLedger(db).expense(await cashId(), 5000));
     await start(t);
-    await waitFor(t, find.byKey(const Key('backupNudge')));
-    expect(find.text("You haven't made a backup yet."), findsOneWidget);
+    expect(find.byKey(const Key('backupNudge')), findsNothing);
 
-    await t.tap(find.byKey(const Key('backupNudge')));
-    await t.pumpAndSettle();
+    await openMore(t, 'backupTile');
     expect(find.byType(BackupScreen), findsOneWidget);
     expect(find.text('No backup yet'), findsOneWidget);
 
@@ -70,20 +68,28 @@ void main() {
 
     await t.pageBack();
     await t.pumpAndSettle();
-    expect(find.byKey(const Key('backupNudge')), findsNothing);
+    await waitFor(
+      t,
+      find.descendant(
+        of: find.byKey(const Key('backupTile')),
+        matching: find.text('Backed up today'),
+      ),
+    );
   });
 
   testWidgets('hiding balances does not flash the Home screen', (t) async {
     await t.runAsync(() async => TestLedger(db).expense(await cashId(), 5000));
     await start(t);
-    await waitFor(t, find.byKey(const Key('backupNudge')));
+    await waitFor(t, find.byKey(const Key('quickActions')));
     for (var i = 0; i < 2; i++) {
       await t.tap(find.byKey(const Key('hideBalance')));
       // The very next frame: nothing may disappear and pop back in.
       await t.pump();
-      expect(find.byKey(const Key('backupNudge')), findsOneWidget);
+      expect(find.byKey(const Key('quickActions')), findsOneWidget);
+      expect(find.byKey(const Key('statSpent')), findsOneWidget);
       await t.pump(const Duration(milliseconds: 16));
-      expect(find.byKey(const Key('backupNudge')), findsOneWidget);
+      expect(find.byKey(const Key('quickActions')), findsOneWidget);
+      expect(find.byKey(const Key('statSpent')), findsOneWidget);
     }
   });
 

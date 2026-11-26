@@ -112,6 +112,10 @@ abstract final class AppIcons {
   static const IconData arrowUpRight = PhosphorIconsBold.arrowUpRight;
   static const IconData arrowDownLeft = PhosphorIconsBold.arrowDownLeft;
 
+  /// Home's quick actions: a loan given, money put into savings.
+  static const IconData loan = PhosphorIconsFill.handshake;
+  static const IconData invest = PhosphorIconsBold.trendUp;
+
   /// A debt let go (written off, or forgiven).
   static const IconData writeOff = PhosphorIconsBold.prohibit;
 

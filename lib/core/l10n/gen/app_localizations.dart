@@ -308,6 +308,18 @@ abstract class AppLocalizations {
   /// **'Transfer'**
   String get typeTransfer;
 
+  /// No description provided for @actionLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan'**
+  String get actionLoan;
+
+  /// No description provided for @actionInvest.
+  ///
+  /// In en, this message translates to:
+  /// **'Invest'**
+  String get actionInvest;
+
   /// No description provided for @save.
   ///
   /// In en, this message translates to:

@@ -38,6 +38,8 @@
   "typeExpense": "Expense",
   "typeIncome": "Income",
   "typeTransfer": "Transfer",
+  "actionLoan": "Loan",
+  "actionInvest": "Invest",
   "save": "Save",
   "done": "Done",
   "clear": "Clear",

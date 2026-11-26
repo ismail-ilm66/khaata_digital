@@ -226,7 +226,8 @@ class _ToPayDue extends StatelessWidget {
 typedef _LastBackup = ({BackupRecord? last});
 
 /// Backup & data (backups, import, export): when the last backup left the
-/// phone, in amber once that's [backupQuietDays] ago or never.
+/// phone, in amber once that's [backupQuietDays] ago or never; in red when
+/// the database failed its safety check.
 class _BackupTile extends StatelessWidget {
   const _BackupTile();
 
@@ -242,17 +243,22 @@ class _BackupTile extends StatelessWidget {
         final days = last == null
             ? null
             : DateTime.now().toUtc().difference(last.createdAt).inDays;
+        // A damaged database outranks backup age: restoring is the fix.
+        final damaged = !getIt<BackupHealth>().databaseOk;
         return SettingTile(
           key: const Key('backupTile'),
           icon: AppIcons.backup.filled,
           title: l.backupAndData,
-          subtitle: status == null
+          subtitle: damaged
+              ? l.integrityTitle
+              : status == null
               ? null
               : days == null
               ? l.noBackupYet
               : l.backedUpDays(days),
-          subtitleColor:
-              status != null && (days == null || days >= backupQuietDays)
+          subtitleColor: damaged
+              ? context.colors.danger
+              : status != null && (days == null || days >= backupQuietDays)
               ? context.colors.warning
               : null,
           onTap: () => context.push(Routes.backup),
