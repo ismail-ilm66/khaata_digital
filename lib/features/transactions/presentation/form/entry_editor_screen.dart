@@ -31,6 +31,7 @@ import '../../../accounts/presentation/account_badge.dart';
 import '../../../categories/presentation/category_grid.dart';
 import '../../../people/domain/person.dart';
 import '../../../people/presentation/person_badge.dart';
+import '../../../people/presentation/person_sheets.dart';
 import '../../../recurring/domain/recurrence.dart';
 import '../../../recurring/domain/recurring_rule.dart';
 import '../../../recurring/presentation/recurring_screen.dart';
@@ -1188,7 +1189,7 @@ class _UdhaarSection extends StatelessWidget {
       bloc.add(PersonChanged(picked));
       return;
     }
-    final person = await _addPerson(context);
+    final person = await addPerson(context);
     if (person != null) bloc.add(PersonAdded(person));
   }
 
@@ -1240,27 +1241,6 @@ PickItem<String> _addPersonItem(String value, String title) => PickItem(
   pinned: true,
 );
 
-/// Asks for a new person's name and adds them. Null if cancelled, or if
-/// the name is taken (a toast says so).
-Future<Person?> _addPerson(BuildContext context) async {
-  final l = context.l10n;
-  final name = await editTextSheet(
-    context,
-    title: l.addPerson,
-    initial: '',
-    hint: l.personName,
-    doneLabel: l.save,
-  );
-  if (name == null || name.isEmpty || !context.mounted) return null;
-  try {
-    final id = await getIt<PeopleRepository>().create(name);
-    return Person(id: id, name: name);
-  } on DuplicateNameFailure {
-    if (context.mounted) showToast(context, l.duplicatePersonName(name));
-    return null;
-  }
-}
-
 /// Who a bill is split with. "Add person" creates one, ticks them and
 /// reopens the list, so several can be added in one go.
 Future<void> _chooseSplitPeople(
@@ -1291,7 +1271,7 @@ Future<void> _chooseSplitPeople(
     }
     chosen = picked;
     if (!chosen.remove(addNew)) break;
-    final person = await _addPerson(context);
+    final person = await addPerson(context);
     if (!context.mounted) return;
     if (person != null) {
       added.add(person);

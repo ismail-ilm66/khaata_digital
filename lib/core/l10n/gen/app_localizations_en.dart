@@ -596,6 +596,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get youOweThem => 'You owe';
 
   @override
+  String get startingBalance => 'Starting balance';
+
+  @override
+  String get startingBalanceOptional => 'Starting balance (optional)';
+
+  @override
+  String get startingBalanceHint =>
+      'Money you already owed each other before. It doesn\'t touch any account.';
+
+  @override
+  String get theyOweMe => 'They owe me';
+
+  @override
+  String get iOweThem => 'I owe them';
+
+  @override
+  String get owedYouBefore => 'Owed you';
+
+  @override
+  String get youOwedBefore => 'You owed';
+
+  @override
+  String get startingBalanceDeleted => 'Starting balance deleted';
+
+  @override
   String get settled => 'Settled';
 
   @override

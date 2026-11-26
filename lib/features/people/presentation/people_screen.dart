@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/di/injection.dart';
-import '../../../core/error/app_failure.dart';
 import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../core/router/routes.dart';
@@ -14,7 +13,6 @@ import '../../../core/widgets/amount_text.dart';
 import '../../../core/widgets/app_icons.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/page_scaffold.dart';
 import '../../../core/widgets/segmented_picker.dart';
 import '../../../core/widgets/pill_button.dart';
@@ -22,6 +20,7 @@ import '../../../core/widgets/surface_card.dart';
 import '../../settings/presentation/cubit/preference_cubits.dart';
 import '../domain/person.dart';
 import 'person_badge.dart';
+import 'person_sheets.dart' as person_sheets;
 import '../../../core/widgets/watch.dart';
 
 /// Which people the People screen lists.
@@ -45,20 +44,9 @@ class PeopleScreen extends StatefulWidget {
   final PeopleTab initialTab;
 
   static Future<void> addPerson(BuildContext context) async {
-    final l = context.l10n;
-    final name = await editTextSheet(
-      context,
-      title: l.addPerson,
-      initial: '',
-      hint: l.personName,
-      doneLabel: l.save,
-    );
-    if (name == null || name.isEmpty || !context.mounted) return;
-    try {
-      final id = await getIt<PeopleRepository>().create(name);
-      if (context.mounted) await context.push(Routes.person(id));
-    } on DuplicateNameFailure {
-      if (context.mounted) showToast(context, l.duplicatePersonName(name));
+    final person = await person_sheets.addPerson(context);
+    if (person != null && context.mounted) {
+      await context.push(Routes.person(person.id));
     }
   }
 

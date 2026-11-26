@@ -1411,6 +1411,32 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _openingBalanceMinorMeta =
+      const VerificationMeta('openingBalanceMinor');
+  @override
+  late final GeneratedColumn<int> openingBalanceMinor = GeneratedColumn<int>(
+    'opening_balance_minor',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _openingCurrencyMeta = const VerificationMeta(
+    'openingCurrency',
+  );
+  @override
+  late final GeneratedColumn<String> openingCurrency = GeneratedColumn<String>(
+    'opening_currency',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 3,
+      maxTextLength: 3,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1419,6 +1445,8 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
     deletedAt,
     name,
     contactHint,
+    openingBalanceMinor,
+    openingCurrency,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1449,6 +1477,24 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
         contactHint.isAcceptableOrUnknown(
           data['contact_hint']!,
           _contactHintMeta,
+        ),
+      );
+    }
+    if (data.containsKey('opening_balance_minor')) {
+      context.handle(
+        _openingBalanceMinorMeta,
+        openingBalanceMinor.isAcceptableOrUnknown(
+          data['opening_balance_minor']!,
+          _openingBalanceMinorMeta,
+        ),
+      );
+    }
+    if (data.containsKey('opening_currency')) {
+      context.handle(
+        _openingCurrencyMeta,
+        openingCurrency.isAcceptableOrUnknown(
+          data['opening_currency']!,
+          _openingCurrencyMeta,
         ),
       );
     }
@@ -1491,6 +1537,14 @@ class $PeopleTable extends People with TableInfo<$PeopleTable, PersonRow> {
         DriftSqlType.string,
         data['${effectivePrefix}contact_hint'],
       ),
+      openingBalanceMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}opening_balance_minor'],
+      )!,
+      openingCurrency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}opening_currency'],
+      ),
     );
   }
 
@@ -1516,6 +1570,12 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
   final DateTime? deletedAt;
   final String name;
   final String? contactHint;
+
+  /// Schema v5. What was owed before the app knew them, signed like the
+  /// balance (+ they owe me), in [openingCurrency]; null currency = none.
+  /// Moves no account and isn't spending.
+  final int openingBalanceMinor;
+  final String? openingCurrency;
   const PersonRow({
     required this.id,
     required this.createdAt,
@@ -1523,6 +1583,8 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     this.deletedAt,
     required this.name,
     this.contactHint,
+    required this.openingBalanceMinor,
+    this.openingCurrency,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1547,6 +1609,10 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     if (!nullToAbsent || contactHint != null) {
       map['contact_hint'] = Variable<String>(contactHint);
     }
+    map['opening_balance_minor'] = Variable<int>(openingBalanceMinor);
+    if (!nullToAbsent || openingCurrency != null) {
+      map['opening_currency'] = Variable<String>(openingCurrency);
+    }
     return map;
   }
 
@@ -1562,6 +1628,10 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       contactHint: contactHint == null && nullToAbsent
           ? const Value.absent()
           : Value(contactHint),
+      openingBalanceMinor: Value(openingBalanceMinor),
+      openingCurrency: openingCurrency == null && nullToAbsent
+          ? const Value.absent()
+          : Value(openingCurrency),
     );
   }
 
@@ -1577,6 +1647,10 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       deletedAt: serializer.fromJson<DateTime?>(json['deletedAt']),
       name: serializer.fromJson<String>(json['name']),
       contactHint: serializer.fromJson<String?>(json['contactHint']),
+      openingBalanceMinor: serializer.fromJson<int>(
+        json['openingBalanceMinor'],
+      ),
+      openingCurrency: serializer.fromJson<String?>(json['openingCurrency']),
     );
   }
   @override
@@ -1589,6 +1663,8 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       'deletedAt': serializer.toJson<DateTime?>(deletedAt),
       'name': serializer.toJson<String>(name),
       'contactHint': serializer.toJson<String?>(contactHint),
+      'openingBalanceMinor': serializer.toJson<int>(openingBalanceMinor),
+      'openingCurrency': serializer.toJson<String?>(openingCurrency),
     };
   }
 
@@ -1599,6 +1675,8 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     Value<DateTime?> deletedAt = const Value.absent(),
     String? name,
     Value<String?> contactHint = const Value.absent(),
+    int? openingBalanceMinor,
+    Value<String?> openingCurrency = const Value.absent(),
   }) => PersonRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -1606,6 +1684,10 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
     name: name ?? this.name,
     contactHint: contactHint.present ? contactHint.value : this.contactHint,
+    openingBalanceMinor: openingBalanceMinor ?? this.openingBalanceMinor,
+    openingCurrency: openingCurrency.present
+        ? openingCurrency.value
+        : this.openingCurrency,
   );
   PersonRow copyWithCompanion(PeopleCompanion data) {
     return PersonRow(
@@ -1617,6 +1699,12 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
       contactHint: data.contactHint.present
           ? data.contactHint.value
           : this.contactHint,
+      openingBalanceMinor: data.openingBalanceMinor.present
+          ? data.openingBalanceMinor.value
+          : this.openingBalanceMinor,
+      openingCurrency: data.openingCurrency.present
+          ? data.openingCurrency.value
+          : this.openingCurrency,
     );
   }
 
@@ -1628,14 +1716,24 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('name: $name, ')
-          ..write('contactHint: $contactHint')
+          ..write('contactHint: $contactHint, ')
+          ..write('openingBalanceMinor: $openingBalanceMinor, ')
+          ..write('openingCurrency: $openingCurrency')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, createdAt, updatedAt, deletedAt, name, contactHint);
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    deletedAt,
+    name,
+    contactHint,
+    openingBalanceMinor,
+    openingCurrency,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1645,7 +1743,9 @@ class PersonRow extends DataClass implements Insertable<PersonRow> {
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt &&
           other.name == this.name &&
-          other.contactHint == this.contactHint);
+          other.contactHint == this.contactHint &&
+          other.openingBalanceMinor == this.openingBalanceMinor &&
+          other.openingCurrency == this.openingCurrency);
 }
 
 class PeopleCompanion extends UpdateCompanion<PersonRow> {
@@ -1655,6 +1755,8 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
   final Value<DateTime?> deletedAt;
   final Value<String> name;
   final Value<String?> contactHint;
+  final Value<int> openingBalanceMinor;
+  final Value<String?> openingCurrency;
   final Value<int> rowid;
   const PeopleCompanion({
     this.id = const Value.absent(),
@@ -1663,6 +1765,8 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
     this.deletedAt = const Value.absent(),
     this.name = const Value.absent(),
     this.contactHint = const Value.absent(),
+    this.openingBalanceMinor = const Value.absent(),
+    this.openingCurrency = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PeopleCompanion.insert({
@@ -1672,6 +1776,8 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
     this.deletedAt = const Value.absent(),
     required String name,
     this.contactHint = const Value.absent(),
+    this.openingBalanceMinor = const Value.absent(),
+    this.openingCurrency = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : name = Value(name);
   static Insertable<PersonRow> custom({
@@ -1681,6 +1787,8 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
     Expression<int>? deletedAt,
     Expression<String>? name,
     Expression<String>? contactHint,
+    Expression<int>? openingBalanceMinor,
+    Expression<String>? openingCurrency,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1690,6 +1798,9 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
       if (deletedAt != null) 'deleted_at': deletedAt,
       if (name != null) 'name': name,
       if (contactHint != null) 'contact_hint': contactHint,
+      if (openingBalanceMinor != null)
+        'opening_balance_minor': openingBalanceMinor,
+      if (openingCurrency != null) 'opening_currency': openingCurrency,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1701,6 +1812,8 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
     Value<DateTime?>? deletedAt,
     Value<String>? name,
     Value<String?>? contactHint,
+    Value<int>? openingBalanceMinor,
+    Value<String?>? openingCurrency,
     Value<int>? rowid,
   }) {
     return PeopleCompanion(
@@ -1710,6 +1823,8 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
       deletedAt: deletedAt ?? this.deletedAt,
       name: name ?? this.name,
       contactHint: contactHint ?? this.contactHint,
+      openingBalanceMinor: openingBalanceMinor ?? this.openingBalanceMinor,
+      openingCurrency: openingCurrency ?? this.openingCurrency,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1741,6 +1856,12 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
     if (contactHint.present) {
       map['contact_hint'] = Variable<String>(contactHint.value);
     }
+    if (openingBalanceMinor.present) {
+      map['opening_balance_minor'] = Variable<int>(openingBalanceMinor.value);
+    }
+    if (openingCurrency.present) {
+      map['opening_currency'] = Variable<String>(openingCurrency.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1756,6 +1877,8 @@ class PeopleCompanion extends UpdateCompanion<PersonRow> {
           ..write('deletedAt: $deletedAt, ')
           ..write('name: $name, ')
           ..write('contactHint: $contactHint, ')
+          ..write('openingBalanceMinor: $openingBalanceMinor, ')
+          ..write('openingCurrency: $openingCurrency, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6209,6 +6332,19 @@ class $PlannedPaymentsTable extends PlannedPayments
       'REFERENCES transactions (id) ON DELETE SET NULL',
     ),
   );
+  static const VerificationMeta _remindMeta = const VerificationMeta('remind');
+  @override
+  late final GeneratedColumn<bool> remind = GeneratedColumn<bool>(
+    'remind',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("remind" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -6223,6 +6359,7 @@ class $PlannedPaymentsTable extends PlannedPayments
     note,
     paidAt,
     transactionId,
+    remind,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -6288,6 +6425,12 @@ class $PlannedPaymentsTable extends PlannedPayments
           data['transaction_id']!,
           _transactionIdMeta,
         ),
+      );
+    }
+    if (data.containsKey('remind')) {
+      context.handle(
+        _remindMeta,
+        remind.isAcceptableOrUnknown(data['remind']!, _remindMeta),
       );
     }
     return context;
@@ -6357,6 +6500,10 @@ class $PlannedPaymentsTable extends PlannedPayments
         DriftSqlType.string,
         data['${effectivePrefix}transaction_id'],
       ),
+      remind: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}remind'],
+      )!,
     );
   }
 
@@ -6401,6 +6548,9 @@ class PlannedPaymentRow extends DataClass
 
   /// The entry that paid it, if it was recorded in Kharcha.
   final String? transactionId;
+
+  /// Schema v5. A notification at 9 am on [dueOn].
+  final bool remind;
   const PlannedPaymentRow({
     required this.id,
     required this.createdAt,
@@ -6414,6 +6564,7 @@ class PlannedPaymentRow extends DataClass
     required this.note,
     this.paidAt,
     this.transactionId,
+    required this.remind,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -6454,6 +6605,7 @@ class PlannedPaymentRow extends DataClass
     if (!nullToAbsent || transactionId != null) {
       map['transaction_id'] = Variable<String>(transactionId);
     }
+    map['remind'] = Variable<bool>(remind);
     return map;
   }
 
@@ -6481,6 +6633,7 @@ class PlannedPaymentRow extends DataClass
       transactionId: transactionId == null && nullToAbsent
           ? const Value.absent()
           : Value(transactionId),
+      remind: Value(remind),
     );
   }
 
@@ -6502,6 +6655,7 @@ class PlannedPaymentRow extends DataClass
       note: serializer.fromJson<String>(json['note']),
       paidAt: serializer.fromJson<DateTime?>(json['paidAt']),
       transactionId: serializer.fromJson<String?>(json['transactionId']),
+      remind: serializer.fromJson<bool>(json['remind']),
     );
   }
   @override
@@ -6520,6 +6674,7 @@ class PlannedPaymentRow extends DataClass
       'note': serializer.toJson<String>(note),
       'paidAt': serializer.toJson<DateTime?>(paidAt),
       'transactionId': serializer.toJson<String?>(transactionId),
+      'remind': serializer.toJson<bool>(remind),
     };
   }
 
@@ -6536,6 +6691,7 @@ class PlannedPaymentRow extends DataClass
     String? note,
     Value<DateTime?> paidAt = const Value.absent(),
     Value<String?> transactionId = const Value.absent(),
+    bool? remind,
   }) => PlannedPaymentRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -6551,6 +6707,7 @@ class PlannedPaymentRow extends DataClass
     transactionId: transactionId.present
         ? transactionId.value
         : this.transactionId,
+    remind: remind ?? this.remind,
   );
   PlannedPaymentRow copyWithCompanion(PlannedPaymentsCompanion data) {
     return PlannedPaymentRow(
@@ -6574,6 +6731,7 @@ class PlannedPaymentRow extends DataClass
       transactionId: data.transactionId.present
           ? data.transactionId.value
           : this.transactionId,
+      remind: data.remind.present ? data.remind.value : this.remind,
     );
   }
 
@@ -6591,7 +6749,8 @@ class PlannedPaymentRow extends DataClass
           ..write('dueOn: $dueOn, ')
           ..write('note: $note, ')
           ..write('paidAt: $paidAt, ')
-          ..write('transactionId: $transactionId')
+          ..write('transactionId: $transactionId, ')
+          ..write('remind: $remind')
           ..write(')'))
         .toString();
   }
@@ -6610,6 +6769,7 @@ class PlannedPaymentRow extends DataClass
     note,
     paidAt,
     transactionId,
+    remind,
   );
   @override
   bool operator ==(Object other) =>
@@ -6626,7 +6786,8 @@ class PlannedPaymentRow extends DataClass
           other.dueOn == this.dueOn &&
           other.note == this.note &&
           other.paidAt == this.paidAt &&
-          other.transactionId == this.transactionId);
+          other.transactionId == this.transactionId &&
+          other.remind == this.remind);
 }
 
 class PlannedPaymentsCompanion extends UpdateCompanion<PlannedPaymentRow> {
@@ -6642,6 +6803,7 @@ class PlannedPaymentsCompanion extends UpdateCompanion<PlannedPaymentRow> {
   final Value<String> note;
   final Value<DateTime?> paidAt;
   final Value<String?> transactionId;
+  final Value<bool> remind;
   final Value<int> rowid;
   const PlannedPaymentsCompanion({
     this.id = const Value.absent(),
@@ -6656,6 +6818,7 @@ class PlannedPaymentsCompanion extends UpdateCompanion<PlannedPaymentRow> {
     this.note = const Value.absent(),
     this.paidAt = const Value.absent(),
     this.transactionId = const Value.absent(),
+    this.remind = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   PlannedPaymentsCompanion.insert({
@@ -6671,6 +6834,7 @@ class PlannedPaymentsCompanion extends UpdateCompanion<PlannedPaymentRow> {
     this.note = const Value.absent(),
     this.paidAt = const Value.absent(),
     this.transactionId = const Value.absent(),
+    this.remind = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : title = Value(title),
        amountMinor = Value(amountMinor),
@@ -6688,6 +6852,7 @@ class PlannedPaymentsCompanion extends UpdateCompanion<PlannedPaymentRow> {
     Expression<String>? note,
     Expression<int>? paidAt,
     Expression<String>? transactionId,
+    Expression<bool>? remind,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -6703,6 +6868,7 @@ class PlannedPaymentsCompanion extends UpdateCompanion<PlannedPaymentRow> {
       if (note != null) 'note': note,
       if (paidAt != null) 'paid_at': paidAt,
       if (transactionId != null) 'transaction_id': transactionId,
+      if (remind != null) 'remind': remind,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -6720,6 +6886,7 @@ class PlannedPaymentsCompanion extends UpdateCompanion<PlannedPaymentRow> {
     Value<String>? note,
     Value<DateTime?>? paidAt,
     Value<String?>? transactionId,
+    Value<bool>? remind,
     Value<int>? rowid,
   }) {
     return PlannedPaymentsCompanion(
@@ -6735,6 +6902,7 @@ class PlannedPaymentsCompanion extends UpdateCompanion<PlannedPaymentRow> {
       note: note ?? this.note,
       paidAt: paidAt ?? this.paidAt,
       transactionId: transactionId ?? this.transactionId,
+      remind: remind ?? this.remind,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -6788,6 +6956,9 @@ class PlannedPaymentsCompanion extends UpdateCompanion<PlannedPaymentRow> {
     if (transactionId.present) {
       map['transaction_id'] = Variable<String>(transactionId.value);
     }
+    if (remind.present) {
+      map['remind'] = Variable<bool>(remind.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -6809,6 +6980,7 @@ class PlannedPaymentsCompanion extends UpdateCompanion<PlannedPaymentRow> {
           ..write('note: $note, ')
           ..write('paidAt: $paidAt, ')
           ..write('transactionId: $transactionId, ')
+          ..write('remind: $remind, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();

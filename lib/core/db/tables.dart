@@ -51,6 +51,14 @@ class Categories extends Table
 )
 class People extends Table with Entity, Timestamped, SoftDelete, Named {
   TextColumn get contactHint => text().nullable()();
+
+  /// Schema v5. What was owed before the app knew them, signed like the
+  /// balance (+ they owe me), in [openingCurrency]; null currency = none.
+  /// Moves no account and isn't spending.
+  IntColumn get openingBalanceMinor =>
+      integer().withDefault(const Constant(0))();
+  TextColumn get openingCurrency =>
+      text().withLength(min: 3, max: 3).nullable()();
 }
 
 @DataClassName('TransactionRow')
@@ -234,6 +242,9 @@ class PlannedPayments extends Table with Entity, Timestamped, SoftDelete {
     #id,
     onDelete: KeyAction.setNull,
   )();
+
+  /// Schema v5. A notification at 9 am on [dueOn].
+  BoolColumn get remind => boolean().withDefault(const Constant(false))();
 
   @override
   List<String> get customConstraints => const ['CHECK (amount_minor > 0)'];

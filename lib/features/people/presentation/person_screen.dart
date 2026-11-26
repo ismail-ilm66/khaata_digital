@@ -24,6 +24,7 @@ import '../../settings/presentation/cubit/preference_cubits.dart';
 import '../../transactions/presentation/form/entry_editor_screen.dart';
 import '../domain/person.dart';
 import 'person_badge.dart';
+import 'person_sheets.dart';
 import 'write_off_sheet.dart';
 import '../../../core/widgets/watch.dart';
 
@@ -204,6 +205,11 @@ class _PersonView extends StatelessWidget {
             icon: Icon(AppIcons.overflow, color: c.ink),
             itemBuilder: (_) => [
               PopupMenuItem(
+                key: const Key('startingBalanceItem'),
+                onTap: () => editOpening(context, person),
+                child: Text(l.startingBalance),
+              ),
+              PopupMenuItem(
                 key: const Key('removePerson'),
                 onTap: () => _remove(context),
                 child: Text(l.removePerson),
@@ -290,11 +296,20 @@ class _PersonView extends StatelessWidget {
                       for (final line in lines)
                         _LedgerRow(
                           line,
-                          onWriteOffTap: () => _editWriteOff(
-                            context,
-                            line.writeOff!,
-                            balance: _balanceIn(line.writeOff!.amount),
-                          ),
+                          onTap: switch (line) {
+                            LedgerLine(:final writeOff?) => () => _editWriteOff(
+                              context,
+                              writeOff,
+                              balance: _balanceIn(writeOff.amount),
+                            ),
+                            LedgerLine(opening: _?) => () => editOpening(
+                              context,
+                              person,
+                            ),
+                            LedgerLine(:final view) => () => context.push(
+                              Routes.entry(view!.entry.id),
+                            ),
+                          },
                         ),
                     ],
                   ),
@@ -321,29 +336,32 @@ class _ChoiceBadge extends StatelessWidget {
 }
 
 class _LedgerRow extends StatelessWidget {
-  const _LedgerRow(this.line, {required this.onWriteOffTap});
+  const _LedgerRow(this.line, {required this.onTap});
 
   final LedgerLine line;
-  final VoidCallback onWriteOffTap;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final w = line.writeOff;
+    final opening = line.opening;
     final e = line.view?.entry;
     final gave =
         e != null && UdhaarDirection.of(e.type) == UdhaarDirection.gave;
-    final note = w?.note ?? e!.note;
-    // A write-off moved no money, so there's no account to name.
+    final note = w?.note ?? e?.note ?? '';
+    // A write-off or a starting balance moved no money, so there's no
+    // account to name.
     final subtitle = [
+      if (opening != null)
+        opening.isNegative ? l.youOwedBefore : l.owedYouBefore,
       context.dayLabel(line.occurredAt.toLocal()),
       ?line.view?.accountName,
       if (note.isNotEmpty) note,
     ].join(' · ');
     return InkWell(
-      onTap: w != null
-          ? onWriteOffTap
-          : () => context.push(Routes.entry(e!.id)),
+      key: opening == null ? null : const Key('openingLine'),
+      onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.l,
@@ -352,7 +370,9 @@ class _LedgerRow extends StatelessWidget {
         child: Row(
           children: [
             Icon(
-              w != null
+              opening != null
+                  ? AppIcons.flag
+                  : w != null
                   ? AppIcons.writeOff
                   : gave
                   ? AppIcons.arrowUpRight
@@ -366,7 +386,9 @@ class _LedgerRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    w != null
+                    opening != null
+                        ? l.startingBalance
+                        : w != null
                         ? (w.isForgiven ? l.forgiven : l.writtenOff)
                         : gave
                         ? l.iGave
@@ -386,7 +408,7 @@ class _LedgerRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 AmountText(
-                  w?.amount.abs() ?? e!.amount,
+                  opening?.abs() ?? w?.amount.abs() ?? e!.amount,
                   style: context.text.titleSmall,
                 ),
                 // The running total gives the balance away.

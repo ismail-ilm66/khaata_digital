@@ -109,8 +109,9 @@ void main() {
 
       await t.tap(find.byKey(const Key('addPerson')));
       await t.pumpAndSettle();
-      await t.enterText(find.byKey(const Key('sheetTextField')), 'Ali');
-      await t.tap(find.byKey(const Key('sheetDone')));
+      await t.enterText(find.byKey(const Key('personNameField')), 'Ali');
+      await t.pump();
+      await t.tap(find.byKey(const Key('personSave')));
       await t.pumpAndSettle(); // lands on Ali's ledger
 
       await t.tap(find.byKey(const Key('iGave')));
@@ -161,8 +162,9 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Add person'));
     await t.pumpAndSettle();
-    await t.enterText(find.byKey(const Key('sheetTextField')), 'Sara');
-    await t.tap(find.byKey(const Key('sheetDone')));
+    await t.enterText(find.byKey(const Key('personNameField')), 'Sara');
+    await t.pump();
+    await t.tap(find.byKey(const Key('personSave')));
     await t.pumpAndSettle();
     await keys(t, '700');
     await t.tap(find.byKey(const Key('saveEntry')));

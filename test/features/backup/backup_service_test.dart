@@ -72,13 +72,19 @@ void main() {
     await fresh.close();
   });
 
-  /// A realistic book on [old]: accounts, transfer, udhaar, receipts,
-  /// tags, a budget and settings.
+  /// A realistic book on [old]: accounts, transfer, udhaar (with a
+  /// starting balance), receipts, tags, a budget and settings.
   Future<void> fillOldPhone() async {
     final cash = (await old.db.accountsDao.balances()).single.account.id;
     final bank = await old.ledger.account('Meezan Bank', opening: 1066100);
     await old.ledger.account('Payoneer', currency: 'USD', opening: 50000);
     final ali = await old.db.peopleDao.create(name: 'Mudassir Bhai');
+    // Owed before the app: a starting balance, no entry (v5).
+    await old.db.peopleDao.create(
+      name: 'Bilal',
+      openingMinor: -30000,
+      openingCurrency: 'PKR',
+    );
     await old.transactions.save(
       EntryDraft(
         type: TransactionType.expense,
@@ -327,6 +333,7 @@ void main() {
       await fresh.backups.restore(backup.bytes, mode: RestoreMode.merge);
 
       expect(await fresh.people(), {
+        'Bilal': {'PKR': -30000},
         'Mudassir Bhai': {'PKR': 450000 - 150000},
       });
       final w = await fresh.db.select(fresh.db.writeOffs).getSingle();

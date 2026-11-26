@@ -1,0 +1,47 @@
+{
+  "_comment": "Hand-computed: the v4 rows (same ledger, so the same account balances and net worth; Mudassir Bhai still owes 70000 − 20000 = 50000) plus Bilal, added with a starting balance of −Rs 300 (I owe him): no account and no entry, so only the people balances and the people row count change. The open Charity item has a due date and reminds. Amounts are minor units.",
+  "schema_version": 5,
+  "accounts": {
+    "Cash": 424999,
+    "Meezan Bank": 18059400,
+    "Payoneer": 15000,
+    "Savings": 7500000
+  },
+  "archived_accounts": [
+    "Old Wallet"
+  ],
+  "net_worth": {
+    "PKR": 18484399,
+    "USD": 15000
+  },
+  "people": {
+    "Bilal": {
+      "PKR": -30000
+    },
+    "Mudassir Bhai": {
+      "PKR": 50000
+    }
+  },
+  "row_counts": {
+    "accounts": 5,
+    "categories": 43,
+    "people": 2,
+    "transactions": 10,
+    "tags": 2,
+    "transaction_tags": 2,
+    "events": 1,
+    "transaction_events": 1,
+    "budgets": 2,
+    "settings": 2,
+    "import_hashes": 1,
+    "planned_payments": 2,
+    "write_offs": 2
+  },
+  "to_pay_open": {
+    "Charity": 240000
+  },
+  "settings": {
+    "month_start_day": "25",
+    "theme": "dark"
+  }
+}

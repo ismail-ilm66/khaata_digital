@@ -73,7 +73,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -94,6 +94,21 @@ class AppDatabase extends _$AppDatabase {
       from3To4: (m, schema) async {
         await m.createTable(schema.writeOffs);
         await m.createIndex(schema.writeOffsPerson);
+      },
+      // v5: a person's starting balance; reminders for To pay.
+      from4To5: (m, schema) async {
+        await m.addColumn(schema.people, schema.people.openingBalanceMinor);
+        await m.addColumn(schema.people, schema.people.openingCurrency);
+        await m.addColumn(
+          schema.plannedPayments,
+          schema.plannedPayments.remind,
+        );
+        // Open items that have a date were waiting for exactly this.
+        await m.database.customStatement(
+          'UPDATE planned_payments SET remind = 1 '
+          'WHERE due_on IS NOT NULL AND paid_at IS NULL '
+          'AND deleted_at IS NULL',
+        );
       },
     ),
     beforeOpen: (details) async {

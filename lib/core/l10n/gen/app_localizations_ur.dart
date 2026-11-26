@@ -594,6 +594,31 @@ class AppLocalizationsUr extends AppLocalizations {
   String get youOweThem => 'آپ نے دینے ہیں';
 
   @override
+  String get startingBalance => 'ابتدائی بیلنس';
+
+  @override
+  String get startingBalanceOptional => 'ابتدائی بیلنس (اختیاری)';
+
+  @override
+  String get startingBalanceHint =>
+      'جو رقم پہلے سے ایک دوسرے کی بنتی تھی۔ اس سے کسی اکاؤنٹ پر اثر نہیں پڑتا۔';
+
+  @override
+  String get theyOweMe => 'مجھے ملنے ہیں';
+
+  @override
+  String get iOweThem => 'میں نے دینے ہیں';
+
+  @override
+  String get owedYouBefore => 'آپ کو ملنے تھے';
+
+  @override
+  String get youOwedBefore => 'آپ نے دینے تھے';
+
+  @override
+  String get startingBalanceDeleted => 'ابتدائی بیلنس ہٹا دیا گیا';
+
+  @override
   String get settled => 'حساب برابر';
 
   @override

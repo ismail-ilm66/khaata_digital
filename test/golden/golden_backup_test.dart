@@ -95,6 +95,22 @@ void main() {
         }, open);
       });
 
+      test('remembers to remind about open, dated items (v5+)', () async {
+        final open = expected['to_pay_open'] as Map<String, dynamic>?;
+        if (open == null) return;
+        final rows = await db
+            .customSelect(
+              'SELECT title, remind FROM planned_payments '
+              'WHERE paid_at IS NULL AND deleted_at IS NULL '
+              'AND due_on IS NOT NULL',
+            )
+            .get();
+        // Older fixtures get it from the v5 migration; newer ones store it.
+        for (final r in rows) {
+          expect(r.read<bool>('remind'), isTrue, reason: r.read('title'));
+        }
+      });
+
       test('keeps settings', () async {
         final settings = expected['settings'] as Map<String, dynamic>;
         for (final key in SettingKey.values) {

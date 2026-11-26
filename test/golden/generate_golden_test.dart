@@ -48,6 +48,8 @@ void main() {
               amountMinor: 240000,
               currencyCode: 'PKR',
               dueOn: Value(DateTime.utc(2026, 10, 31)),
+              // v5: open with a date, so it reminds.
+              remind: const Value(true),
             ),
           );
       await db
@@ -87,6 +89,14 @@ void main() {
               deletedAt: Value(DateTime.utc(2026, 11, 3)),
             ),
           );
+
+      // v5: I already owed Bilal Rs 300 before the app (a starting
+      // balance: no account, no entry).
+      await db.peopleDao.create(
+        name: 'Bilal',
+        openingMinor: -30000,
+        openingCurrency: 'PKR',
+      );
 
       final out = File('test/fixtures/golden/v${db.schemaVersion}/kharcha.db');
       expect(out.existsSync(), isFalse, reason: 'fixtures are frozen');

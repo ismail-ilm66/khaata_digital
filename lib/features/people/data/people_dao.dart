@@ -15,8 +15,8 @@ class PersonBalance {
   final PersonRow person;
 
   /// Net udhaar per currency: positive = they owe me, negative = I owe them.
-  /// Derived from linked transactions and write-offs; never stored
-  /// (spec 3.3).
+  /// Derived from the starting balance, linked transactions and write-offs;
+  /// never stored (spec 3.3).
   final Map<String, int> byCurrency;
 }
 
@@ -38,6 +38,10 @@ LEFT JOIN (
   SELECT w.person_id, w.currency_code, ${LedgerSql.writeOffDelta}
   FROM write_offs w
   WHERE w.deleted_at IS NULL
+  UNION ALL
+  SELECT o.id, o.opening_currency, o.opening_balance_minor
+  FROM people o
+  WHERE o.opening_currency IS NOT NULL
 ) d ON d.person_id = p.id
 WHERE p.deleted_at IS NULL
 GROUP BY p.id, d.currency
@@ -71,15 +75,32 @@ ORDER BY p.name COLLATE NOCASE
     return byId.values.toList();
   }
 
-  Future<String> create({required String name, String? contactHint}) async {
+  Future<String> create({
+    required String name,
+    String? contactHint,
+    int openingMinor = 0,
+    String? openingCurrency,
+  }) async {
     final row = await into(people).insertReturning(
       PeopleCompanion.insert(
         name: name.trim(),
         contactHint: Value(contactHint),
+        openingBalanceMinor: Value(openingCurrency == null ? 0 : openingMinor),
+        openingCurrency: Value(openingCurrency),
       ),
     );
     return row.id;
   }
+
+  /// Sets the starting balance; a null [currency] clears it.
+  Future<void> setOpening(String id, int minor, String? currency) =>
+      (update(people)..where((p) => p.id.equals(id))).write(
+        PeopleCompanion(
+          openingBalanceMinor: Value(currency == null ? 0 : minor),
+          openingCurrency: Value(currency),
+          updatedAt: Value(DateTime.now().toUtc()),
+        ),
+      );
 
   Stream<PersonRow?> watchById(String id) =>
       (select(people)..where((p) => p.id.equals(id))).watchSingleOrNull();

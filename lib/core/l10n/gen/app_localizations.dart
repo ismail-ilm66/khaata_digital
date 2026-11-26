@@ -1148,6 +1148,54 @@ abstract class AppLocalizations {
   /// **'You owe'**
   String get youOweThem;
 
+  /// No description provided for @startingBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting balance'**
+  String get startingBalance;
+
+  /// No description provided for @startingBalanceOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting balance (optional)'**
+  String get startingBalanceOptional;
+
+  /// No description provided for @startingBalanceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Money you already owed each other before. It doesn\'t touch any account.'**
+  String get startingBalanceHint;
+
+  /// No description provided for @theyOweMe.
+  ///
+  /// In en, this message translates to:
+  /// **'They owe me'**
+  String get theyOweMe;
+
+  /// No description provided for @iOweThem.
+  ///
+  /// In en, this message translates to:
+  /// **'I owe them'**
+  String get iOweThem;
+
+  /// No description provided for @owedYouBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed you'**
+  String get owedYouBefore;
+
+  /// No description provided for @youOwedBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'You owed'**
+  String get youOwedBefore;
+
+  /// No description provided for @startingBalanceDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting balance deleted'**
+  String get startingBalanceDeleted;
+
   /// No description provided for @settled.
   ///
   /// In en, this message translates to:

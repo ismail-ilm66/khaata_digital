@@ -119,6 +119,9 @@ abstract final class AppIcons {
   /// A debt let go (written off, or forgiven).
   static const IconData writeOff = PhosphorIconsBold.prohibit;
 
+  /// A person's starting balance: what was owed before the app.
+  static const IconData flag = PhosphorIconsBold.flag;
+
   // Backup, restore and import.
   static const backup = AppIcon(
     PhosphorIconsRegular.cloudArrowUp,

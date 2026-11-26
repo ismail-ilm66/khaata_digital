@@ -12,7 +12,15 @@ import '../../transactions/domain/transactions_repository.dart';
 import '../domain/person.dart';
 
 extension PersonRowMapping on PersonRow {
-  Person toDomain() => Person(id: id, name: name, contactHint: contactHint);
+  Person toDomain() => Person(
+    id: id,
+    name: name,
+    contactHint: contactHint,
+    opening: openingCurrency == null || openingBalanceMinor == 0
+        ? null
+        : Money(openingBalanceMinor, Currency.of(openingCurrency!)),
+    addedAt: createdAt,
+  );
 }
 
 extension WriteOffRowMapping on WriteOffRow {
@@ -52,10 +60,26 @@ class PeopleRepositoryImpl implements PeopleRepository {
       _db.peopleDao.watchById(id).map((r) => r?.toDomain());
 
   @override
-  Future<String> create(String name, {String? contactHint}) => guardUniqueName(
-    name,
-    () => _db.peopleDao.create(name: name, contactHint: contactHint),
-  );
+  Future<String> create(String name, {String? contactHint, Money? opening}) =>
+      guardUniqueName(
+        name,
+        () => _db.peopleDao.create(
+          name: name,
+          contactHint: contactHint,
+          openingMinor: opening?.minor ?? 0,
+          openingCurrency: opening == null || opening.isZero
+              ? null
+              : opening.currency.code,
+        ),
+      );
+
+  @override
+  Future<void> setOpening(String id, Money? opening) =>
+      _db.peopleDao.setOpening(
+        id,
+        opening?.minor ?? 0,
+        opening == null || opening.isZero ? null : opening.currency.code,
+      );
 
   @override
   Future<void> rename(String id, String name) =>
@@ -69,7 +93,11 @@ class PeopleRepositoryImpl implements PeopleRepository {
       .watch(EntryQuery(personIds: {personId}, limit: _ledgerLimit))
       .combineLatest(
         _watchWriteOffs(personId: personId),
-        (page, writeOffs) => LedgerLine.build(page.items, writeOffs),
+        (page, writeOffs) => (page.items, writeOffs),
+      )
+      .combineLatest(
+        watchPerson(personId),
+        (x, person) => LedgerLine.build(x.$1, x.$2, person),
       );
 
   @override

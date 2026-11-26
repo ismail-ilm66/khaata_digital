@@ -7,14 +7,27 @@ import '../../transactions/domain/ledger_entry.dart';
 import '../../transactions/domain/transaction_type.dart';
 
 class Person extends Equatable {
-  const Person({required this.id, required this.name, this.contactHint});
+  const Person({
+    required this.id,
+    required this.name,
+    this.contactHint,
+    this.opening,
+    this.addedAt,
+  });
 
   final String id;
   final String name;
   final String? contactHint;
 
+  /// What was owed before the app knew them (+ they owe me); null = none.
+  /// Moves no account and isn't spending.
+  final Money? opening;
+
+  /// When they were added: the date shown on the starting balance.
+  final DateTime? addedAt;
+
   @override
-  List<Object?> get props => [id, name, contactHint];
+  List<Object?> get props => [id, name, contactHint, opening, addedAt];
 }
 
 /// A person and where you stand with them, per currency:
@@ -119,23 +132,41 @@ class WriteOff extends Equatable {
   ];
 }
 
-/// One ledger row (an entry, or a write-off) with the balance after it,
-/// per its currency.
+/// One ledger row (an entry, a write-off, or the starting balance) with
+/// the balance after it, per its currency.
 class LedgerLine extends Equatable {
-  const LedgerLine(EntryView this.view, this.runningBalance) : writeOff = null;
+  const LedgerLine(EntryView this.view, this.runningBalance)
+    : writeOff = null,
+      opening = null,
+      _openedAt = null;
   const LedgerLine.writeOff(WriteOff this.writeOff, this.runningBalance)
-    : view = null;
+    : view = null,
+      opening = null,
+      _openedAt = null;
+  const LedgerLine.opening(
+    Money this.opening,
+    DateTime openedAt,
+    this.runningBalance,
+  ) : view = null,
+      writeOff = null,
+      _openedAt = openedAt;
 
-  /// The entry, or null when this line is a [writeOff].
+  /// The entry, or null when this line is a [writeOff] or the [opening].
   final EntryView? view;
   final WriteOff? writeOff;
+
+  /// The starting balance (+ they owe me): always the oldest line.
+  final Money? opening;
+  final DateTime? _openedAt;
   final Money runningBalance;
 
-  DateTime get occurredAt => writeOff?.occurredAt ?? view!.entry.occurredAt;
+  DateTime get occurredAt =>
+      writeOff?.occurredAt ?? view?.entry.occurredAt ?? _openedAt!;
 
   /// This line's effect on the balance (+ they owe me more). A write-off
   /// cancels its amount.
-  Money get delta => writeOff == null ? effect(view!.entry) : -writeOff!.amount;
+  Money get delta =>
+      opening ?? (writeOff == null ? effect(view!.entry) : -writeOff!.amount);
 
   /// The entry's effect on the person's balance (+ they owe me more).
   static Money effect(LedgerEntry e) =>
@@ -144,9 +175,11 @@ class LedgerLine extends Equatable {
   /// Builds lines from [newestFirst] entries and write-offs, accumulating
   /// oldest→newest so each line shows the balance right after it. On the
   /// same instant a write-off counts as later (it closes what came before).
+  /// The starting balance of [person], if any, comes before everything.
   static List<LedgerLine> build(
     List<EntryView> newestFirst, [
     List<WriteOff> writeOffsNewestFirst = const [],
+    Person? person,
   ]) {
     final merged = <LedgerLine>[];
     var i = 0;
@@ -167,23 +200,36 @@ class LedgerLine extends Equatable {
         merged.add(LedgerLine(v, Money.zero(v.entry.amount.currency)));
       }
     }
+    if (person?.opening case final opening?) {
+      merged.add(
+        LedgerLine.opening(
+          opening,
+          person!.addedAt ?? DateTime.now(),
+          Money.zero(opening.currency),
+        ),
+      );
+    }
     final running = <Currency, Money>{};
     final lines = <LedgerLine>[];
     for (final x in merged.reversed) {
       final m = x.delta;
       final next = (running[m.currency] ?? Money.zero(m.currency)) + m;
       running[m.currency] = next;
-      lines.add(
-        x.writeOff == null
-            ? LedgerLine(x.view!, next)
-            : LedgerLine.writeOff(x.writeOff!, next),
-      );
+      lines.add(switch (x) {
+        LedgerLine(:final opening?) => LedgerLine.opening(
+          opening,
+          x.occurredAt,
+          next,
+        ),
+        LedgerLine(:final writeOff?) => LedgerLine.writeOff(writeOff, next),
+        _ => LedgerLine(x.view!, next),
+      });
     }
     return lines.reversed.toList();
   }
 
   @override
-  List<Object?> get props => [view, writeOff, runningBalance];
+  List<Object?> get props => [view, writeOff, opening, runningBalance];
 }
 
 abstract interface class PeopleRepository {
@@ -191,14 +237,18 @@ abstract interface class PeopleRepository {
   Stream<Person?> watchPerson(String id);
 
   /// Throws [DuplicateNameFailure] if an active person has the name.
-  Future<String> create(String name, {String? contactHint});
+  /// [opening] is what was already owed (+ they owe me); zero = none.
+  Future<String> create(String name, {String? contactHint, Money? opening});
+
+  /// Sets the starting balance; null or zero removes it.
+  Future<void> setOpening(String id, Money? opening);
 
   /// Throws [DuplicateNameFailure] if another active person has the name.
   Future<void> rename(String id, String name);
   Future<void> archive(String id);
 
-  /// The person's entries and write-offs, newest first, with running
-  /// balances.
+  /// The person's entries and write-offs, newest first, then their
+  /// starting balance, with running balances.
   Stream<List<LedgerLine>> watchLedger(String personId);
 
   /// Writes off [amount] of the balance with [personId]: + what they owe
