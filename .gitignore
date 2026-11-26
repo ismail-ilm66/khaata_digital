@@ -49,3 +49,6 @@ specs/*.xls
 
 # Build-time settings (Google client ids). See .env.example.
 .env
+
+# Launch videos made with /brag
+/brag-output*/
