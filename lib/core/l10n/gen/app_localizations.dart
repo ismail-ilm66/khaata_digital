@@ -3331,6 +3331,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Forgiven to you'**
   String get forgivenToYou;
+
+  /// No description provided for @updateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time to update Kharcha'**
+  String get updateTitle;
+
+  /// No description provided for @updateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This version is no longer supported. Update to keep using Kharcha; everything you\'ve recorded stays on your phone.'**
+  String get updateBody;
+
+  /// No description provided for @updateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateNow;
 }
 
 class _AppLocalizationsDelegate

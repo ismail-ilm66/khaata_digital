@@ -1879,4 +1879,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get forgivenToYou => 'Forgiven to you';
+
+  @override
+  String get updateTitle => 'Time to update Kharcha';
+
+  @override
+  String get updateBody =>
+      'This version is no longer supported. Update to keep using Kharcha; everything you\'ve recorded stays on your phone.';
+
+  @override
+  String get updateNow => 'Update';
 }

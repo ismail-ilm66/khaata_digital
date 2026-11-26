@@ -46,7 +46,8 @@ All data stays in the app's private storage on the phone. There is no
 server and no ads. The app sends anonymous usage and crash reports
 (Firebase Analytics and Crashlytics, release builds only, no advertising ID)
 through one wrapper, `lib/core/telemetry/`; they never carry amounts, notes
-or names. The only other network use is Google Drive backup, when the user
+or names. `lib/core/update/` asks Firebase Remote Config for the oldest
+supported build and retires older ones through Google Play. The only other network use is Google Drive backup, when the user
 turns it on; it can see only the files Kharcha creates (`drive.file` scope). The full policy is in
 [docs/privacy-policy.md](docs/privacy-policy.md), which is also bundled into
 the app.

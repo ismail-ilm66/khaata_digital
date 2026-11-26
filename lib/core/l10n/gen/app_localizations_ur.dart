@@ -1872,4 +1872,14 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get forgivenToYou => 'آپ کو معاف ہوئے';
+
+  @override
+  String get updateTitle => 'خرچہ اپ ڈیٹ کریں';
+
+  @override
+  String get updateBody =>
+      'یہ ورژن اب کام نہیں کرے گا۔ خرچہ استعمال کرتے رہنے کے لیے اپ ڈیٹ کریں؛ آپ کا سارا ریکارڈ آپ کے فون پر ہی رہے گا۔';
+
+  @override
+  String get updateNow => 'اپ ڈیٹ کریں';
 }

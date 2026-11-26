@@ -77,6 +77,14 @@ Since DECISIONS #153 (Firebase Analytics + Crashlytics). Check the list against 
 - **Notes:** backups and exports are user-initiated and go to destinations the user chooses (their own files or their own Google Drive). The optional "Contact us" email is sent by the user from their own mail app.
 - **Firebase console:** Analytics → Data retention → **2 months** (the policy says so). Crashlytics keeps crash reports for 90 days.
 
+## Retiring an old version (DECISIONS #154)
+
+1. Ship the new build to production and wait until Play has it live.
+2. Firebase console → Remote Config → parameter `min_version_code` (Number) → set it to the oldest **build number** (the `+N` in `pubspec.yaml`'s version) that may still run → Publish.
+3. Older builds that open while online show "Time to update Kharcha" and Google Play's update screen. Offline they keep working until they next get online.
+
+Nothing is needed in Play Console. Play's in-app update only works for installs from Play, so test it with Internal app sharing or an internal-testing track, not a sideloaded APK.
+
 ## Deferred, by decision
 
 - In-app review prompt (spec 2.3) — to add with the first update, once real success moments (first restore, a month under budget) can be measured on devices.

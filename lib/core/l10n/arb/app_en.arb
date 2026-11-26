@@ -847,5 +847,8 @@
   "writtenOff": "Written off",
   "forgiven": "Forgiven",
   "writeOffDeleted": "Write-off deleted",
-  "forgivenToYou": "Forgiven to you"
+  "forgivenToYou": "Forgiven to you",
+  "updateTitle": "Time to update Kharcha",
+  "updateBody": "This version is no longer supported. Update to keep using Kharcha; everything you've recorded stays on your phone.",
+  "updateNow": "Update"
 }

@@ -27,6 +27,8 @@ Kharcha uses Google Firebase Analytics and Firebase Crashlytics to learn which s
 - your device model, operating system and app version, and your approximate country, which Google works out from the network;
 - a random identifier for this installation of Kharcha (not your name, email, phone number or advertising ID).
 
+To check whether your version of Kharcha is still supported, the app also asks Firebase Remote Config for the oldest version allowed; that request carries the same random identifier and nothing else about you.
+
 They never send your amounts, notes, names of people, accounts or categories, receipt photos, contacts or backups. Kharcha does not collect the advertising ID and does not use this data for ads.
 
 Google processes this data for us as a service provider, under the [Firebase terms](https://firebase.google.com/terms) and [Google's privacy policy](https://policies.google.com/privacy). Usage data is kept for 2 months, crash reports for 90 days.
@@ -47,7 +49,7 @@ Only when you choose to:
 - **Camera and photos:** only when you attach a receipt.
 - **Notifications:** only for bill reminders you turn on.
 - **Fingerprint or face:** only if you turn them on for app lock.
-- **Internet:** for Google Drive backup, and for usage and crash reports.
+- **Internet:** for Google Drive backup, usage and crash reports, and checking that your version is still supported.
 - **Files:** only through the system's own file picker, when you import, export, back up or restore.
 
 ## Deleting your data

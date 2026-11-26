@@ -19,6 +19,7 @@ import 'package:khaata_digital/core/db/app_database.dart' as _i577;
 import 'package:khaata_digital/core/di/database_module.dart' as _i503;
 import 'package:khaata_digital/core/files/file_gateway.dart' as _i635;
 import 'package:khaata_digital/core/telemetry/telemetry.dart' as _i943;
+import 'package:khaata_digital/core/update/app_update.dart' as _i948;
 import 'package:khaata_digital/features/accounts/data/accounts_repository_impl.dart'
     as _i546;
 import 'package:khaata_digital/features/accounts/domain/account.dart' as _i720;
@@ -131,6 +132,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i943.SilentTelemetry(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i948.AppUpdate>(
+      () => _i948.NoAppUpdate(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i597.CloudBackupStore>(
       () => _i1066.GoogleDriveStore(),
       registerFor: {_prod},
@@ -166,6 +171,10 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i720.AccountsRepository>(
       () => _i546.AccountsRepositoryImpl(gh<_i577.AppDatabase>()),
+    );
+    gh.lazySingleton<_i948.AppUpdate>(
+      () => _i948.PlayAppUpdate(),
+      registerFor: {_prod},
     );
     gh.lazySingleton<_i943.Telemetry>(
       () => _i943.FirebaseTelemetry(),

@@ -11,6 +11,7 @@ import 'core/l10n/gen/app_localizations.dart';
 import 'core/router/app_router.dart';
 import 'core/telemetry/telemetry.dart';
 import 'core/theme/app_theme.dart';
+import 'core/update/update_gate.dart';
 import 'core/widgets/splash_handoff.dart';
 import 'features/settings/presentation/cubit/locale_cubit.dart';
 import 'features/settings/presentation/cubit/preference_cubits.dart';
@@ -143,8 +144,11 @@ class _KharchaAppState extends State<KharchaApp> {
               GlobalCupertinoLocalizations.delegate,
             ],
             routerConfig: _router,
-            builder: (context, child) =>
-                SplashHandoff(child: LockGate(child: child!)),
+            // The update gate sits outside the splash, whose tree changes
+            // when it finishes, so it keeps its state (one check a run).
+            builder: (context, child) => UpdateGate(
+              child: SplashHandoff(child: LockGate(child: child!)),
+            ),
           );
         },
       ),

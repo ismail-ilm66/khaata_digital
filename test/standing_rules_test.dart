@@ -44,7 +44,8 @@ void main() {
   });
 
   test('no network, analytics or ads packages outside their homes', () {
-    // Usage and crash reports go through one wrapper (DECISIONS #153);
+    // Usage and crash reports go through one wrapper (DECISIONS #153), the
+    // update check through another (#154);
     // Google Drive is the backup's. Ads never.
     const banned = [
       'package:http/',
@@ -56,6 +57,7 @@ void main() {
     ];
     const telemetry = [
       'lib/core/telemetry/',
+      'lib/core/update/',
       'lib/main.dart',
       'lib/firebase_options.dart',
     ];
