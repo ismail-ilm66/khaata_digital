@@ -1889,4 +1889,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateNow => 'Update';
+
+  @override
+  String get shareApp => 'Share Kharcha';
+
+  @override
+  String get shareAppHint => 'Tell a friend';
+
+  @override
+  String shareAppText(String link) {
+    return 'I keep track of my spending with Kharcha. It\'s free, works offline and has no ads: $link';
+  }
+
+  @override
+  String get rateApp => 'Rate Kharcha';
+
+  @override
+  String get rateAppHint => 'On Google Play';
+
+  @override
+  String get ratingTitle => 'Rate Kharcha on Google Play?';
+
+  @override
+  String get ratingBody =>
+      'A rating helps other people find it. It takes a few seconds.';
+
+  @override
+  String get ratingRate => 'Rate it';
+
+  @override
+  String get ratingLater => 'Not now';
 }

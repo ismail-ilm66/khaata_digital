@@ -3349,6 +3349,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update'**
   String get updateNow;
+
+  /// No description provided for @shareApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Kharcha'**
+  String get shareApp;
+
+  /// No description provided for @shareAppHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell a friend'**
+  String get shareAppHint;
+
+  /// No description provided for @shareAppText.
+  ///
+  /// In en, this message translates to:
+  /// **'I keep track of my spending with Kharcha. It\'s free, works offline and has no ads: {link}'**
+  String shareAppText(String link);
+
+  /// No description provided for @rateApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate Kharcha'**
+  String get rateApp;
+
+  /// No description provided for @rateAppHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On Google Play'**
+  String get rateAppHint;
+
+  /// No description provided for @ratingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate Kharcha on Google Play?'**
+  String get ratingTitle;
+
+  /// No description provided for @ratingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A rating helps other people find it. It takes a few seconds.'**
+  String get ratingBody;
+
+  /// No description provided for @ratingRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rate it'**
+  String get ratingRate;
+
+  /// No description provided for @ratingLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get ratingLater;
 }
 
 class _AppLocalizationsDelegate

@@ -119,6 +119,11 @@ abstract final class AppIcons {
   /// A debt let go (written off, or forgiven).
   static const IconData writeOff = PhosphorIconsBold.prohibit;
 
+  /// More: tell a friend, rate on Google Play.
+  static const IconData shareApp = PhosphorIconsRegular.shareNetwork;
+  static const IconData star = PhosphorIconsRegular.star;
+  static const IconData starFilled = PhosphorIconsFill.star;
+
   /// A person's starting balance: what was owed before the app.
   static const IconData flag = PhosphorIconsBold.flag;
 

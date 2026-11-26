@@ -46,7 +46,11 @@ enum SettingKey {
 
   /// Why the last import failed ("UTC time · step · rule"), for the
   /// "Contact us" report; empty once an import succeeds. Device-only.
-  lastImportError('');
+  lastImportError(''),
+
+  /// When the rating prompt may show next (epoch millis), or "never" once
+  /// the user chose to rate (DECISIONS #155).
+  ratingNextAsk('0');
 
   const SettingKey(this.defaultValue);
 
@@ -76,6 +80,7 @@ enum SettingKey {
     tourDone => 'tour_done',
     accountsByUse => 'accounts_by_use',
     lastImportError => 'last_import_error',
+    ratingNextAsk => 'rating_next_ask',
   };
 
   /// Settings that describe this phone, not the user's data: a restore

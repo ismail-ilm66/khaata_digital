@@ -850,5 +850,15 @@
   "forgivenToYou": "Forgiven to you",
   "updateTitle": "Time to update Kharcha",
   "updateBody": "This version is no longer supported. Update to keep using Kharcha; everything you've recorded stays on your phone.",
-  "updateNow": "Update"
+  "updateNow": "Update",
+  "shareApp": "Share Kharcha",
+  "shareAppHint": "Tell a friend",
+  "shareAppText": "I keep track of my spending with Kharcha. It's free, works offline and has no ads: {link}",
+  "@shareAppText": {"placeholders": {"link": {"type": "String"}}},
+  "rateApp": "Rate Kharcha",
+  "rateAppHint": "On Google Play",
+  "ratingTitle": "Rate Kharcha on Google Play?",
+  "ratingBody": "A rating helps other people find it. It takes a few seconds.",
+  "ratingRate": "Rate it",
+  "ratingLater": "Not now"
 }

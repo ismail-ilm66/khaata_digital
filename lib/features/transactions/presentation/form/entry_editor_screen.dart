@@ -33,6 +33,7 @@ import '../../../categories/presentation/category_grid.dart';
 import '../../../people/domain/person.dart';
 import '../../../people/presentation/person_badge.dart';
 import '../../../people/presentation/person_sheets.dart';
+import '../../../rating/presentation/rating_sheet.dart';
 import '../../../recurring/domain/recurrence.dart';
 import '../../../recurring/domain/recurring_rule.dart';
 import '../../../recurring/presentation/recurring_screen.dart';
@@ -191,8 +192,16 @@ class _EditorState extends State<_Editor> {
                       {'type': s.isUdhaar ? 'udhaar' : s.type.name},
                     );
                     final messenger = ScaffoldMessenger.of(context);
+                    // The app underneath, which outlives this screen.
+                    final root = Navigator.of(
+                      context,
+                      rootNavigator: true,
+                    ).context;
                     Navigator.pop(context);
                     messenger.toast(context.l10n.saved);
+                    if (s.editingId == null) {
+                      unawaited(maybeAskForRating(root));
+                    }
                   } else if (s.status == FormStatus.failed) {
                     Haptics.warning();
                     showToast(context, context.l10n.receiptFailed);

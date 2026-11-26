@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:share_plus/share_plus.dart';
+
 import '../../../core/dates/calendar_day.dart';
+import '../../../core/lifecycle/system_screens.dart';
+import '../../../core/telemetry/telemetry.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_tokens.dart';
@@ -20,6 +24,7 @@ import '../../budgets/domain/budget.dart';
 import '../../budgets/presentation/budget_bar.dart';
 import '../../onboarding/presentation/home_tour.dart';
 import '../../people/domain/person.dart';
+import '../../rating/data/rating_prompt.dart';
 import '../../recurring/domain/recurring_rule.dart';
 import '../../to_pay/domain/planned_payment.dart';
 import 'cubit/preference_cubits.dart';
@@ -123,6 +128,23 @@ class MoreScreen extends StatelessWidget {
                     onTap: () => replayHomeTour(context),
                   ),
                   SettingTile(
+                    key: const Key('shareTile'),
+                    icon: AppIcons.shareApp,
+                    title: l10n.shareApp,
+                    subtitle: l10n.shareAppHint,
+                    onTap: () => _shareApp(context),
+                  ),
+                  SettingTile(
+                    key: const Key('rateTile'),
+                    icon: AppIcons.star,
+                    title: l10n.rateApp,
+                    subtitle: l10n.rateAppHint,
+                    onTap: () {
+                      getIt<Telemetry>().event('rate_from_more');
+                      getIt<AppStore>().openListing();
+                    },
+                  ),
+                  SettingTile(
                     key: const Key('aboutTile'),
                     icon: AppIcons.shield,
                     title: l10n.about,
@@ -136,6 +158,15 @@ class MoreScreen extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The phone's share sheet with a line about Kharcha and its Play link.
+Future<void> _shareApp(BuildContext context) async {
+  getIt<Telemetry>().event('share_app');
+  final text = context.l10n.shareAppText(playListingUrl);
+  await SystemScreens.show(
+    () => SharePlus.instance.share(ShareParams(text: text)),
+  );
 }
 
 /// A row's value on the right: quiet, or [color] when it needs a look.

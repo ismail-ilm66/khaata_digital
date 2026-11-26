@@ -87,5 +87,4 @@ Nothing is needed in Play Console. Play's in-app update only works for installs 
 
 ## Deferred, by decision
 
-- In-app review prompt (spec 2.3) — to add with the first update, once real success moments (first restore, a month under budget) can be measured on devices.
 - Automatic exchange rates, PDF reports, subcategories, home-screen widget, sync — v2 (spec roadmap).

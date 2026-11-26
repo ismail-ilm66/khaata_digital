@@ -1882,4 +1882,34 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get updateNow => 'اپ ڈیٹ کریں';
+
+  @override
+  String get shareApp => 'خرچہ شیئر کریں';
+
+  @override
+  String get shareAppHint => 'کسی دوست کو بتائیں';
+
+  @override
+  String shareAppText(String link) {
+    return 'میں اپنے خرچ کا حساب خرچہ میں رکھتا ہوں۔ یہ مفت ہے، انٹرنیٹ کے بغیر چلتی ہے اور اس میں اشتہار نہیں: $link';
+  }
+
+  @override
+  String get rateApp => 'خرچہ کو ریٹ کریں';
+
+  @override
+  String get rateAppHint => 'گوگل پلے پر';
+
+  @override
+  String get ratingTitle => 'گوگل پلے پر خرچہ کو ریٹ کریں؟';
+
+  @override
+  String get ratingBody =>
+      'آپ کی ریٹنگ سے دوسرے لوگ اسے ڈھونڈ پاتے ہیں۔ بس چند سیکنڈ لگیں گے۔';
+
+  @override
+  String get ratingRate => 'ریٹ کریں';
+
+  @override
+  String get ratingLater => 'ابھی نہیں';
 }

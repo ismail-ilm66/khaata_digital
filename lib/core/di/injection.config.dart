@@ -68,6 +68,8 @@ import 'package:khaata_digital/features/onboarding/presentation/onboarding_cubit
 import 'package:khaata_digital/features/people/data/people_repository_impl.dart'
     as _i733;
 import 'package:khaata_digital/features/people/domain/person.dart' as _i260;
+import 'package:khaata_digital/features/rating/data/rating_prompt.dart'
+    as _i115;
 import 'package:khaata_digital/features/recurring/data/recurring_repository_impl.dart'
     as _i1059;
 import 'package:khaata_digital/features/recurring/data/reminders.dart' as _i985;
@@ -136,6 +138,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i948.NoAppUpdate(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i115.AppStore>(
+      () => _i115.FakeAppStore(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i597.CloudBackupStore>(
       () => _i1066.GoogleDriveStore(),
       registerFor: {_prod},
@@ -167,6 +173,10 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i635.FileGateway>(
       () => _i635.SystemFileGateway(),
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i115.AppStore>(
+      () => _i115.PlayStore(),
       registerFor: {_prod},
     );
     gh.lazySingleton<_i720.AccountsRepository>(
@@ -303,6 +313,12 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i746.AutoBackup(
         gh<_i122.BackupService>(),
         gh<_i597.CloudBackupStore>(),
+        gh<_i109.SettingsRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i115.RatingPrompt>(
+      () => _i115.RatingPrompt(
+        gh<_i577.AppDatabase>(),
         gh<_i109.SettingsRepository>(),
       ),
     );
