@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:khaata_digital/features/settings/presentation/settings_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:khaata_digital/app.dart';
@@ -206,7 +207,7 @@ void main() {
     expect(find.byType(AccountsScreen), findsOneWidget);
     t.element(find.byType(AccountsScreen)).pop();
     await t.pumpAndSettle();
-    await revealAndTap(t, find.byKey(const Key('section-Recent')));
+    await revealAndTap(t, find.byKey(const Key('homeSeeAll')));
     expect(find.byType(TransactionsScreen), findsOneWidget);
   });
 
@@ -266,23 +267,35 @@ void main() {
   });
 
   group('Home: this month', () {
-    testWidgets('spending leads, open; arrows step back through months', (
-      t,
-    ) async {
+    testWidgets('net worth leads with In / Out; the month picks earlier '
+        'months (#157)', (t) async {
       await start(t);
-      expect(find.text('Spent this month'), findsOneWidget);
-      expect(find.byKey(const Key('statSpent')), findsOneWidget);
+      final now = DateTime.now();
+      final thisMonth = DateFormat.yMMMM('en').format(now);
+      final lastMonth = DateFormat.yMMMM(
+        'en',
+      ).format(DateTime(now.year, now.month - 1));
+      expect(find.text(thisMonth), findsOneWidget);
       expect(find.byKey(const Key('netWorth')), findsOneWidget);
+      expect(find.byKey(const Key('statIncome')), findsOneWidget);
+      expect(find.byKey(const Key('statSpent')), findsOneWidget);
       expect(find.byKey(const Key('needsAttention')), findsNothing);
       expect(find.byKey(const Key('homeSetBudget')), findsOneWidget);
       expect(find.byKey(const Key('homeBudgets')), findsNothing);
 
-      await t.tap(find.byKey(const Key('previousPeriod')));
+      await t.tap(find.byKey(const Key('pageTitleButton')));
       await t.pumpAndSettle();
-      expect(find.textContaining('Spent · '), findsOneWidget);
-      await t.tap(find.byKey(const Key('nextPeriod')));
+      expect(find.text('Choose a month'), findsOneWidget);
+      await t.tap(find.text(lastMonth));
       await t.pumpAndSettle();
-      expect(find.text('Spent this month'), findsOneWidget);
+      expect(find.text(lastMonth), findsOneWidget);
+      expect(find.text(thisMonth), findsNothing);
+
+      await t.tap(find.byKey(const Key('pageTitleButton')));
+      await t.pumpAndSettle();
+      await t.tap(find.text(thisMonth).last);
+      await t.pumpAndSettle();
+      expect(find.text(thisMonth), findsOneWidget);
     });
 
     testWidgets('an overall budget shows its bar; a full category needs '
@@ -307,10 +320,11 @@ void main() {
       await start(t);
       // Amounts keep "Rs" and the number together with a no-break space.
       expect(
-        find.text('Rs\u00a09,100 left'),
+        find.text('Rs\u00a09,100 left this month'),
         findsOneWidget,
         reason: 'overall',
       );
+      expect(find.text('Budget Rs\u00a010,000'), findsOneWidget);
       expect(find.byKey(const Key('homeBudgets')), findsOneWidget);
       expect(find.byKey(const Key('homeSetBudget')), findsNothing);
       await reveal(t, find.byKey(const Key('attentionBudget-Food & Drink')));

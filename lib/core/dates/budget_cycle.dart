@@ -89,10 +89,15 @@ class BudgetCycle {
   /// The date range of the cycle containing [moment].
   DateRange rangeFor(DateTime moment) => rangeOf(idFor(moment));
 
-  /// "25 Sep – 24 Oct", or "Sep 2026" for calendar months.
-  String label(CycleId id, {String? locale}) {
+  /// "25 Sep – 24 Oct", or "Sep 2026" ("September 2026" when [long]) for
+  /// calendar months.
+  String label(CycleId id, {String? locale, bool long = false}) {
     final range = rangeOf(id);
-    if (isCalendar) return DateFormat.yMMM(locale).format(range.start);
+    if (isCalendar) {
+      return (long ? DateFormat.yMMMM(locale) : DateFormat.yMMM(locale)).format(
+        range.start,
+      );
+    }
     final f = DateFormat('d MMM', locale);
     return '${f.format(range.start)} – ${f.format(range.lastDay)}';
   }

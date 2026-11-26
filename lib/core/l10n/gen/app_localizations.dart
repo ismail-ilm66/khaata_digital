@@ -2813,7 +2813,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourSummaryBody.
   ///
   /// In en, this message translates to:
-  /// **'What you\'ve spent this month and, with a budget, what\'s left. Tap a figure to see its entries.'**
+  /// **'What you have, and this month\'s money in and out. Tap a figure to see what\'s behind it.'**
   String get tourSummaryBody;
 
   /// No description provided for @tourEyeTitle.
@@ -3403,6 +3403,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not now'**
   String get ratingLater;
+
+  /// No description provided for @chooseMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a month'**
+  String get chooseMonth;
+
+  /// No description provided for @moneyIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get moneyIn;
+
+  /// No description provided for @moneyOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Out'**
+  String get moneyOut;
+
+  /// No description provided for @budgetOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget {amount}'**
+  String budgetOf(String amount);
+
+  /// No description provided for @noBudgetYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No budget this month'**
+  String get noBudgetYet;
+
+  /// No description provided for @noOverallBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'No overall budget'**
+  String get noOverallBudget;
+
+  /// No description provided for @leftThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left this month'**
+  String leftThisMonth(String amount);
+
+  /// No description provided for @overThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over this month'**
+  String overThisMonth(String amount);
+
+  /// No description provided for @toPayDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} due {date}'**
+  String toPayDue(String title, String date);
+
+  /// No description provided for @toPayWasDue.
+  ///
+  /// In en, this message translates to:
+  /// **'{title} was due {date}'**
+  String toPayWasDue(String title, String date);
+
+  /// No description provided for @moreToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{+1 more} other{+{count} more}}'**
+  String moreToPay(int count);
+
+  /// No description provided for @toPayTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} to pay'**
+  String toPayTotal(String amount);
 }
 
 class _AppLocalizationsDelegate

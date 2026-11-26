@@ -13,8 +13,12 @@ import '../../../core/widgets/amount_text.dart';
 import '../../../core/widgets/app_icons.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/hero_card.dart';
+import '../../../core/widgets/app_sheet.dart';
+import '../../../core/widgets/tinted_badge.dart';
+import '../../../core/money/money_format.dart';
+import '../../../core/dates/budget_cycle.dart';
+import '../../budgets/domain/budget.dart';
 import '../../../core/widgets/page_scaffold.dart';
-import '../../../core/widgets/period_navigator.dart';
 import '../../../core/widgets/pressable.dart';
 import '../../../core/widgets/section.dart';
 import '../../../core/widgets/surface_card.dart';
@@ -60,6 +64,29 @@ class HomeScreen extends StatelessWidget {
 class _HomeView extends StatelessWidget {
   const _HomeView();
 
+  /// This month and the eleven before it.
+  Future<void> _chooseMonth(BuildContext context, HomeState s) async {
+    final cubit = context.read<HomeCubit>();
+    final cycle = context.read<BudgetCycleCubit>().state;
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    var id = s.current!;
+    final months = [for (var i = 0; i < 12; i++, id = id.previous) id];
+    final picked = await pickOne<CycleId>(
+      context,
+      title: context.l10n.chooseMonth,
+      searchable: false,
+      selected: s.cycle,
+      items: [
+        for (final m in months)
+          PickItem(
+            value: m,
+            title: cycle.label(m, locale: locale, long: true),
+          ),
+      ],
+    );
+    if (picked != null) cubit.show(picked);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -70,22 +97,33 @@ class _HomeView extends StatelessWidget {
     final hour = DateTime.now().hour;
 
     return PageScaffold(
-      title: hour < 12
+      subtitle: hour < 12
           ? l.greetingMorning
           : hour < 17
           ? l.greetingAfternoon
           : l.greetingEvening,
-      // The current month's dates (they follow the month-start setting).
-      subtitle: s.current == null
-          ? null
-          : cycle.label(s.current!, locale: locale),
+      // The month shown (it follows the month-start setting); tap to pick
+      // an earlier one.
+      title: s.cycle == null
+          ? ''
+          : cycle.label(s.cycle!, locale: locale, long: true),
+      onTitleTap: s.cycle == null ? null : () => _chooseMonth(context, s),
       onRefresh: () async {
         Haptics.selection();
         await getIt<AppRefresh>().recurring();
       },
-      trailing: KeyedSubtree(
-        key: TourTargets.eye,
-        child: const BalanceEyeButton(),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          KeyedSubtree(key: TourTargets.eye, child: const BalanceEyeButton()),
+          const SizedBox(width: AppSpacing.s),
+          HeaderButton(
+            key: const Key('homeSearch'),
+            icon: AppIcons.search,
+            tooltip: l.search,
+            onPressed: () => context.push(Routes.search),
+          ),
+        ],
       ),
       slivers: [
         if (!s.loading)
@@ -110,9 +148,13 @@ class _HomeView extends StatelessWidget {
                 NeedsAttention(state: s, masked: masked),
                 Section(
                   title: l.recent,
-                  onTap: s.recent!.isEmpty
+                  trailing: s.recent!.isEmpty
                       ? null
-                      : () => context.go(Routes.transactions),
+                      : TextButton(
+                          key: const Key('homeSeeAll'),
+                          onPressed: () => context.go(Routes.transactions),
+                          child: Text(l.seeAll),
+                        ),
                   child: s.recent!.isEmpty
                       ? SurfaceCard(
                           children: [
@@ -147,17 +189,16 @@ class _HomeView extends StatelessWidget {
   }
 }
 
-/// Net worth is the headline. Under the line, the month: what's been spent,
-/// then the overall budget's bar and what's left of it, or income when
-/// there's no budget. Every figure opens what's behind it, and the arrows
-/// step through earlier cycles (net worth stays today's).
+/// Net worth leads; beside it, the month's money in and out; under it, the
+/// overall budget's bar with what's left, or a way to set one. The month
+/// is the one in the header. Every figure opens what's behind it.
 class _SummaryCard extends StatelessWidget {
   const _SummaryCard({required this.state, required this.masked});
 
   final HomeState state;
   final bool masked;
 
-  /// The cycle's entries of [types], udhaar left out to match the totals.
+  /// The month's entries of [types], loans left out to match the totals.
   void _show(BuildContext context, String title, Set<TransactionType> types) {
     final cycle = context.read<BudgetCycleCubit>().state;
     final id = state.cycle!;
@@ -182,7 +223,6 @@ class _SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final currency = context.watch<CurrencyCubit>().state;
-    final cycle = context.watch<BudgetCycleCubit>().state;
     final income = state.totals!.incomeIn(currency);
     final spent = state.totals!.expenseIn(currency);
     final budgets = state.budgets!;
@@ -198,82 +238,114 @@ class _SummaryCard extends StatelessWidget {
       child: Builder(
         builder: (context) {
           final c = context.colors;
+          final muted = context.text.bodySmall!.copyWith(color: c.inkMuted);
+          Widget flow(
+            Key key,
+            String label,
+            Widget amount,
+            VoidCallback onTap,
+          ) => _Figure(
+            key: key,
+            onTap: onTap,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(label, style: muted),
+                const SizedBox(width: AppSpacing.xs),
+                amount,
+              ],
+            ),
+          );
           return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Figure(
-                key: const Key('homeNetWorth'),
-                onTap: () => context.push(Routes.accounts),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l.netWorth,
-                      style: context.text.labelLarge!.copyWith(
-                        color: c.inkMuted,
-                      ),
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    AmountText(
-                      net[currency] ?? Money.zero(currency),
-                      key: const Key('netWorth'),
-                      masked: masked,
-                      animated: true,
-                      style: context.text.displayMedium,
-                    ),
-                    for (final m in others)
-                      AmountText(
-                        m,
-                        masked: masked,
-                        style: context.text.bodySmall,
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: AppSpacing.s),
-              Divider(color: c.line),
-              // The tour's "your month" step: the month's row and figure,
-              // which fit a small phone where the whole card wouldn't.
-              KeyedSubtree(
+              // Net worth takes what In / Out leave; they keep at most
+              // half the width and shrink to fit. The tour's "your month"
+              // step points here: the whole card is too tall for its
+              // callout on a small phone in Urdu.
+              LayoutBuilder(
                 key: TourTargets.summary,
-                child: Column(
+                builder: (context, box) => Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    PeriodNavigator(
-                      dense: true,
-                      label: state.isCurrent
-                          ? l.spentThisMonth
-                          : l.spentIn(
-                              cycle.label(
-                                state.cycle!,
-                                locale: Localizations.localeOf(
-                                  context,
-                                ).toLanguageTag(),
+                    Expanded(
+                      child: _Figure(
+                        key: const Key('homeNetWorth'),
+                        onTap: () => context.push(Routes.accounts),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(l.netWorth, style: muted),
+                            const SizedBox(height: AppSpacing.xs),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: AmountText(
+                                net[currency] ?? Money.zero(currency),
+                                key: const Key('netWorth'),
+                                masked: masked,
+                                animated: true,
+                                style: context.text.headlineLarge,
                               ),
                             ),
-                      previousTooltip: l.previousPeriod,
-                      nextTooltip: l.nextPeriod,
-                      onPrevious: () => context.read<HomeCubit>().step(-1),
-                      onNext: state.isCurrent
-                          ? null
-                          : () => context.read<HomeCubit>().step(1),
+                            for (final m in others)
+                              AmountText(
+                                m,
+                                masked: masked,
+                                style: context.text.bodySmall,
+                              ),
+                          ],
+                        ),
+                      ),
                     ),
-                    _Figure(
-                      key: const Key('statSpent'),
-                      onTap: () =>
-                          _show(context, l.spent, {TransactionType.expense}),
-                      child: AmountText(
-                        spent,
-                        key: const Key('spent'),
-                        masked: masked,
-                        animated: true,
-                        style: context.text.headlineMedium,
+                    const SizedBox(width: AppSpacing.m),
+                    // Loans are left out, as everywhere money in or out is
+                    // counted.
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: box.maxWidth / 2),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.topEnd,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            const SizedBox(height: AppSpacing.s),
+                            flow(
+                              const Key('statIncome'),
+                              l.moneyIn,
+                              AmountText(
+                                income,
+                                signed: true,
+                                masked: masked,
+                                style: context.text.titleSmall,
+                              ),
+                              () => _show(context, l.income, {
+                                TransactionType.income,
+                              }),
+                            ),
+                            flow(
+                              const Key('statSpent'),
+                              l.moneyOut,
+                              AmountText(
+                                -spent,
+                                key: const Key('spent'),
+                                signed: true,
+                                masked: masked,
+                                animated: true,
+                                style: context.text.titleSmall,
+                              ),
+                              () => _show(context, l.spent, {
+                                TransactionType.expense,
+                              }),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.s),
+              const SizedBox(height: AppSpacing.m),
               if (overall != null)
                 _Figure(
                   key: const Key('homeBudgets'),
@@ -281,68 +353,72 @@ class _SummaryCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      BudgetBar(overall),
-                      const SizedBox(height: AppSpacing.xs),
-                      BudgetLeftRow(overall, masked: masked),
+                      BudgetBar(overall, height: 6),
+                      const SizedBox(height: AppSpacing.s),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          // A long amount shrinks rather than cutting off.
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                _leftLabel(context, overall),
+                                maxLines: 1,
+                                style: context.text.bodySmall!.copyWith(
+                                  color: overall.status == BudgetStatus.onTrack
+                                      ? c.ink
+                                      : overall.status.color(c),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.s),
+                          Text(l.budgetOf(_money(overall.limit)), style: muted),
+                        ],
+                      ),
                     ],
                   ),
                 )
               else
-                // One line when it fits; on a narrow phone with large text
-                // the budget link drops below.
-                SizedBox(
-                  width: double.infinity,
-                  child: Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: AppSpacing.m,
-                    children: [
-                      _Figure(
-                        key: const Key('statIncome'),
-                        onTap: () =>
-                            _show(context, l.income, {TransactionType.income}),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(l.income, style: context.text.bodySmall),
-                            const SizedBox(width: AppSpacing.s),
-                            // A huge figure shrinks rather than overflowing.
-                            Flexible(
-                              child: FittedBox(
-                                fit: BoxFit.scaleDown,
-                                child: AmountText(
-                                  income,
-                                  signed: true,
-                                  colored: true,
-                                  masked: masked,
-                                  style: context.text.titleSmall,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        budgets.isEmpty ? l.noBudgetYet : l.noOverallBudget,
+                        style: muted,
                       ),
-                      // Only with no budget at all: a category budget is a
-                      // budget too.
-                      if (budgets.isEmpty)
-                        _Figure(
-                          key: const Key('homeSetBudget'),
-                          onTap: () => context.push(Routes.budgets),
-                          child: Text(
-                            l.setBudget,
-                            style: context.text.labelLarge!.copyWith(
-                              color: c.ink,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
+                    ),
+                    _Figure(
+                      key: const Key('homeSetBudget'),
+                      onTap: () => context.push(Routes.budgets),
+                      child: Text(
+                        budgets.isEmpty ? l.setBudget : l.budgets,
+                        style: context.text.labelLarge!.copyWith(color: c.ink),
+                      ),
+                    ),
+                  ],
                 ),
             ],
           );
         },
       ),
     );
+  }
+
+  String _money(Money m) => masked ? '••••' : const MoneyFormat().format(m);
+
+  /// "Rs 36,120 left this month" (or "… over"); a past month says which.
+  String _leftLabel(BuildContext context, BudgetLine line) {
+    final l = context.l10n;
+    final rest = line.limit - line.spent;
+    final amount = _money(rest.abs());
+    if (rest.isNegative) {
+      return state.isCurrent ? l.overThisMonth(amount) : l.budgetOver(amount);
+    }
+    return state.isCurrent ? l.leftThisMonth(amount) : l.budgetLeft(amount);
   }
 }
 
@@ -364,20 +440,22 @@ class _Figure extends StatelessWidget {
   );
 }
 
+/// The accounts as compact chips (badge, name, balance), most-used first,
+/// with "Add account" at the end.
 class _AccountsCarousel extends StatelessWidget {
   const _AccountsCarousel({required this.accounts, required this.masked});
 
   final List<AccountSummary> accounts;
   final bool masked;
 
-  static const double _height = 116;
-  static const double _width = 156;
+  static const double _height = 72;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    Widget card({
-      required Widget child,
+    Widget chip({
+      required Widget badge,
+      required Widget label,
       required VoidCallback onTap,
       Key? key,
     }) => Pressable(
@@ -391,11 +469,23 @@ class _AccountsCarousel extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(AppRadii.l),
           onTap: onTap,
-          child: SizedBox(
-            width: _width,
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.l),
-              child: child,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.m,
+              AppSpacing.s,
+              AppSpacing.l,
+              AppSpacing.s,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                badge,
+                const SizedBox(width: AppSpacing.m),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 120),
+                  child: label,
+                ),
+              ],
             ),
           ),
         ),
@@ -411,34 +501,26 @@ class _AccountsCarousel extends StatelessWidget {
         separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.s),
         itemBuilder: (context, i) {
           if (i == accounts.length) {
-            return card(
+            return chip(
               key: const Key('homeAddAccount'),
               onTap: () => addAccount(context),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(AppIcons.plus, color: c.brand, size: 20),
-                  const SizedBox(height: 2),
-                  // Two lines at most (Urdu with large text wraps).
-                  Text(
-                    context.l10n.addAccount,
-                    style: context.text.labelMedium,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+              badge: TintedBadge(icon: AppIcons.plus, size: 40),
+              label: Text(
+                context.l10n.addAccount,
+                style: context.text.labelMedium,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
             );
           }
           final s = accounts[i];
-          return card(
+          return chip(
             onTap: () => context.push(Routes.accounts),
-            child: Column(
+            badge: AccountBadge.of(s.account, size: 40),
+            label: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AccountBadge.of(s.account, size: 32),
-                const Spacer(),
                 Text(
                   s.account.name,
                   maxLines: 1,

@@ -9,6 +9,9 @@ import '../../../core/router/routes.dart';
 import '../../../core/theme/context_x.dart';
 import '../../../core/widgets/amount_text.dart';
 import '../../../core/widgets/app_icons.dart';
+import '../../../core/widgets/tinted_badge.dart';
+import '../../../core/money/money_format.dart';
+import '../../../core/l10n/date_labels.dart';
 import '../../../core/widgets/section.dart';
 import '../../../core/widgets/surface_card.dart';
 import '../../budgets/domain/budget.dart';
@@ -70,23 +73,39 @@ class NeedsAttention extends StatelessWidget {
     ];
   }
 
-  /// One row for the whole list: overdue count first, then what for.
+  /// One row for the whole list: the most pressing item by name and when
+  /// it's due ("Internet bill due Fri", red when overdue), then how many
+  /// more and the total ("+3 more · Rs 646 to pay").
   Widget? _toPay(BuildContext context, Currency currency) {
     final open = state.toPay!;
     if (open.isEmpty) return null;
     final l = context.l10n;
     final today = CalendarDay.of(DateTime.now());
-    final late = open
-        .where((p) => p.statusOn(today) == DueStatus.overdue)
-        .length;
-    final names = _names(context, [for (final p in open) p.title]);
+    // Open items come soonest first, undated last.
+    final first = open.first;
+    final due = first.dueOn;
+    final overdue = first.statusOn(today) == DueStatus.overdue;
+    final title = due == null
+        ? first.title
+        : overdue
+        ? l.toPayWasDue(first.title, context.dayLabel(due.toLocal()))
+        : l.toPayDue(first.title, context.dayLabel(due.toLocal()));
+    final totals = PlannedPayment.totals(open);
+    final total = masked
+        ? '••••'
+        : const MoneyFormat().format(totals[currency] ?? totals.values.first);
     return SettingTile(
       key: const Key('homeToPay'),
-      icon: AppIcons.toPay.filled,
-      title: l.toPay,
-      subtitle: late == 0 ? names : '${l.overdueCount(late)} · $names',
-      subtitleColor: late == 0 ? null : context.colors.danger,
-      trailing: _amount(context, PlannedPayment.totals(open), currency),
+      leading: TintedBadge(
+        icon: AppIcons.toPay.filled,
+        color: overdue ? context.colors.danger : context.colors.warning,
+        size: 32,
+      ),
+      title: title,
+      subtitle: [
+        if (open.length > 1) l.moreToPay(open.length - 1),
+        l.toPayTotal(total),
+      ].join(' · '),
       onTap: () => context.push(Routes.toPay),
     );
   }

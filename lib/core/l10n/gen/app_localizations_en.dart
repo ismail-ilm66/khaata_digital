@@ -1562,7 +1562,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourSummaryBody =>
-      'What you\'ve spent this month and, with a budget, what\'s left. Tap a figure to see its entries.';
+      'What you have, and this month\'s money in and out. Tap a figure to see what\'s behind it.';
 
   @override
   String get tourEyeTitle => 'Hide or show amounts';
@@ -1919,4 +1919,60 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ratingLater => 'Not now';
+
+  @override
+  String get chooseMonth => 'Choose a month';
+
+  @override
+  String get moneyIn => 'In';
+
+  @override
+  String get moneyOut => 'Out';
+
+  @override
+  String budgetOf(String amount) {
+    return 'Budget $amount';
+  }
+
+  @override
+  String get noBudgetYet => 'No budget this month';
+
+  @override
+  String get noOverallBudget => 'No overall budget';
+
+  @override
+  String leftThisMonth(String amount) {
+    return '$amount left this month';
+  }
+
+  @override
+  String overThisMonth(String amount) {
+    return '$amount over this month';
+  }
+
+  @override
+  String toPayDue(String title, String date) {
+    return '$title due $date';
+  }
+
+  @override
+  String toPayWasDue(String title, String date) {
+    return '$title was due $date';
+  }
+
+  @override
+  String moreToPay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count more',
+      one: '+1 more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String toPayTotal(String amount) {
+    return '$amount to pay';
+  }
 }

@@ -452,7 +452,7 @@
   "tourAddTitle": "اندراج شامل کریں",
   "tourAddBody": "+ دبائیں اور خرچ، آمدنی، اپنے اکاؤنٹس کے درمیان منتقلی، یا دیا اور واپس ملا ادھار لکھیں۔",
   "tourSummaryTitle": "آپ کا مہینہ ایک نظر میں",
-  "tourSummaryBody": "اس مہینے کا خرچ اور، بجٹ ہو تو، باقی رقم۔ کسی رقم پر ٹیپ کر کے اس کے اندراجات دیکھیں۔",
+  "tourSummaryBody": "آپ کے پاس کتنا ہے، اور اس مہینے کی آمد اور خرچ۔ کسی رقم پر ٹیپ کر کے تفصیل دیکھیں۔",
   "tourEyeTitle": "رقم چھپائیں یا دکھائیں",
   "tourEyeBody": "آنکھ والا بٹن دبا کر بیلنس دوسروں سے چھپائیں۔ ہمیشہ چھپا کر کھولنے کے لیے \"مزید\" میں \"بیلنس چھپائیں\" آن کریں۔",
   "tourAccountsTitle": "آپ کے اکاؤنٹس",
@@ -550,5 +550,17 @@
   "ratingTitle": "گوگل پلے پر خرچہ کو ریٹ کریں؟",
   "ratingBody": "آپ کی ریٹنگ سے دوسرے لوگ اسے ڈھونڈ پاتے ہیں۔ بس چند سیکنڈ لگیں گے۔",
   "ratingRate": "ریٹ کریں",
-  "ratingLater": "ابھی نہیں"
+  "ratingLater": "ابھی نہیں",
+  "chooseMonth": "مہینہ چنیں",
+  "moneyIn": "آمد",
+  "moneyOut": "خرچ",
+  "budgetOf": "بجٹ {amount}",
+  "noBudgetYet": "اس مہینے کا بجٹ نہیں",
+  "noOverallBudget": "کُل بجٹ نہیں",
+  "leftThisMonth": "اس مہینے {amount} باقی",
+  "overThisMonth": "اس مہینے {amount} زیادہ",
+  "toPayDue": "{title}، {date} تک",
+  "toPayWasDue": "{title}، {date} کو تھا",
+  "moreToPay": "{count, plural, =1{+1 اور} other{+{count} اور}}",
+  "toPayTotal": "{amount} ادا کرنا ہے"
 }

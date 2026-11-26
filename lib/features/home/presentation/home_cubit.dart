@@ -160,6 +160,12 @@ class HomeCubit extends Cubit<HomeState> {
     _watchCycle(_cycle.state, id);
   }
 
+  /// Jumps to cycle [id] (Home's month picker), never past the current.
+  void show(CycleId id) {
+    if (id.compareTo(state.current!) > 0 || id == state.cycle) return;
+    _watchCycle(_cycle.state, id);
+  }
+
   /// Totals and budgets for cycle [id].
   void _watchCycle(BudgetCycle cycle, CycleId id) {
     for (final s in _cycleSubs) {

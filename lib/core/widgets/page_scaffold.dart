@@ -22,6 +22,7 @@ class PageScaffold extends StatelessWidget {
     this.trailing,
     this.bottom,
     this.onRefresh,
+    this.onTitleTap,
   });
 
   final String title;
@@ -37,6 +38,9 @@ class PageScaffold extends StatelessWidget {
   /// Enables pull-to-refresh.
   final Future<void> Function()? onRefresh;
 
+  /// The title opens a choice (Home's month), with a ▾ after it.
+  final VoidCallback? onTitleTap;
+
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
@@ -48,6 +52,7 @@ class PageScaffold extends StatelessWidget {
             title: title,
             subtitle: subtitle,
             trailing: trailing,
+            onTitleTap: onTitleTap,
           ),
         ),
         ...slivers,
@@ -98,15 +103,18 @@ class PageHeader extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.trailing,
+    this.onTitleTap,
   });
 
   final String title;
   final String? subtitle;
   final Widget? trailing;
+  final VoidCallback? onTitleTap;
 
   @override
   Widget build(BuildContext context) {
     final canPop = ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
+    final text = Text(title, style: context.text.headlineLarge);
     final heading = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -115,7 +123,29 @@ class PageHeader extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: AppSpacing.xs),
             child: Text(subtitle!, style: context.text.bodySmall),
           ),
-        Text(title, style: context.text.headlineLarge),
+        if (onTitleTap == null)
+          text
+        else
+          InkWell(
+            key: const Key('pageTitleButton'),
+            onTap: onTitleTap,
+            borderRadius: BorderRadius.circular(AppRadii.s),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // A long month name shrinks rather than wraps.
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: text,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Icon(AppIcons.chevronDown, size: 20, color: context.colors.ink),
+              ],
+            ),
+          ),
       ],
     );
 

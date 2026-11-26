@@ -1556,7 +1556,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get tourSummaryBody =>
-      'اس مہینے کا خرچ اور، بجٹ ہو تو، باقی رقم۔ کسی رقم پر ٹیپ کر کے اس کے اندراجات دیکھیں۔';
+      'آپ کے پاس کتنا ہے، اور اس مہینے کی آمد اور خرچ۔ کسی رقم پر ٹیپ کر کے تفصیل دیکھیں۔';
 
   @override
   String get tourEyeTitle => 'رقم چھپائیں یا دکھائیں';
@@ -1912,4 +1912,60 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get ratingLater => 'ابھی نہیں';
+
+  @override
+  String get chooseMonth => 'مہینہ چنیں';
+
+  @override
+  String get moneyIn => 'آمد';
+
+  @override
+  String get moneyOut => 'خرچ';
+
+  @override
+  String budgetOf(String amount) {
+    return 'بجٹ $amount';
+  }
+
+  @override
+  String get noBudgetYet => 'اس مہینے کا بجٹ نہیں';
+
+  @override
+  String get noOverallBudget => 'کُل بجٹ نہیں';
+
+  @override
+  String leftThisMonth(String amount) {
+    return 'اس مہینے $amount باقی';
+  }
+
+  @override
+  String overThisMonth(String amount) {
+    return 'اس مہینے $amount زیادہ';
+  }
+
+  @override
+  String toPayDue(String title, String date) {
+    return '$title، $date تک';
+  }
+
+  @override
+  String toPayWasDue(String title, String date) {
+    return '$title، $date کو تھا';
+  }
+
+  @override
+  String moreToPay(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count اور',
+      one: '+1 اور',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String toPayTotal(String amount) {
+    return '$amount ادا کرنا ہے';
+  }
 }
