@@ -56,7 +56,6 @@ class DefaultFirebaseOptions {
     projectId: 'kharcha-app-82fd3',
     storageBucket: 'kharcha-app-82fd3.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyBGSroBdrwJJubvkgjgWhangyapsbBG_sI',
     appId: '1:923780552418:ios:aad822d96d688c074cb0bb',
