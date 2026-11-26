@@ -1,6 +1,6 @@
 # Kharcha terms of use
 
-Effective 8 October 2026.
+Effective 26 November 2026.
 
 These terms apply when you use Kharcha, a personal expense tracker. By installing or using Kharcha, you agree to them. If you don't agree, please don't use the app.
 
@@ -12,7 +12,7 @@ Kharcha is free. You don't need an account. It helps you keep track of your own 
 
 Everything you record stays on your phone. How Kharcha handles it is set out in the [privacy policy](privacy-policy).
 
-Because we never receive your data, we can't recover it for you. If your phone is lost, reset or damaged, or you uninstall the app, your records are gone unless you have a backup. Back up regularly, to a file or to your own Google Drive. If you protect a backup with a passphrase, keep the passphrase safe. A forgotten passphrase can't be recovered, and the backup can't be opened without it.
+Because we never receive your records (only anonymous usage and crash reports, as the privacy policy explains), we can't recover them for you. If your phone is lost, reset or damaged, or you uninstall the app, your records are gone unless you have a backup. Back up regularly, to a file or to your own Google Drive. If you protect a backup with a passphrase, keep the passphrase safe. A forgotten passphrase can't be recovered, and the backup can't be opened without it.
 
 ## Accuracy
 

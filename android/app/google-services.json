@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "923780552418",
+    "project_id": "kharcha-app-82fd3",
+    "storage_bucket": "kharcha-app-82fd3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:923780552418:android:a1eed442e64d2bab4cb0bb",
+        "android_client_info": {
+          "package_name": "com.expensetracker.kharcha"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDn9pAbosyXv54u0DwZQtREzp2ja0-gTfI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

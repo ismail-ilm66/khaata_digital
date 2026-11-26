@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/telemetry/telemetry.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/feedback/haptics.dart';
 import '../../../core/l10n/date_labels.dart';
@@ -34,6 +35,9 @@ class ToPayScreen extends StatelessWidget {
     if (result is ToPaySaved) {
       await getIt<ToPayRepository>().add(result.draft);
       await Haptics.success();
+      getIt<Telemetry>().event('to_pay_added', {
+        'remind': result.draft.remind ? 'yes' : 'no',
+      });
       await _askToNotify(result.draft);
     }
   }

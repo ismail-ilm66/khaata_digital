@@ -63,10 +63,19 @@ Last results: all three pass on the iPhone 17 simulator (iOS 26); 10,000 rows im
 
 These match what the code does; review before submitting.
 
-- **Does the app collect or share user data?** No. All financial data stays on the device; Kharcha's makers never receive it.
-- **Is data encrypted in transit?** Yes — Google Drive backups use HTTPS (Google's APIs); there is no other network traffic.
-- **Can users request deletion?** Yes — uninstalling or clearing app data deletes everything; Drive backups are in the user's own Drive.
+Since DECISIONS #153 (Firebase Analytics + Crashlytics). Check the list against Firebase's own guide, "Prepare for Google Play's Data safety section" (firebase.google.com/docs/android/play-data-disclosure), before submitting.
+
+- **Does the app collect or share user data?** **Yes, collects.** It does **not share**: Firebase processes the data for us as a service provider, which Play doesn't count as sharing.
+- **Data types collected** (each: collected, not shared, **not optional** because there is no switch in the app, processed ephemerally: no):
+  - **App activity → App interactions** (screens opened, features used). Purpose: **Analytics**.
+  - **App info and performance → Crash logs** and **Diagnostics**. Purpose: **Analytics**, **App functionality**.
+  - **Device or other IDs** (the Firebase installation / app instance id). Purpose: **Analytics**.
+  - Not collected: financial info, personal info, location (Google derives an approximate country from the IP; Firebase's guide says whether to declare it, which is the one item to double-check), photos, contacts, messages, files.
+- **Is data encrypted in transit?** Yes (HTTPS to Google Drive and Firebase).
+- **Can users request deletion?** Yes: through More → About → Contact us (the report carries the usage id). Uninstalling or clearing app data deletes everything on the phone; Drive backups are in the user's own Drive.
+- **Advertising ID** (App content → Advertising ID): **No.** The `AD_ID` permission is removed in the manifest and Analytics' advertising-ID collection is off. Check the merged manifest before each release: `grep AD_ID build/app/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml` must print nothing.
 - **Notes:** backups and exports are user-initiated and go to destinations the user chooses (their own files or their own Google Drive). The optional "Contact us" email is sent by the user from their own mail app.
+- **Firebase console:** Analytics → Data retention → **2 months** (the policy says so). Crashlytics keeps crash reports for 90 days.
 
 ## Deferred, by decision
 

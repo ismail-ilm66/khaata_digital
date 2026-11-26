@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/telemetry/telemetry.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/error/app_failure.dart';
 import '../../../../core/l10n/date_labels.dart';
@@ -185,6 +186,10 @@ class _EditorState extends State<_Editor> {
                     Haptics.warning();
                   } else if (s.status == FormStatus.saved) {
                     unawaited(Haptics.success());
+                    getIt<Telemetry>().event(
+                      s.editingId == null ? 'entry_added' : 'entry_edited',
+                      {'type': s.isUdhaar ? 'udhaar' : s.type.name},
+                    );
                     final messenger = ScaffoldMessenger.of(context);
                     Navigator.pop(context);
                     messenger.toast(context.l10n.saved);

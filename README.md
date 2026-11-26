@@ -43,9 +43,11 @@ Built with Flutter for Android and iOS. Package / bundle id:
 ## Privacy by design
 
 All data stays in the app's private storage on the phone. There is no
-server, no analytics, no crash reporting and no ads. The only network use is
-Google Drive backup, when the user turns it on; it can see only the files
-Kharcha creates (`drive.file` scope). The full policy is in
+server and no ads. The app sends anonymous usage and crash reports
+(Firebase Analytics and Crashlytics, release builds only, no advertising ID)
+through one wrapper, `lib/core/telemetry/`; they never carry amounts, notes
+or names. The only other network use is Google Drive backup, when the user
+turns it on; it can see only the files Kharcha creates (`drive.file` scope). The full policy is in
 [docs/privacy-policy.md](docs/privacy-policy.md), which is also bundled into
 the app.
 
@@ -111,7 +113,8 @@ House rules the code follows:
 - Money is never a `double`; amounts are integer minor units (`Money`).
 - Date maths lives only in `lib/core/dates/`.
 - Every feature ships with tests.
-- No network except Google Drive backup.
+- No network except Google Drive backup and `lib/core/telemetry/` (anonymous
+  usage and crash reports: never amounts, notes or names).
 
 ## Common commands
 

@@ -18,6 +18,7 @@ import 'package:khaata_digital/core/app_refresh.dart' as _i825;
 import 'package:khaata_digital/core/db/app_database.dart' as _i577;
 import 'package:khaata_digital/core/di/database_module.dart' as _i503;
 import 'package:khaata_digital/core/files/file_gateway.dart' as _i635;
+import 'package:khaata_digital/core/telemetry/telemetry.dart' as _i943;
 import 'package:khaata_digital/features/accounts/data/accounts_repository_impl.dart'
     as _i546;
 import 'package:khaata_digital/features/accounts/domain/account.dart' as _i720;
@@ -109,6 +110,7 @@ import 'package:khaata_digital/features/transactions/presentation/form/transacti
 import 'package:khaata_digital/features/transactions/presentation/list/transaction_list_bloc.dart'
     as _i610;
 
+const String _test = 'test';
 const String _prod = 'prod';
 
 extension GetItInjectableX on _i174.GetIt {
@@ -124,6 +126,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i904.BackupHealth>(() => _i904.BackupHealth());
     gh.lazySingleton<_i163.FlutterLocalNotificationsPlugin>(
       () => reminderModule.notifications,
+    );
+    gh.lazySingleton<_i943.Telemetry>(
+      () => _i943.SilentTelemetry(),
+      registerFor: {_test},
     );
     gh.lazySingleton<_i597.CloudBackupStore>(
       () => _i1066.GoogleDriveStore(),
@@ -161,6 +167,10 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i720.AccountsRepository>(
       () => _i546.AccountsRepositoryImpl(gh<_i577.AppDatabase>()),
     );
+    gh.lazySingleton<_i943.Telemetry>(
+      () => _i943.FirebaseTelemetry(),
+      registerFor: {_prod},
+    );
     gh.lazySingleton<_i208.TransactionsRepository>(
       () => _i724.TransactionsRepositoryImpl(
         gh<_i577.AppDatabase>(),
@@ -181,6 +191,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i122.BackupService>(),
         gh<_i904.BackupHealth>(),
         gh<_i577.AppDatabase>(),
+        gh<_i943.Telemetry>(),
       ),
     );
     gh.lazySingleton<_i109.SettingsRepository>(

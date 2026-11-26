@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/telemetry/telemetry.dart';
+import '../../../core/di/injection.dart';
 import '../../../core/feedback/haptics.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/chart_palette.dart';
@@ -105,6 +107,7 @@ class _Action extends StatelessWidget {
         key: Key('quickAction-$name'),
         onTap: () {
           Haptics.tap();
+          getIt<Telemetry>().event('quick_action', {'tile': name});
           onTap();
         },
         borderRadius: BorderRadius.circular(AppRadii.m),

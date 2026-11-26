@@ -43,18 +43,26 @@ void main() {
     expect(offenders, isEmpty, reason: 'Money is integer minor units only');
   });
 
-  test('no network, analytics or ads packages outside backup', () {
+  test('no network, analytics or ads packages outside their homes', () {
+    // Usage and crash reports go through one wrapper (DECISIONS #153);
+    // Google Drive is the backup's. Ads never.
     const banned = [
       'package:http/',
       'package:dio/',
-      'firebase',
+      'package:firebase',
       'analytics',
       'google_mobile_ads',
       'sentry',
     ];
+    const telemetry = [
+      'lib/core/telemetry/',
+      'lib/main.dart',
+      'lib/firebase_options.dart',
+    ];
     final offenders = [
       for (final file in dartFiles('lib'))
-        if (!file.path.contains('/features/backup/'))
+        if (!file.path.contains('/features/backup/') &&
+            !telemetry.any(file.path.startsWith))
           for (final b in banned)
             if (file.readAsStringSync().contains("import '$b") ||
                 file.readAsStringSync().contains('import "$b'))

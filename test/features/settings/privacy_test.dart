@@ -15,9 +15,10 @@ void main() {
   test('the published policy keeps its promises', () {
     final policy = File('docs/privacy-policy.md').readAsStringSync();
     for (final promise in [
-      'no ads, no analytics and no tracking',
+      'no ads, and no tracking for advertising',
       "You don't need an account",
-      'only for Google Drive backup',
+      'never contain your amounts, notes or names',
+      'does not collect the advertising ID',
       'only for access to the files it creates',
     ]) {
       expect(policy, contains(promise));
@@ -36,7 +37,10 @@ void main() {
     await t.tap(find.byKey(const Key('privacyTile')));
     await waitFor(t, find.text('The short version'));
     expect(
-      find.textContaining('no ads, no analytics', findRichText: true),
+      find.textContaining(
+        'anonymous usage and crash reports',
+        findRichText: true,
+      ),
       findsOneWidget,
     );
   });

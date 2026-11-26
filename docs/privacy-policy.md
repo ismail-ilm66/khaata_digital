@@ -1,6 +1,6 @@
 # Kharcha privacy policy
 
-Effective 7 October 2026.
+Effective 26 November 2026.
 
 Kharcha is a personal expense tracker. It is built so that your financial records stay with you.
 
@@ -8,8 +8,9 @@ Kharcha is a personal expense tracker. It is built so that your financial record
 
 - You don't need an account. There is no sign-up and no login.
 - Everything you record stays on your phone.
-- Kharcha has no ads, no analytics and no tracking.
-- Nothing leaves your phone unless you choose to back it up, export it or email us.
+- Kharcha has no ads, and no tracking for advertising.
+- To find and fix problems, Kharcha sends anonymous usage and crash reports to Google Firebase. They never contain your amounts, notes or names.
+- Your records never leave your phone unless you choose to back them up, export them or email us.
 
 ## What Kharcha stores, and where
 
@@ -17,26 +18,41 @@ Your accounts, entries, budgets, people (udhaar), categories, settings and recei
 
 If you turn on app lock, your PIN is stored only as a one-way, salted hash on your phone. Fingerprint and face unlock are handled entirely by your phone's operating system; Kharcha only learns whether the check passed.
 
-## When data leaves your phone
+## Usage and crash reports
+
+Kharcha uses Google Firebase Analytics and Firebase Crashlytics to learn which screens and features are used and to fix crashes. They send:
+
+- which screens you open and which features you use (for example "added an expense", "made a backup"), without any amounts, notes or names;
+- crash reports: what went wrong in the app's code when it crashed or failed;
+- your device model, operating system and app version, and your approximate country, which Google works out from the network;
+- a random identifier for this installation of Kharcha (not your name, email, phone number or advertising ID).
+
+They never send your amounts, notes, names of people, accounts or categories, receipt photos, contacts or backups. Kharcha does not collect the advertising ID and does not use this data for ads.
+
+Google processes this data for us as a service provider, under the [Firebase terms](https://firebase.google.com/terms) and [Google's privacy policy](https://policies.google.com/privacy). Usage data is kept for 2 months, crash reports for 90 days.
+
+To have this data deleted, use **More → About → Contact us**: the email's technical report includes the random identifier, which is all we need to find and delete it.
+
+## When your records leave your phone
 
 Only when you choose to:
 
 - **Backup to a file.** The backup file goes wherever you save it. You can protect it with a passphrase (AES-256 encryption); without the passphrase, nobody, including us, can open it, and a forgotten passphrase can't be recovered.
 - **Google Drive backup.** If you connect Google Drive, Kharcha signs in with Google and stores backups in a "Kharcha Backups" folder in your own Drive. It asks only for access to the files it creates, so it can't see anything else in your Drive. Google's privacy policy applies to your Google account and Drive.
 - **Export.** Excel and CSV exports go wherever you save or share them.
-- **Contact us.** If you email us from the app, the email includes a short technical report: the app version, whether the database passed its health check, the date of your last backup, and your phone's operating system version. It contains no amounts, names or notes, and you can read it before sending.
+- **Contact us.** If you email us from the app, the email includes a short technical report: the app version, whether the database passed its health check, the date of your last backup, your phone's operating system version and the random identifier used for usage reports. It contains no amounts, names or notes, and you can read it before sending.
 
 ## Permissions
 
 - **Camera and photos:** only when you attach a receipt.
 - **Notifications:** only for bill reminders you turn on.
 - **Fingerprint or face:** only if you turn them on for app lock.
-- **Internet:** only for Google Drive backup.
+- **Internet:** for Google Drive backup, and for usage and crash reports.
 - **Files:** only through the system's own file picker, when you import, export, back up or restore.
 
 ## Deleting your data
 
-Uninstalling Kharcha, or clearing its data, deletes everything it stored on your phone. Backup files you saved, and backups in your Google Drive, stay where you put them until you delete them.
+Uninstalling Kharcha, or clearing its data, deletes everything it stored on your phone. Backup files you saved, and backups in your Google Drive, stay where you put them until you delete them. Usage data is deleted after 2 months and crash reports after 90 days, or sooner if you ask us (see "Usage and crash reports").
 
 ## Children
 

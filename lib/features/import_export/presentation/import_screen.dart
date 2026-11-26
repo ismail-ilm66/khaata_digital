@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/telemetry/telemetry.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/files/file_gateway.dart';
 import '../../../core/l10n/gen/app_localizations.dart';
@@ -34,7 +35,10 @@ class ImportScreen extends StatelessWidget {
     child: BlocListener<ImportBloc, ImportState>(
       listenWhen: (a, b) => a.step != b.step || a.problem != b.problem,
       listener: (context, s) {
-        if (s.step == ImportStep.report) unawaited(Haptics.success());
+        if (s.step == ImportStep.report) {
+          unawaited(Haptics.success());
+          getIt<Telemetry>().event('import');
+        }
         if (s.problem != null) Haptics.warning();
       },
       child: const _ImportView(),

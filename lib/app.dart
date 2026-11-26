@@ -9,6 +9,7 @@ import 'bootstrap.dart';
 import 'core/di/injection.dart';
 import 'core/l10n/gen/app_localizations.dart';
 import 'core/router/app_router.dart';
+import 'core/telemetry/telemetry.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/splash_handoff.dart';
 import 'features/settings/presentation/cubit/locale_cubit.dart';
@@ -56,6 +57,7 @@ class _KharchaAppState extends State<KharchaApp> {
     _relock = getIt<LockCubit>().stream
         .where((s) => s.locked)
         .listen((_) => getIt<HideBalanceCubit>().relocked());
+    _router.routerDelegate.addListener(_reportScreen);
     final reminders = getIt<ReminderScheduler>();
     _toPayReminders = getIt<ToPayRepository>()
         .watchOpen()
@@ -82,12 +84,30 @@ class _KharchaAppState extends State<KharchaApp> {
     );
   }
 
+  /// The screen now showing, by its route template ("/person/:id"), so no
+  /// id ever leaves the phone.
+  String? _screen;
+
+  void _reportScreen() {
+    final config = _router.routerDelegate.currentConfiguration;
+    if (config.isEmpty) return;
+    // A pushed page carries its own matches; the tabs are the base list.
+    final last = config.last;
+    final path = last is ImperativeRouteMatch
+        ? last.matches.fullPath
+        : config.fullPath;
+    if (path == _screen) return;
+    _screen = path;
+    getIt<Telemetry>().screen(path);
+  }
+
   @override
   void dispose() {
     _relock.cancel();
     _toPayReminders.cancel();
     _reminderTaps.cancel();
     _lifecycle.dispose();
+    _router.routerDelegate.removeListener(_reportScreen);
     _router.dispose();
     super.dispose();
   }

@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../core/telemetry/telemetry.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/files/file_gateway.dart';
 import '../../../core/router/routes.dart';
@@ -57,6 +58,10 @@ class _BackupViewState extends State<_BackupView> {
       if (passphrase == null) return;
     }
     bloc.add(BackupNow(to, passphrase: passphrase));
+    getIt<Telemetry>().event('backup', {
+      'to': to.name,
+      'encrypted': passphrase == null ? 'no' : 'yes',
+    });
   }
 
   void _openRestore(PickedFile file) =>

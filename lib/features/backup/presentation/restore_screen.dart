@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/telemetry/telemetry.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/files/file_gateway.dart';
 import '../../../core/router/routes.dart';
@@ -32,7 +33,10 @@ class RestoreScreen extends StatelessWidget {
     child: BlocListener<RestoreBloc, RestoreState>(
       listenWhen: (a, b) => a.status != b.status || a.failure != b.failure,
       listener: (context, s) {
-        if (s.status == RestoreStatus.done) unawaited(Haptics.success());
+        if (s.status == RestoreStatus.done) {
+          unawaited(Haptics.success());
+          getIt<Telemetry>().event('restore');
+        }
         if (s.failure != null) Haptics.warning();
       },
       child: const _RestoreView(),

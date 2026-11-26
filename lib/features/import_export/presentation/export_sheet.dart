@@ -4,6 +4,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../../core/telemetry/telemetry.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/files/file_gateway.dart';
 import '../../../core/theme/app_tokens.dart';
@@ -56,6 +57,10 @@ class _ExportSheetState extends State<_ExportSheet> {
     setState(() => _busy = true);
     try {
       await action(await _build());
+      getIt<Telemetry>().event('export', {
+        'format': _format.name,
+        'scope': _onlyView ? 'view' : 'all',
+      });
     } catch (_) {
       messenger.toast(l.exportFailed);
     } finally {

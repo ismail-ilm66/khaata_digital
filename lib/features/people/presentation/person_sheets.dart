@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/telemetry/telemetry.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/error/app_failure.dart';
 import '../../../core/money/currency.dart';
@@ -32,6 +33,9 @@ Future<Person?> addPerson(BuildContext context) async {
       result.name,
       opening: result.opening,
     );
+    getIt<Telemetry>().event('person_added', {
+      'starting_balance': result.opening == null ? 'no' : 'yes',
+    });
     return Person(id: id, name: result.name, opening: result.opening);
   } on DuplicateNameFailure {
     if (context.mounted) showToast(context, l.duplicatePersonName(result.name));
