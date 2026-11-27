@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_tokens.dart';
@@ -10,6 +11,7 @@ import '../../../accounts/domain/account.dart';
 import '../../../accounts/presentation/account_badge.dart';
 import '../../../categories/domain/category.dart';
 import '../../../categories/presentation/category_badge.dart';
+import '../../../settings/presentation/cubit/preference_cubits.dart';
 import '../../domain/entry_query.dart';
 import '../../domain/transaction_type.dart';
 import '../../domain/transactions_repository.dart';
@@ -193,4 +195,55 @@ Future<EntryQuery?> pickMoreFilters(BuildContext context, EntryQuery q) async {
     _More.tag => pickTagFilter(context, q),
     _More.clear => q.copyWith(accountIds: {}, categoryIds: {}, tags: {}),
   };
+}
+
+/// "↕ Newest ▾": how a list of entries is sorted (DECISIONS #158). Opens
+/// Newest / Oldest / Largest / Smallest first; by amount, the home
+/// currency's entries come first.
+class SortPill extends StatelessWidget {
+  const SortPill({super.key, required this.query, required this.onChanged});
+
+  final EntryQuery query;
+  final ValueChanged<EntryQuery> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final sort = query.sort;
+    return PillButton(
+      key: const Key('sortEntries'),
+      icon: AppIcons.sort,
+      label: switch (sort) {
+        EntrySort.newest => l.sortShortNewest,
+        EntrySort.oldest => l.sortShortOldest,
+        EntrySort.largest => l.sortShortLargest,
+        EntrySort.smallest => l.sortShortSmallest,
+      },
+      selected: sort != EntrySort.newest,
+      showChevron: true,
+      onTap: () async {
+        final currency = context.read<CurrencyCubit>().state.code;
+        final picked = await pickOne<EntrySort>(
+          context,
+          title: l.sortBy,
+          searchable: false,
+          selected: sort,
+          items: [
+            PickItem(value: EntrySort.newest, title: l.sortNewest),
+            PickItem(value: EntrySort.oldest, title: l.sortOldest),
+            PickItem(value: EntrySort.largest, title: l.sortLargest),
+            PickItem(value: EntrySort.smallest, title: l.sortSmallest),
+          ],
+        );
+        if (picked == null || picked == sort) return;
+        onChanged(
+          query.copyWith(
+            sort: picked,
+            sortCurrency: currency,
+            limit: EntryQuery.pageSize,
+          ),
+        );
+      },
+    );
+  }
 }

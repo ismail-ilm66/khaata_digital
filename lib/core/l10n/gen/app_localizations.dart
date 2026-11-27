@@ -3475,6 +3475,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} to pay'**
   String toPayTotal(String amount);
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get sortNewest;
+
+  /// No description provided for @sortOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get sortOldest;
+
+  /// No description provided for @sortShortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest'**
+  String get sortShortNewest;
+
+  /// No description provided for @sortShortOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest'**
+  String get sortShortOldest;
+
+  /// No description provided for @sortShortLargest.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest'**
+  String get sortShortLargest;
+
+  /// No description provided for @sortShortSmallest.
+  ///
+  /// In en, this message translates to:
+  /// **'Smallest'**
+  String get sortShortSmallest;
 }
 
 class _AppLocalizationsDelegate

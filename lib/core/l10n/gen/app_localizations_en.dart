@@ -1975,4 +1975,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String toPayTotal(String amount) {
     return '$amount to pay';
   }
+
+  @override
+  String get sortNewest => 'Newest first';
+
+  @override
+  String get sortOldest => 'Oldest first';
+
+  @override
+  String get sortShortNewest => 'Newest';
+
+  @override
+  String get sortShortOldest => 'Oldest';
+
+  @override
+  String get sortShortLargest => 'Largest';
+
+  @override
+  String get sortShortSmallest => 'Smallest';
 }

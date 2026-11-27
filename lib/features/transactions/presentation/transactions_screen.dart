@@ -302,6 +302,8 @@ class _TransactionsViewState extends State<_TransactionsView> {
                         },
                       ),
                       const SizedBox(width: AppSpacing.s),
+                      SortPill(query: q, onChanged: _filter),
+                      const SizedBox(width: AppSpacing.s),
                       for (final (k, label) in [
                         (_Kind.all, l.kindAll),
                         (_Kind.expenses, l.kindExpenses),
@@ -349,7 +351,11 @@ class _TransactionsViewState extends State<_TransactionsView> {
               )
             else if (state.days.isNotEmpty)
               // All time: each month's name above its card.
-              EntryListSlivers(days: state.days, cycleHeaders: _allTime),
+              EntryListSlivers(
+                days: state.days,
+                cycleHeaders: _allTime,
+                flat: !q.sort.byDate,
+              ),
             if (state.hasMore)
               const SliverToBoxAdapter(
                 child: Padding(

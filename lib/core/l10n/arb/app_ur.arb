@@ -562,5 +562,11 @@
   "toPayDue": "{title}، {date} تک",
   "toPayWasDue": "{title}، {date} کو تھا",
   "moreToPay": "{count, plural, =1{+1 اور} other{+{count} اور}}",
-  "toPayTotal": "{amount} ادا کرنا ہے"
+  "toPayTotal": "{amount} ادا کرنا ہے",
+  "sortNewest": "نئے پہلے",
+  "sortOldest": "پرانے پہلے",
+  "sortShortNewest": "نئے",
+  "sortShortOldest": "پرانے",
+  "sortShortLargest": "بڑی رقم",
+  "sortShortSmallest": "چھوٹی رقم"
 }

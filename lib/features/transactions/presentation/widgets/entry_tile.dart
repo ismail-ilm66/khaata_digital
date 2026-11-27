@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/l10n/date_labels.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/context_x.dart';
 import '../../../../core/widgets/amount_text.dart';
@@ -11,12 +12,14 @@ import '../../domain/ledger_entry.dart';
 import '../../domain/transaction_type.dart';
 
 /// One transaction in a list: badge, what it was (the note when there is
-/// one), category and account, and amount.
+/// one), category and account, and amount. [showDate] puts the day first
+/// in the subtitle, for lists without day headings (sorted by amount).
 class EntryTile extends StatelessWidget {
-  const EntryTile(this.view, {super.key, this.onTap});
+  const EntryTile(this.view, {super.key, this.onTap, this.showDate = false});
 
   final EntryView view;
   final VoidCallback? onTap;
+  final bool showDate;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +39,7 @@ class EntryTile extends StatelessWidget {
         ? e.note
         : context.categoryName(view.category);
     final subtitle = [
+      if (showDate) context.dayLabel(e.occurredAt.toLocal()),
       if (udhaar)
         e.type == TransactionType.income
             ? context.l10n.iReceived

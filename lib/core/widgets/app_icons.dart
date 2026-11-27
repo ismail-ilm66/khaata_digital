@@ -41,6 +41,9 @@ abstract final class AppIcons {
   static const IconData globe = PhosphorIconsRegular.globeHemisphereEast;
   static const IconData guide = PhosphorIconsRegular.signpost;
   static const IconData sortByUse = PhosphorIconsRegular.sortDescending;
+
+  /// How a list of entries is ordered.
+  static const IconData sort = PhosphorIconsRegular.arrowsDownUp;
   static const IconData undo = PhosphorIconsRegular.arrowCounterClockwise;
   static const toPay = AppIcon(
     PhosphorIconsRegular.handCoins,

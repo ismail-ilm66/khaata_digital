@@ -43,6 +43,19 @@ void main() {
 
   Finder row(String text) => find.widgetWithText(EntryTile, text);
 
+  /// Kind chips sit after Filter and Sort; scroll the row to reach one.
+  Future<void> tapChip(WidgetTester t, String key) async {
+    await t.scrollUntilVisible(
+      find.byKey(Key(key)),
+      120,
+      scrollable: find.descendant(
+        of: find.byKey(const Key('kindChips')),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await t.tap(find.byKey(Key(key)));
+  }
+
   Future<void> spend(int rupees, DateTime at, String note, {String? person}) =>
       getIt<TransactionsRepository>().save(
         EntryDraft(
@@ -118,7 +131,7 @@ void main() {
     expect(row('Lunch'), findsOneWidget);
     expect(row('Ali'), findsOneWidget);
 
-    await t.tap(find.byKey(const Key('kind-expenses')));
+    await tapChip(t, 'kind-expenses');
     await waitFor(t, row('Lunch'));
     expect(row('Ali'), findsNothing, reason: 'a loan is not spending');
     expect(spent(t), 30000, reason: 'the list adds up to Spent');
@@ -126,7 +139,7 @@ void main() {
     // The chips scroll sideways; Udhaar is past the edge in test fonts.
     await t.drag(find.byKey(const Key('kindChips')), const Offset(-300, 0));
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('kind-udhaar')));
+    await tapChip(t, 'kind-udhaar');
     await waitFor(t, row('Ali'));
     expect(row('Lunch'), findsNothing);
   });
@@ -177,5 +190,53 @@ void main() {
     expect(row('Now'), findsNothing);
     await spentIs(t, 70000);
     expect(find.byKey(const Key('nextPeriod')), findsOneWidget);
+  });
+
+  /// The rows' notes, top to bottom.
+  List<String> order(WidgetTester t) => [
+    for (final tile in t.widgetList<EntryTile>(find.byType(EntryTile)))
+      tile.view.entry.note,
+  ];
+
+  Future<void> sortBy(WidgetTester t, String choice) async {
+    await t.tap(find.byKey(const Key('sortEntries')));
+    await t.pumpAndSettle();
+    await t.tap(find.text(choice));
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('sort by amount: one list, largest or smallest first (#158)', (
+    t,
+  ) async {
+    final day = inCycle(0);
+    await t.runAsync(() async {
+      await spend(500, day, 'Tea');
+      await spend(9000, day.add(const Duration(hours: 1)), 'Rent share');
+      await spend(1200, day.add(const Duration(hours: 2)), 'Groceries');
+    });
+    await open(t);
+    await waitFor(t, row('Tea'));
+    expect(order(t), ['Groceries', 'Rent share', 'Tea'], reason: 'newest');
+
+    await sortBy(t, 'Largest first');
+    await waitFor(t, find.text('Largest'));
+    expect(order(t), ['Rent share', 'Groceries', 'Tea']);
+
+    await sortBy(t, 'Smallest first');
+    expect(order(t), ['Tea', 'Groceries', 'Rent share']);
+
+    // The month and kind chips keep the sort.
+    await tapChip(t, 'kind-expenses');
+    await t.pumpAndSettle();
+    await t.runAsync(() => Future<void>.delayed(Duration.zero));
+    await t.pumpAndSettle();
+    expect(order(t).first, 'Tea');
+    // Back to the start of the row, where Sort still says Smallest.
+    await t.drag(find.byKey(const Key('kindChips')), const Offset(800, 0));
+    await t.pumpAndSettle();
+    expect(find.text('Smallest'), findsOneWidget);
+
+    await sortBy(t, 'Oldest first');
+    expect(order(t), ['Tea', 'Rent share', 'Groceries']);
   });
 }

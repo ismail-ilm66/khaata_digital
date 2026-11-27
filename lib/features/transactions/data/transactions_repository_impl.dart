@@ -40,16 +40,22 @@ class TransactionsRepositoryImpl implements TransactionsRepository {
           fromMillis: q.range?.startMillis,
           toMillis: q.range?.endMillis,
           limit: q.limit + 1,
+          sort: q.sort,
+          sortCurrency: q.sortCurrency,
         )
         .watch()
-        .asyncMap((rows) async => _page(await _views(rows), q.limit));
+        .asyncMap(
+          (rows) async => _page(await _views(rows), q.limit, q.sort.byDate),
+        );
   }
 
-  /// Cuts to [limit] and, if more exist, drops the trailing (possibly
-  /// partial) day so daily totals on screen are always complete.
-  static EntryPage _page(List<EntryView> views, int limit) {
+  /// Cuts to [limit] and, if more exist and the list is by date, drops
+  /// the trailing (possibly partial) day so daily totals on screen are
+  /// always complete. By amount there are no day totals to protect.
+  static EntryPage _page(List<EntryView> views, int limit, bool byDate) {
     if (views.length <= limit) return EntryPage(views, hasMore: false);
     final page = views.sublist(0, limit);
+    if (!byDate) return EntryPage(page, hasMore: true);
     final lastDay = _localDay(views[limit].entry.occurredAt);
     final whole = page
         .where((v) => _localDay(v.entry.occurredAt) != lastDay)

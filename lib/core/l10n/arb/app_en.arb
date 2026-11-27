@@ -879,5 +879,11 @@
   "moreToPay": "{count, plural, =1{+1 more} other{+{count} more}}",
   "@moreToPay": {"placeholders": {"count": {"type": "int"}}},
   "toPayTotal": "{amount} to pay",
-  "@toPayTotal": {"placeholders": {"amount": {"type": "String"}}}
+  "@toPayTotal": {"placeholders": {"amount": {"type": "String"}}},
+  "sortNewest": "Newest first",
+  "sortOldest": "Oldest first",
+  "sortShortNewest": "Newest",
+  "sortShortOldest": "Oldest",
+  "sortShortLargest": "Largest",
+  "sortShortSmallest": "Smallest"
 }

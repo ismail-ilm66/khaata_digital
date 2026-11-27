@@ -60,6 +60,8 @@ void main() {
   Future<List<EntryView>> list([EntryQuery q = const EntryQuery()]) async =>
       (await repo.watch(q).first).items;
 
+  List<Money> amounts(List<EntryView> v) => [for (final e in v) e.entry.amount];
+
   group('save', () {
     test('creates an expense that lists with its names and tags', () async {
       final id = await repo.save(
@@ -398,6 +400,69 @@ void main() {
     test('tag names in use', () async {
       expect(await repo.tagNames(), ['Office']);
     });
+
+    test('oldest, largest and smallest first (#158)', () async {
+      expect(amounts(await list(const EntryQuery(sort: EntrySort.oldest))), [
+        rs(797),
+        rs(50000),
+        rs(2520),
+      ]);
+      expect(amounts(await list(const EntryQuery(sort: EntrySort.largest))), [
+        rs(50000),
+        rs(2520),
+        rs(797),
+      ]);
+      expect(amounts(await list(const EntryQuery(sort: EntrySort.smallest))), [
+        rs(797),
+        rs(2520),
+        rs(50000),
+      ]);
+      // Within a category: the reviewer's "biggest in a category".
+      expect(
+        amounts(
+          await list(EntryQuery(categoryIds: {food}, sort: EntrySort.largest)),
+        ),
+        [rs(2520), rs(797)],
+      );
+    });
+
+    test('by amount, the home currency first; others never mixed in', () async {
+      final usd = await ledger.account('Payoneer', currency: 'USD');
+      await repo.save(
+        EntryDraft(
+          type: TransactionType.expense,
+          amount: Money.major(900, Currency.of('USD')),
+          accountId: usd,
+          categoryId: food,
+          occurredAt: localNoon(2026, 9, 20),
+        ),
+      );
+      final sorted = await list(
+        const EntryQuery(sort: EntrySort.largest, sortCurrency: 'PKR'),
+      );
+      expect(amounts(sorted), [
+        rs(50000),
+        rs(2520),
+        rs(797),
+        Money.major(900, Currency.of('USD')),
+      ]);
+    });
+  });
+
+  test('by amount, a page is never cut back to whole days', () async {
+    for (var i = 0; i < 3; i++) {
+      await repo.save(
+        expense(10 + i, at: DateTime(2026, 9, 2, 10 + i).toUtc()),
+      );
+      await repo.save(
+        expense(20 + i, at: DateTime(2026, 9, 1, 10 + i).toUtc()),
+      );
+    }
+    final page = await repo
+        .watch(const EntryQuery(limit: 4, sort: EntrySort.largest))
+        .first;
+    expect(page.hasMore, isTrue);
+    expect(amounts(page.items), [rs(22), rs(21), rs(20), rs(12)]);
   });
 
   test('pages end on a whole day so daily totals are never partial', () async {

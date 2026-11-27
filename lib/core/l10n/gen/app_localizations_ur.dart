@@ -1968,4 +1968,22 @@ class AppLocalizationsUr extends AppLocalizations {
   String toPayTotal(String amount) {
     return '$amount ادا کرنا ہے';
   }
+
+  @override
+  String get sortNewest => 'نئے پہلے';
+
+  @override
+  String get sortOldest => 'پرانے پہلے';
+
+  @override
+  String get sortShortNewest => 'نئے';
+
+  @override
+  String get sortShortOldest => 'پرانے';
+
+  @override
+  String get sortShortLargest => 'بڑی رقم';
+
+  @override
+  String get sortShortSmallest => 'چھوٹی رقم';
 }

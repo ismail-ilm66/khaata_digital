@@ -12,6 +12,7 @@ import '../../../core/widgets/page_scaffold.dart';
 import '../../../core/widgets/paged_scroll_listener.dart';
 import '../domain/entry_query.dart';
 import 'list/entry_list.dart';
+import 'list/filter_bar.dart';
 import 'list/transaction_list_bloc.dart';
 
 /// Full-text search over note, amount, category, account and tags.
@@ -38,6 +39,9 @@ class _SearchViewState extends State<_SearchView> {
   Timer? _debounce;
   bool _started = false;
 
+  /// Chosen before the first search too, so it's never lost.
+  EntryQuery _sort = const EntryQuery();
+
   void _onChanged(String text) {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 250), () {
@@ -45,7 +49,7 @@ class _SearchViewState extends State<_SearchView> {
       if (text.trim().isEmpty) return;
       if (!_started) {
         _started = true;
-        bloc.add(ListStarted(EntryQuery(search: text)));
+        bloc.add(ListStarted(_sort.copyWith(search: text)));
       } else {
         bloc.add(SearchChanged(text));
       }
@@ -89,6 +93,25 @@ class _SearchViewState extends State<_SearchView> {
               ),
             ),
           ),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+            sliver: SliverToBoxAdapter(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: SortPill(
+                  query: _started ? state.query : _sort,
+                  onChanged: (q) {
+                    setState(() => _sort = q);
+                    if (_started) {
+                      context.read<TransactionListBloc>().add(
+                        FiltersChanged(q),
+                      );
+                    }
+                  },
+                ),
+              ),
+            ),
+          ),
           if (!_started)
             const SliverToBoxAdapter(child: SizedBox.shrink())
           else if (state.isEmpty)
@@ -101,7 +124,7 @@ class _SearchViewState extends State<_SearchView> {
               ),
             )
           else
-            EntryListSlivers(days: state.days),
+            EntryListSlivers(days: state.days, flat: !state.query.sort.byDate),
         ],
       ),
     );

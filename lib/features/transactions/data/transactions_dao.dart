@@ -6,6 +6,7 @@ import '../../../core/db/entity_ops.dart';
 import '../../../core/db/tables.dart';
 import '../../../core/db/ledger_sql.dart';
 import '../../../core/money/fixed_point.dart';
+import '../domain/entry_query.dart';
 import '../domain/transaction_type.dart';
 
 part 'transactions_dao.g.dart';
@@ -97,6 +98,8 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase>
     int? toMillis,
     String? id,
     int? limit,
+    EntrySort sort = EntrySort.newest,
+    String? sortCurrency,
   }) {
     final toAcc = alias(accounts, 'to_acc');
     final t = transactions;
@@ -142,12 +145,31 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase>
       );
     }
 
+    final size = FunctionCallExpression<int>('ABS', [t.amountMinor]);
     q
       ..where(conditions.reduce((a, b) => a & b))
-      ..orderBy([
-        OrderingTerm.desc(t.occurredAt),
-        OrderingTerm.desc(t.createdAt),
-      ]);
+      ..orderBy(switch (sort) {
+        EntrySort.newest => [
+          OrderingTerm.desc(t.occurredAt),
+          OrderingTerm.desc(t.createdAt),
+        ],
+        EntrySort.oldest => [
+          OrderingTerm.asc(t.occurredAt),
+          OrderingTerm.asc(t.createdAt),
+        ],
+        // One currency at a time (the home one first): Rs 500 and $500
+        // aren't comparable. Same amount: newest first.
+        EntrySort.largest || EntrySort.smallest => [
+          if (sortCurrency != null)
+            OrderingTerm.desc(t.currencyCode.equals(sortCurrency)),
+          OrderingTerm.asc(t.currencyCode),
+          sort == EntrySort.largest
+              ? OrderingTerm.desc(size)
+              : OrderingTerm.asc(size),
+          OrderingTerm.desc(t.occurredAt),
+          OrderingTerm.desc(t.createdAt),
+        ],
+      });
     if (limit != null) q.limit(limit);
 
     return q.map(

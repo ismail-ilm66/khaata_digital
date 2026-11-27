@@ -20,15 +20,18 @@ import '../../../../core/widgets/app_sheet.dart';
 /// The grouped list body shared by Transactions, Search and entry lists:
 /// one card per budget cycle with a small label for each day, and
 /// swipeable rows (right = edit, left = delete with undo). With
-/// [cycleHeaders] each cycle's card has its name above it.
+/// [cycleHeaders] each cycle's card has its name above it. [flat] (sorted
+/// by amount) is one card in the given order, each row with its date.
 class EntryListSlivers extends StatelessWidget {
   const EntryListSlivers({
     super.key,
     required this.days,
     this.cycleHeaders = true,
+    this.flat = false,
   });
 
   final List<DayGroup> days;
+  final bool flat;
 
   /// Off where the page already says which cycle it shows (Transactions'
   /// month card).
@@ -45,9 +48,9 @@ class EntryListSlivers extends StatelessWidget {
         AppSpacing.page,
         0,
       ),
-      sliver: SliverToBoxAdapter(child: _DaysCard(days)),
+      sliver: SliverToBoxAdapter(child: _DaysCard(days, flat: flat)),
     );
-    if (!cycleHeaders) return card(days);
+    if (!cycleHeaders || flat) return card(days);
     return SliverMainAxisGroup(
       slivers: [
         for (final section in CycleSection.of(days, cycle))
@@ -66,9 +69,12 @@ class EntryListSlivers extends StatelessWidget {
 
 /// Days in one card: each day's label, then its entries.
 class _DaysCard extends StatelessWidget {
-  const _DaysCard(this.days);
+  const _DaysCard(this.days, {this.flat = false});
 
   final List<DayGroup> days;
+
+  /// No day labels: the rows carry their dates.
+  final bool flat;
 
   @override
   Widget build(BuildContext context) {
@@ -90,13 +96,21 @@ class _DaysCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final day in days) ...[
-              DayHeader(day),
-              for (var i = 0; i < day.entries.length; i++) ...[
+            if (flat)
+              for (final (i, v) in [
+                for (final d in days) ...d.entries,
+              ].indexed) ...[
                 if (i > 0) divider,
-                _SwipeableEntry(day.entries[i]),
+                _SwipeableEntry(v, showDate: true),
+              ]
+            else
+              for (final day in days) ...[
+                DayHeader(day),
+                for (var i = 0; i < day.entries.length; i++) ...[
+                  if (i > 0) divider,
+                  _SwipeableEntry(day.entries[i]),
+                ],
               ],
-            ],
           ],
         ),
       ),
@@ -126,9 +140,10 @@ class _CycleHeader extends StatelessWidget {
 }
 
 class _SwipeableEntry extends StatelessWidget {
-  const _SwipeableEntry(this.view);
+  const _SwipeableEntry(this.view, {this.showDate = false});
 
   final EntryView view;
+  final bool showDate;
 
   @override
   Widget build(BuildContext context) {
@@ -176,7 +191,11 @@ class _SwipeableEntry extends StatelessWidget {
           onUndo: () => bloc.add(const DeleteUndone()),
         );
       },
-      child: EntryTile(view, onTap: () => context.push(Routes.entry(id))),
+      child: EntryTile(
+        view,
+        showDate: showDate,
+        onTap: () => context.push(Routes.entry(id)),
+      ),
     );
   }
 }
