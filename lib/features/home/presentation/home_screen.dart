@@ -14,10 +14,8 @@ import '../../../core/widgets/amount_text.dart';
 import '../../../core/widgets/app_icons.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/hero_card.dart';
-import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/tinted_badge.dart';
 import '../../../core/money/money_format.dart';
-import '../../../core/dates/budget_cycle.dart';
 import '../../budgets/domain/budget.dart';
 import '../../../core/widgets/page_scaffold.dart';
 import '../../../core/widgets/pressable.dart';
@@ -76,29 +74,6 @@ class HomeScreen extends StatelessWidget {
 class _HomeView extends StatelessWidget {
   const _HomeView();
 
-  /// This month and the eleven before it.
-  Future<void> _chooseMonth(BuildContext context, HomeState s) async {
-    final cubit = context.read<HomeCubit>();
-    final cycle = context.read<BudgetCycleCubit>().state;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    var id = s.current!;
-    final months = [for (var i = 0; i < 12; i++, id = id.previous) id];
-    final picked = await pickOne<CycleId>(
-      context,
-      title: context.l10n.chooseMonth,
-      searchable: false,
-      selected: s.cycle,
-      items: [
-        for (final m in months)
-          PickItem(
-            value: m,
-            title: cycle.label(m, locale: locale, long: true),
-          ),
-      ],
-    );
-    if (picked != null) cubit.show(picked);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -114,12 +89,11 @@ class _HomeView extends StatelessWidget {
           : hour < 17
           ? l.greetingAfternoon
           : l.greetingEvening,
-      // The month shown (it follows the month-start setting); tap to pick
-      // an earlier one.
+      // This month (it follows the month-start setting), on one line.
+      fitTitle: true,
       title: s.cycle == null
           ? ''
           : cycle.label(s.cycle!, locale: locale, long: true),
-      onTitleTap: s.cycle == null ? null : () => _chooseMonth(context, s),
       onRefresh: () async {
         Haptics.selection();
         await getIt<AppRefresh>().recurring();

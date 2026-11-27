@@ -267,14 +267,12 @@ void main() {
   });
 
   group('Home: this month', () {
-    testWidgets('net worth leads with In / Out; the month picks earlier '
-        'months (#157)', (t) async {
+    testWidgets('net worth leads with In / Out under the month (#157)', (
+      t,
+    ) async {
       await start(t);
       final now = DateTime.now();
       final thisMonth = DateFormat.yMMMM('en').format(now);
-      final lastMonth = DateFormat.yMMMM(
-        'en',
-      ).format(DateTime(now.year, now.month - 1));
       expect(find.text(thisMonth), findsOneWidget);
       expect(find.byKey(const Key('netWorth')), findsOneWidget);
       expect(find.byKey(const Key('statIncome')), findsOneWidget);
@@ -283,19 +281,8 @@ void main() {
       expect(find.byKey(const Key('homeSetBudget')), findsOneWidget);
       expect(find.byKey(const Key('homeBudgets')), findsNothing);
 
-      await t.tap(find.byKey(const Key('pageTitleButton')));
-      await t.pumpAndSettle();
-      expect(find.text('Choose a month'), findsOneWidget);
-      await t.tap(find.text(lastMonth));
-      await t.pumpAndSettle();
-      expect(find.text(lastMonth), findsOneWidget);
-      expect(find.text(thisMonth), findsNothing);
-
-      await t.tap(find.byKey(const Key('pageTitleButton')));
-      await t.pumpAndSettle();
-      await t.tap(find.text(thisMonth).last);
-      await t.pumpAndSettle();
-      expect(find.text(thisMonth), findsOneWidget);
+      // Just the month: no picker (owner, #157).
+      expect(find.byKey(const Key('pageTitleButton')), findsNothing);
     });
 
     testWidgets('an overall budget shows its bar; a full category needs '
