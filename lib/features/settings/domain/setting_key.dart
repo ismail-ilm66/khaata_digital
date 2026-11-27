@@ -50,7 +50,11 @@ enum SettingKey {
 
   /// When the rating prompt may show next (epoch millis), or "never" once
   /// the user chose to rate (DECISIONS #155).
-  ratingNextAsk('0');
+  ratingNextAsk('0'),
+
+  /// When the "update available" sheet may show next (epoch millis),
+  /// DECISIONS #162. Device-only.
+  updateNextAsk('0');
 
   const SettingKey(this.defaultValue);
 
@@ -81,6 +85,7 @@ enum SettingKey {
     accountsByUse => 'accounts_by_use',
     lastImportError => 'last_import_error',
     ratingNextAsk => 'rating_next_ask',
+    updateNextAsk => 'update_next_ask',
   };
 
   /// Settings that describe this phone, not the user's data: a restore
@@ -95,5 +100,6 @@ enum SettingKey {
     lockUntil,
     driveAccount,
     lastImportError,
+    updateNextAsk,
   };
 }

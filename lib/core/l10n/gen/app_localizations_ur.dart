@@ -2026,4 +2026,17 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get splitIncomplete => 'ہر لائن کا زمرہ اور رقم چاہیے';
+
+  @override
+  String get updateAvailableTitle => 'نیا ورژن تیار ہے';
+
+  @override
+  String get updateAvailableBody =>
+      'تازہ ترین بہتریوں کے لیے خرچہ اپ ڈیٹ کریں۔ آپ ایپ استعمال کرتے رہیں، یہ ساتھ ساتھ ڈاؤن لوڈ ہو جائے گا۔';
+
+  @override
+  String get updateDownloaded => 'اپ ڈیٹ ڈاؤن لوڈ ہو گئی';
+
+  @override
+  String get restart => 'دوبارہ شروع کریں';
 }

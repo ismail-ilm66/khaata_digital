@@ -9,6 +9,7 @@ import '../../../core/di/injection.dart';
 import '../../../core/feedback/haptics.dart';
 import '../../../core/money/currency.dart';
 import '../../../core/router/routes.dart';
+import '../../../core/telemetry/telemetry.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/context_x.dart';
 import '../../../core/widgets/ambient_background.dart';
@@ -50,7 +51,11 @@ class _OnboardingViewState extends State<_OnboardingView> {
     super.dispose();
   }
 
-  Future<void> _finish() async {
+  /// [skipped]: left early with Skip, rather than Next on the last page.
+  Future<void> _finish({bool skipped = false}) async {
+    getIt<Telemetry>().event('onboarding_done', {
+      'how': skipped ? 'skipped' : 'finished',
+    });
     await context.read<OnboardingCubit>().finish();
     if (mounted) context.go(Routes.home);
   }
@@ -88,7 +93,7 @@ class _OnboardingViewState extends State<_OnboardingView> {
                     duration: AppMotion.base,
                     child: TextButton(
                       key: const Key('onboardingSkip'),
-                      onPressed: last ? null : _finish,
+                      onPressed: last ? null : () => _finish(skipped: true),
                       child: Text(l.skip),
                     ),
                   ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/telemetry/telemetry.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/context_x.dart';
 import '../../../../core/widgets/app_icons.dart';
@@ -236,6 +237,7 @@ class SortPill extends StatelessWidget {
           ],
         );
         if (picked == null || picked == sort) return;
+        getIt<Telemetry>().event('sort_used', {'how': picked.name});
         onChanged(
           query.copyWith(
             sort: picked,

@@ -24,6 +24,16 @@ abstract interface class AppUpdate {
 
   /// Google Play's own full-screen update; else the store page.
   Future<void> start();
+
+  /// Google Play has a newer version that can download in the background
+  /// (DECISIONS #162). False off Play and on iOS.
+  Future<bool> available();
+
+  /// Downloads it while the app is in use; true once it's ready.
+  Future<bool> download();
+
+  /// Installs the downloaded update; the app restarts.
+  Future<void> install();
 }
 
 @prod
@@ -57,6 +67,33 @@ class PlayAppUpdate implements AppUpdate {
   }
 
   @override
+  Future<bool> available() async {
+    if (!Platform.isAndroid) return false;
+    try {
+      final info = await InAppUpdate.checkForUpdate();
+      return info.updateAvailability == UpdateAvailability.updateAvailable &&
+          info.flexibleUpdateAllowed;
+    } catch (e) {
+      // Not installed from Play (debug, sideloaded), or no network.
+      debugPrint('Kharcha: update check unavailable: $e');
+      return false;
+    }
+  }
+
+  @override
+  Future<bool> download() async {
+    try {
+      return await InAppUpdate.startFlexibleUpdate() == AppUpdateResult.success;
+    } catch (e) {
+      debugPrint('Kharcha: update download failed: $e');
+      return false;
+    }
+  }
+
+  @override
+  Future<void> install() => InAppUpdate.completeFlexibleUpdate();
+
+  @override
   Future<void> start() async {
     try {
       final info = await InAppUpdate.checkForUpdate();
@@ -81,6 +118,23 @@ class NoAppUpdate implements AppUpdate {
   /// Set to make the app too old (tests of the gate).
   bool tooOld = false;
   int started = 0;
+
+  /// Set to have a newer version on "Play" (tests of the offer).
+  bool newer = false;
+  int downloads = 0;
+  int installs = 0;
+
+  @override
+  Future<bool> available() async => newer;
+
+  @override
+  Future<bool> download() async {
+    downloads++;
+    return true;
+  }
+
+  @override
+  Future<void> install() async => installs++;
 
   @override
   Future<bool> required() async => tooOld;

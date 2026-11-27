@@ -8,6 +8,7 @@ import '../../../core/feedback/haptics.dart';
 import '../../../core/money/money.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/update/update_offer.dart';
 import '../../../core/theme/context_x.dart';
 import '../../../core/widgets/amount_text.dart';
 import '../../../core/widgets/app_icons.dart';
@@ -35,6 +36,8 @@ import '../../transactions/domain/transaction_type.dart';
 import '../../transactions/presentation/entries_screen.dart';
 import '../../transactions/presentation/form/entry_editor_screen.dart';
 import '../../transactions/presentation/widgets/entry_tile.dart';
+import '../../settings/domain/setting_key.dart';
+import '../../settings/domain/settings_repository.dart';
 import 'home_cubit.dart';
 import 'needs_attention.dart';
 import 'quick_actions.dart';
@@ -51,9 +54,18 @@ class HomeScreen extends StatelessWidget {
       // The how-to tour, the first time Home has something to show.
       child: BlocListener<HomeCubit, HomeState>(
         listenWhen: (a, b) => a.loading && !b.loading,
+        // Then, on later visits, a newer version on Google Play.
         listener: (context, _) =>
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (context.mounted) maybeStartHomeTour(context);
+            WidgetsBinding.instance.addPostFrameCallback((_) async {
+              // One or the other per launch: never an offer right after
+              // the first-run tour.
+              final toured =
+                  await getIt<SettingsRepository>().read(SettingKey.tourDone) ==
+                  'true';
+              if (!context.mounted) return;
+              toured
+                  ? await maybeOfferUpdate(context)
+                  : await maybeStartHomeTour(context);
             }),
         child: const _HomeView(),
       ),

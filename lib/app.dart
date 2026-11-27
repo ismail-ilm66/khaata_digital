@@ -71,12 +71,13 @@ class _KharchaAppState extends State<KharchaApp> {
           }
         })
         .listen(null);
-    _reminderTaps = reminders.opened.listen(
-      (kind) => _router.push(switch (kind) {
+    _reminderTaps = reminders.opened.listen((kind) {
+      getIt<Telemetry>().event('reminder_opened', {'kind': kind.name});
+      _router.push(switch (kind) {
         ReminderKind.toPay => Routes.toPay,
         ReminderKind.recurring => Routes.recurring,
-      }),
-    );
+      });
+    });
     _lifecycle = AppLifecycleListener(
       onResume: () {
         catchUpRecurring();

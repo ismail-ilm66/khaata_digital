@@ -2033,4 +2033,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get splitIncomplete => 'Each line needs a category and an amount';
+
+  @override
+  String get updateAvailableTitle => 'A new version is ready';
+
+  @override
+  String get updateAvailableBody =>
+      'Update Kharcha for the latest fixes and features. It downloads while you keep using the app.';
+
+  @override
+  String get updateDownloaded => 'Update downloaded';
+
+  @override
+  String get restart => 'Restart';
 }

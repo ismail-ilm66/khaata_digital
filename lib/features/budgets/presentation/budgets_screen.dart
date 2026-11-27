@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/money/money.dart';
 import '../../../core/router/routes.dart';
+import '../../../core/telemetry/telemetry.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/context_x.dart';
 import '../../../core/widgets/amount_field.dart';
@@ -65,6 +66,10 @@ class _BudgetsView extends StatelessWidget {
     switch (result) {
       case AmountEntered(:final amount):
         bloc.add(BudgetSet(amount, categoryId: categoryId));
+        getIt<Telemetry>().event('budget_set', {
+          'scope': categoryId == null ? 'overall' : 'category',
+          'new': current == null ? 'yes' : 'no',
+        });
       case AmountRemoved():
         bloc.add(BudgetCleared(categoryId: categoryId));
       case null:

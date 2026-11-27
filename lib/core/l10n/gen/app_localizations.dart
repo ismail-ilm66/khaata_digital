@@ -3571,6 +3571,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Each line needs a category and an amount'**
   String get splitIncomplete;
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A new version is ready'**
+  String get updateAvailableTitle;
+
+  /// No description provided for @updateAvailableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Kharcha for the latest fixes and features. It downloads while you keep using the app.'**
+  String get updateAvailableBody;
+
+  /// No description provided for @updateDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Update downloaded'**
+  String get updateDownloaded;
+
+  /// No description provided for @restart.
+  ///
+  /// In en, this message translates to:
+  /// **'Restart'**
+  String get restart;
 }
 
 class _AppLocalizationsDelegate

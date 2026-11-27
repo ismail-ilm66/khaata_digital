@@ -11,7 +11,9 @@ import 'package:khaata_digital/core/router/routes.dart';
 import 'package:khaata_digital/core/telemetry/telemetry.dart';
 import 'package:khaata_digital/core/widgets/glass_nav_bar.dart';
 import 'package:khaata_digital/features/people/domain/person.dart';
+import 'package:khaata_digital/features/recurring/domain/recurring_rule.dart';
 
+import '../helpers/fake_reminders.dart';
 import '../helpers/test_app.dart';
 import '../helpers/ui.dart';
 
@@ -68,5 +70,36 @@ void main() {
     expect(sent.sent, contains('entry_added {type: expense}'));
     expect(sent.sent.join('\n'), isNot(contains('1250')));
     expect(sent.sent.join('\n'), isNot(contains('1,250')));
+  });
+
+  testWidgets('sorting and opening a reminder report how, not what', (t) async {
+    await start(t);
+    await t.tap(
+      find.descendant(
+        of: find.byType(GlassNavBar),
+        matching: find.text('Transactions'),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('sortEntries')));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Largest first'));
+    await t.pumpAndSettle();
+    expect(sent.sent, contains('sort_used {how: largest}'));
+
+    (getIt<ReminderScheduler>() as FakeReminderScheduler).taps.add(
+      ReminderKind.toPay,
+    );
+    await t.pumpAndSettle();
+    expect(sent.sent, contains('reminder_opened {kind: toPay}'));
+  });
+
+  testWidgets('the welcome reports whether it was skipped', (t) async {
+    await setUpTestApp(welcome: true);
+    sent = getIt<Telemetry>() as SilentTelemetry;
+    await start(t);
+    await t.tap(find.byKey(const Key('onboardingSkip')));
+    await t.pumpAndSettle();
+    expect(sent.sent, contains('onboarding_done {how: skipped}'));
   });
 }

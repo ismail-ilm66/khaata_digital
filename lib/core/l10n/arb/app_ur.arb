@@ -579,5 +579,9 @@
   "splitAcross": "{count} زمروں میں بٹا ہوا",
   "deleteSplitTitle": "پورا بٹوارہ حذف کریں؟",
   "deleteSplitBody": "اس اندراج کے تمام {count} حصے حذف ہو جائیں گے۔ آپ اسے واپس لا سکتے ہیں۔",
-  "splitIncomplete": "ہر لائن کا زمرہ اور رقم چاہیے"
+  "splitIncomplete": "ہر لائن کا زمرہ اور رقم چاہیے",
+  "updateAvailableTitle": "نیا ورژن تیار ہے",
+  "updateAvailableBody": "تازہ ترین بہتریوں کے لیے خرچہ اپ ڈیٹ کریں۔ آپ ایپ استعمال کرتے رہیں، یہ ساتھ ساتھ ڈاؤن لوڈ ہو جائے گا۔",
+  "updateDownloaded": "اپ ڈیٹ ڈاؤن لوڈ ہو گئی",
+  "restart": "دوبارہ شروع کریں"
 }

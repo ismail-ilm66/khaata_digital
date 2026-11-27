@@ -902,5 +902,9 @@
   "deleteSplitTitle": "Delete the whole split?",
   "deleteSplitBody": "All {count} parts of this entry are deleted. You can undo it.",
   "@deleteSplitBody": {"placeholders": {"count": {"type": "int"}}},
-  "splitIncomplete": "Each line needs a category and an amount"
+  "splitIncomplete": "Each line needs a category and an amount",
+  "updateAvailableTitle": "A new version is ready",
+  "updateAvailableBody": "Update Kharcha for the latest fixes and features. It downloads while you keep using the app.",
+  "updateDownloaded": "Update downloaded",
+  "restart": "Restart"
 }
