@@ -556,11 +556,15 @@ class _CategoryLines extends StatelessWidget {
     final money = const MoneyFormat();
     final left = state.leftMinor;
     Money of(int minor) => Money(minor.abs(), state.currency);
-    final (status, color) = left == 0 && state.lines.every((x) => x.isComplete)
-        ? (l.splitAddsUp(money.format(state.money)), c.income)
-        : left > 0
+    final complete = state.lines.every((x) => x.isComplete);
+    final (status, color) = left > 0
         ? (l.leftToAssign(money.format(of(left))), c.inkMuted)
-        : (l.overTotal(money.format(of(left))), c.danger);
+        : left < 0
+        ? (l.overTotal(money.format(of(left))), c.danger)
+        // The amounts add up; a line may still lack its category.
+        : complete
+        ? (l.splitAddsUp(money.format(state.money)), c.income)
+        : (l.splitIncomplete, c.inkMuted);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
       child: Column(

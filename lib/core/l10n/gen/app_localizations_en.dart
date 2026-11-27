@@ -2030,4 +2030,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String deleteSplitBody(int count) {
     return 'All $count parts of this entry are deleted. You can undo it.';
   }
+
+  @override
+  String get splitIncomplete => 'Each line needs a category and an amount';
 }

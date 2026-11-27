@@ -2023,4 +2023,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String deleteSplitBody(int count) {
     return 'اس اندراج کے تمام $count حصے حذف ہو جائیں گے۔ آپ اسے واپس لا سکتے ہیں۔';
   }
+
+  @override
+  String get splitIncomplete => 'ہر لائن کا زمرہ اور رقم چاہیے';
 }

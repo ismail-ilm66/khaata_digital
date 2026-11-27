@@ -80,8 +80,12 @@ void main() {
     // Bill split with people and Repeat step aside.
     expect(find.byKey(const Key('splitChip')), findsNothing);
     expect(find.byKey(const Key('repeatChip')), findsNothing);
-    // The second line is empty: nothing to save yet.
+    // The second line has no category yet: it says so, not "Rs 0 over".
     expect(find.text('Grocery'), findsWidgets);
+    expect(
+      find.text('Each line needs a category and an amount'),
+      findsOneWidget,
+    );
 
     await pickCategory(t, 1, 'Home');
     await t.enterText(find.byKey(const Key('categoryLineAmount-1')), '2000');

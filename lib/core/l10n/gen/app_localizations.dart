@@ -3565,6 +3565,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All {count} parts of this entry are deleted. You can undo it.'**
   String deleteSplitBody(int count);
+
+  /// No description provided for @splitIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Each line needs a category and an amount'**
+  String get splitIncomplete;
 }
 
 class _AppLocalizationsDelegate

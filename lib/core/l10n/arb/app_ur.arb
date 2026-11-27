@@ -578,5 +578,6 @@
   "splitPart": "{count} میں سے {index}",
   "splitAcross": "{count} زمروں میں بٹا ہوا",
   "deleteSplitTitle": "پورا بٹوارہ حذف کریں؟",
-  "deleteSplitBody": "اس اندراج کے تمام {count} حصے حذف ہو جائیں گے۔ آپ اسے واپس لا سکتے ہیں۔"
+  "deleteSplitBody": "اس اندراج کے تمام {count} حصے حذف ہو جائیں گے۔ آپ اسے واپس لا سکتے ہیں۔",
+  "splitIncomplete": "ہر لائن کا زمرہ اور رقم چاہیے"
 }

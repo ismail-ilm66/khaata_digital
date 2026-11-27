@@ -17,6 +17,15 @@
         android:label="Kharcha"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Collection starts off: only release builds turn it on
+             (FirebaseTelemetry.start), so debug runs, tests and emulators
+             never count as users (DECISIONS #153). -->
+        <meta-data
+            android:name="firebase_analytics_collection_enabled"
+            android:value="false" />
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="false" />
         <!-- Analytics without the advertising ID or ad personalisation. -->
         <meta-data
             android:name="google_analytics_adid_collection_enabled"
