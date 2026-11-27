@@ -885,5 +885,21 @@
   "sortShortNewest": "Newest",
   "sortShortOldest": "Oldest",
   "sortShortLargest": "Largest",
-  "sortShortSmallest": "Smallest"
+  "sortShortSmallest": "Smallest",
+  "splitCategories": "Split categories",
+  "addCategoryLine": "Add a category",
+  "leftToAssign": "{amount} left to assign",
+  "@leftToAssign": {"placeholders": {"amount": {"type": "String"}}},
+  "overTotal": "{amount} more than the total",
+  "@overTotal": {"placeholders": {"amount": {"type": "String"}}},
+  "splitAddsUp": "Adds up to {amount}",
+  "@splitAddsUp": {"placeholders": {"amount": {"type": "String"}}},
+  "problemSplit": "The parts must add up to the total",
+  "splitPart": "{index} of {count}",
+  "@splitPart": {"placeholders": {"index": {"type": "int"}, "count": {"type": "int"}}},
+  "splitAcross": "Split across {count} categories",
+  "@splitAcross": {"placeholders": {"count": {"type": "int"}}},
+  "deleteSplitTitle": "Delete the whole split?",
+  "deleteSplitBody": "All {count} parts of this entry are deleted. You can undo it.",
+  "@deleteSplitBody": {"placeholders": {"count": {"type": "int"}}}
 }

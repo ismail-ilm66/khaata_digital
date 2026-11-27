@@ -49,7 +49,21 @@ abstract interface class TransactionsRepository {
   /// the same order.
   Future<List<String>> saveAll(List<EntryDraft> drafts);
 
-  /// Soft delete; reversible with [restore].
+  /// Saves one entry split across categories (DECISIONS #159): each part
+  /// is `(id, draft)`, id null for a new part. With [group] (an existing
+  /// split) parts left out are deleted. A single part is saved as a plain
+  /// entry. All or none; returns the parts' ids in order.
+  Future<List<String>> saveSplit(
+    List<({String? id, EntryDraft draft})> parts, {
+    String? group,
+  });
+
+  /// The live parts of a split, in order.
+  Future<List<LedgerEntry>> splitParts(String group);
+  Stream<List<EntryView>> watchSplit(String group);
+
+  /// Soft delete (a split's part takes the whole split); reversible with
+  /// [restore].
   Future<void> delete(String id);
   Future<void> restore(String id);
 

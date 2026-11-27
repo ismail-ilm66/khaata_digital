@@ -568,5 +568,15 @@
   "sortShortNewest": "نئے",
   "sortShortOldest": "پرانے",
   "sortShortLargest": "بڑی رقم",
-  "sortShortSmallest": "چھوٹی رقم"
+  "sortShortSmallest": "چھوٹی رقم",
+  "splitCategories": "زمروں میں بانٹیں",
+  "addCategoryLine": "زمرہ شامل کریں",
+  "leftToAssign": "{amount} ابھی باقی",
+  "overTotal": "کُل سے {amount} زیادہ",
+  "splitAddsUp": "کُل {amount} پورا",
+  "problemSplit": "حصوں کا جوڑ کُل رقم کے برابر ہونا چاہیے",
+  "splitPart": "{count} میں سے {index}",
+  "splitAcross": "{count} زمروں میں بٹا ہوا",
+  "deleteSplitTitle": "پورا بٹوارہ حذف کریں؟",
+  "deleteSplitBody": "اس اندراج کے تمام {count} حصے حذف ہو جائیں گے۔ آپ اسے واپس لا سکتے ہیں۔"
 }

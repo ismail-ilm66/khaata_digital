@@ -44,6 +44,9 @@ abstract final class AppIcons {
 
   /// How a list of entries is ordered.
   static const IconData sort = PhosphorIconsRegular.arrowsDownUp;
+
+  /// A part of one entry split across categories.
+  static const IconData splitPart = PhosphorIconsRegular.arrowsSplit;
   static const IconData undo = PhosphorIconsRegular.arrowCounterClockwise;
   static const toPay = AppIcon(
     PhosphorIconsRegular.handCoins,

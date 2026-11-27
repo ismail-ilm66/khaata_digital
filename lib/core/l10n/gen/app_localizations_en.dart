@@ -1993,4 +1993,41 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sortShortSmallest => 'Smallest';
+
+  @override
+  String get splitCategories => 'Split categories';
+
+  @override
+  String get addCategoryLine => 'Add a category';
+
+  @override
+  String leftToAssign(String amount) {
+    return '$amount left to assign';
+  }
+
+  @override
+  String overTotal(String amount) {
+    return '$amount more than the total';
+  }
+
+  @override
+  String get problemSplit => 'The parts must add up to the total';
+
+  @override
+  String splitPart(int index, int count) {
+    return '$index of $count';
+  }
+
+  @override
+  String splitAcross(int count) {
+    return 'Split across $count categories';
+  }
+
+  @override
+  String get deleteSplitTitle => 'Delete the whole split?';
+
+  @override
+  String deleteSplitBody(int count) {
+    return 'All $count parts of this entry are deleted. You can undo it.';
+  }
 }

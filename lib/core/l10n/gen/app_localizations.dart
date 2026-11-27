@@ -3511,6 +3511,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Smallest'**
   String get sortShortSmallest;
+
+  /// No description provided for @splitCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Split categories'**
+  String get splitCategories;
+
+  /// No description provided for @addCategoryLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a category'**
+  String get addCategoryLine;
+
+  /// No description provided for @leftToAssign.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} left to assign'**
+  String leftToAssign(String amount);
+
+  /// No description provided for @overTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} more than the total'**
+  String overTotal(String amount);
+
+  /// No description provided for @problemSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'The parts must add up to the total'**
+  String get problemSplit;
+
+  /// No description provided for @splitPart.
+  ///
+  /// In en, this message translates to:
+  /// **'{index} of {count}'**
+  String splitPart(int index, int count);
+
+  /// No description provided for @splitAcross.
+  ///
+  /// In en, this message translates to:
+  /// **'Split across {count} categories'**
+  String splitAcross(int count);
+
+  /// No description provided for @deleteSplitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the whole split?'**
+  String get deleteSplitTitle;
+
+  /// No description provided for @deleteSplitBody.
+  ///
+  /// In en, this message translates to:
+  /// **'All {count} parts of this entry are deleted. You can undo it.'**
+  String deleteSplitBody(int count);
 }
 
 class _AppLocalizationsDelegate

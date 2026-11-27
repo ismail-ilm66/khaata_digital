@@ -18,6 +18,7 @@ import '../../../settings/domain/setting_key.dart';
 import '../../../settings/domain/settings_repository.dart';
 import '../../../to_pay/domain/planned_payment.dart';
 import '../../domain/bill_split.dart';
+import '../../domain/category_split.dart';
 import '../../domain/ledger_entry.dart';
 import '../../domain/transaction_type.dart';
 import '../../domain/transactions_repository.dart';
@@ -89,6 +90,31 @@ final class SplitPeopleChanged extends TransactionFormEvent {
   const SplitPeopleChanged(this.personIds, {this.added = const []});
   final List<String> personIds;
   final List<Person> added;
+}
+
+/// Splits the entry across categories (DECISIONS #159): its category
+/// becomes the first of two lines, which takes the whole amount until
+/// the user types its own.
+final class CategorySplitStarted extends TransactionFormEvent {
+  const CategorySplitStarted();
+}
+
+/// A split line's category or amount changed.
+final class CategoryLineChanged extends TransactionFormEvent {
+  const CategoryLineChanged(this.index, {this.categoryId, this.minor});
+  final int index;
+  final String? categoryId;
+  final int? minor;
+}
+
+final class CategoryLineAdded extends TransactionFormEvent {
+  const CategoryLineAdded();
+}
+
+/// Removes a line; with one left the entry is a plain one again.
+final class CategoryLineRemoved extends TransactionFormEvent {
+  const CategoryLineRemoved(this.index);
+  final int index;
 }
 
 /// New entries only: repeat at [frequency] (null = once), optionally with
@@ -202,6 +228,9 @@ class TransactionFormState extends Equatable {
     this.remind = false,
     this.problem,
     this.plannedPaymentId,
+    this.lines = const [],
+    this.splitGroup,
+    this.firstLineAuto = true,
   });
 
   final FormStatus status;
@@ -260,6 +289,27 @@ class TransactionFormState extends Equatable {
   /// The To-pay item this entry pays, marked paid when it's saved.
   final String? plannedPaymentId;
 
+  /// Split across categories: one line per category (empty = not split).
+  final List<CategoryLine> lines;
+
+  /// The stored split being edited, if any.
+  final String? splitGroup;
+
+  /// The first line follows what the others leave until it's typed into.
+  final bool firstLineAuto;
+
+  bool get isCategorySplit => lines.isNotEmpty;
+
+  /// Expenses and income, not with a bill split with people or a repeat
+  /// (each of those saves differently).
+  bool get canSplitCategories =>
+      !isTransfer && !isUdhaar && splitWith.isEmpty && repeat == null;
+
+  int get leftMinor => leftToAssign(money.minor, lines);
+
+  /// Every line has a category and an amount, and they add up.
+  bool get linesAddUp => lines.every((l) => l.isComplete) && leftMinor == 0;
+
   bool get isEditing => editingId != null;
   bool get isTransfer => type == TransactionType.transfer;
   UdhaarDirection get udhaarDirection => UdhaarDirection.of(type);
@@ -267,7 +317,10 @@ class TransactionFormState extends Equatable {
 
   /// Only a new expense (not udhaar) can be split.
   bool get canSplit =>
-      !isEditing && !isUdhaar && type == TransactionType.expense;
+      !isEditing &&
+      !isUdhaar &&
+      type == TransactionType.expense &&
+      !isCategorySplit;
   bool get isSplit => canSplit && splitWith.isNotEmpty;
 
   List<Person> get splitPeople => [
@@ -355,13 +408,23 @@ class TransactionFormState extends Equatable {
   EntryProblem? get missing {
     if (account == null) return EntryProblem.accountRequired;
     if (isUdhaar && personId == null) return EntryProblem.personRequired;
+    if (isCategorySplit) {
+      if (lines.any((l) => l.categoryId == null)) {
+        return EntryProblem.categoryRequired;
+      }
+      return linesAddUp ? null : EntryProblem.splitMismatch;
+    }
     if (!isTransfer && !isUdhaar && selectedCategory == null) {
       return EntryProblem.categoryRequired;
     }
     return null;
   }
 
-  bool get canSave => status == FormStatus.ready && money.isPositive;
+  /// A split saves only once its lines add up to the total.
+  bool get canSave =>
+      status == FormStatus.ready &&
+      money.isPositive &&
+      (!isCategorySplit || linesAddUp);
 
   EntryDraft toDraft() => EntryDraft(
     type: type,
@@ -408,6 +471,9 @@ class TransactionFormState extends Equatable {
     RecurrenceFrequency? Function()? repeat,
     bool? remind,
     EntryProblem? Function()? problem,
+    List<CategoryLine>? lines,
+    String? Function()? splitGroup,
+    bool? firstLineAuto,
   }) => TransactionFormState(
     status: status ?? this.status,
     editingId: editingId ?? this.editingId,
@@ -437,6 +503,9 @@ class TransactionFormState extends Equatable {
     remind: remind ?? this.remind,
     problem: problem != null ? problem() : this.problem,
     plannedPaymentId: plannedPaymentId,
+    lines: lines ?? this.lines,
+    splitGroup: splitGroup != null ? splitGroup() : this.splitGroup,
+    firstLineAuto: firstLineAuto ?? this.firstLineAuto,
   );
 
   @override
@@ -469,6 +538,9 @@ class TransactionFormState extends Equatable {
     remind,
     problem,
     plannedPaymentId,
+    lines,
+    splitGroup,
+    firstLineAuto,
   ];
 }
 
@@ -544,6 +616,67 @@ class TransactionFormBloc
         ),
       ),
     );
+    on<CategorySplitStarted>((e, emit) {
+      if (!state.canSplitCategories || state.isCategorySplit) return;
+      emit(
+        state.copyWith(
+          lines: [
+            CategoryLine(
+              categoryId: state.categoryId,
+              minor: state.money.minor,
+            ),
+            const CategoryLine(),
+          ],
+          firstLineAuto: true,
+          problem: () => null,
+        ),
+      );
+    });
+    on<CategoryLineChanged>((e, emit) {
+      if (e.index >= state.lines.length) return;
+      final lines = [...state.lines];
+      lines[e.index] = lines[e.index].copyWith(
+        categoryId: e.categoryId == null ? null : () => e.categoryId,
+        minor: e.minor,
+      );
+      final typedFirst = e.index == 0 && e.minor != null;
+      final auto = state.firstLineAuto && !typedFirst;
+      emit(
+        state.copyWith(
+          lines: auto ? balanceFirst(state.money.minor, lines) : lines,
+          firstLineAuto: auto,
+          problem: () => null,
+        ),
+      );
+    });
+    on<CategoryLineAdded>(
+      (e, emit) =>
+          emit(state.copyWith(lines: [...state.lines, const CategoryLine()])),
+    );
+    on<CategoryLineRemoved>((e, emit) {
+      final lines = [...state.lines]..removeAt(e.index);
+      if (lines.length == 1) {
+        // One line is just an entry with that category.
+        emit(
+          state.copyWith(
+            lines: const [],
+            categoryId: () => lines.single.categoryId,
+            // An edited split keeps the part that's left.
+            editingId: lines.single.id,
+            problem: () => null,
+          ),
+        );
+        return;
+      }
+      emit(
+        state.copyWith(
+          lines: state.firstLineAuto
+              ? balanceFirst(state.money.minor, lines)
+              : lines,
+          problem: () => null,
+        ),
+      );
+    });
     on<RepeatChanged>(
       (e, emit) =>
           emit(state.copyWith(repeat: () => e.frequency, remind: e.remind)),
@@ -587,11 +720,17 @@ class TransactionFormBloc
     ];
 
     if (e.editId case final id?) {
-      final entry = await _transactions.byId(id);
+      var entry = await _transactions.byId(id);
       if (entry == null) {
         emit(state.copyWith(status: FormStatus.failed));
         return;
       }
+      // A part of a split opens the whole split, its first part leading.
+      final group = entry.splitGroup;
+      final parts = group == null
+          ? const <LedgerEntry>[]
+          : await _transactions.splitParts(group);
+      if (parts.length > 1) entry = parts.first;
       // An archived account still shows on its old entries.
       for (final needed in [entry.accountId, entry.toAccountId]) {
         if (needed != null && !accounts.any((a) => a.id == needed)) {
@@ -599,12 +738,20 @@ class TransactionFormBloc
           if (a != null) accounts.add(a);
         }
       }
+      final split = parts.length > 1;
       emit(
         TransactionFormState(
           status: FormStatus.ready,
-          editingId: id,
+          editingId: entry.id,
           type: entry.type,
-          amount: AmountBuffer.fromMoney(entry.amount),
+          amount: AmountBuffer.fromMoney(
+            split
+                ? Money(
+                    parts.fold(0, (sum, p) => sum + p.amount.minor),
+                    entry.amount.currency,
+                  )
+                : entry.amount,
+          ),
           toAmount: entry.toAmount == null
               ? const AmountBuffer()
               : AmountBuffer.fromMoney(entry.toAmount!),
@@ -625,6 +772,18 @@ class TransactionFormBloc
           homeCurrency: home,
           isUdhaar: entry.personId != null,
           people: people,
+          splitGroup: group,
+          firstLineAuto: false,
+          lines: split
+              ? [
+                  for (final p in parts)
+                    CategoryLine(
+                      id: p.id,
+                      categoryId: p.categoryId,
+                      minor: p.amount.minor,
+                    ),
+                ]
+              : const [],
         ),
       );
       return;
@@ -689,7 +848,17 @@ class TransactionFormBloc
 
   void _onType(TypeChanged e, Emitter<TransactionFormState> emit) => emit(
     _withType(
-      state.copyWith(isUdhaar: false, personId: () => null, splitWith: []),
+      state.copyWith(
+        isUdhaar: false,
+        personId: () => null,
+        splitWith: [],
+        // A transfer has no categories; another kind needs its own.
+        lines: e.type == TransactionType.transfer
+            ? const []
+            : e.type == state.type
+            ? state.lines
+            : [for (final l in state.lines) l.copyWith(categoryId: () => null)],
+      ),
       e.type,
     ),
   );
@@ -699,6 +868,7 @@ class TransactionFormBloc
       isUdhaar: true,
       type: TransactionType.expense,
       splitWith: [],
+      lines: const [],
       categoryId: () => null,
       toAccountId: () => null,
       toAmount: const AmountBuffer(),
@@ -733,7 +903,12 @@ class TransactionFormBloc
     }
     final typed = AmountBuffer.typed(e.text, state.currency);
     if (typed != null) {
-      emit(state.copyWith(amount: typed, problem: () => null));
+      final next = state.copyWith(amount: typed, problem: () => null);
+      emit(
+        next.isCategorySplit && next.firstLineAuto
+            ? next.copyWith(lines: balanceFirst(next.money.minor, next.lines))
+            : next,
+      );
     }
   }
 
@@ -788,6 +963,23 @@ class TransactionFormBloc
     );
   }
 
+  /// The parts to save: one per line, or (a split brought back to one
+  /// line) the single entry, which ends the split.
+  List<({String? id, EntryDraft draft})> _categoryParts(EntryDraft draft) =>
+      state.isCategorySplit
+      ? [
+          for (final (i, line) in state.lines.indexed)
+            (
+              id: line.id,
+              draft: draft.part(
+                categoryId: line.categoryId,
+                amount: Money(line.minor, draft.amount.currency),
+                first: i == 0,
+              ),
+            ),
+        ]
+      : [(id: state.editingId, draft: draft)];
+
   Future<void> _onSubmit(
     FormSubmitted e,
     Emitter<TransactionFormState> emit,
@@ -807,6 +999,11 @@ class TransactionFormBloc
       final draft = state.toDraft();
       final saved = state.isSplit
           ? (await _transactions.saveAll(splitDrafts(draft, shares!))).last
+          : state.isCategorySplit || state.splitGroup != null
+          ? (await _transactions.saveSplit(
+              _categoryParts(draft),
+              group: state.splitGroup,
+            )).first
           : await _transactions.save(draft, id: state.editingId);
       if (state.plannedPaymentId case final planned?) {
         await _toPay.markPaid(
@@ -816,7 +1013,7 @@ class TransactionFormBloc
         );
       }
       if (state.repeat case final frequency?
-          when !state.isEditing && !state.isSplit) {
+          when !state.isEditing && !state.isSplit && !state.isCategorySplit) {
         await _recurring.create(draft, frequency, remind: state.remind);
         try {
           await _reminders.sync(await _recurring.active());

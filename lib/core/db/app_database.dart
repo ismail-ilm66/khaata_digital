@@ -73,7 +73,7 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -109,6 +109,11 @@ class AppDatabase extends _$AppDatabase {
           'WHERE due_on IS NOT NULL AND paid_at IS NULL '
           'AND deleted_at IS NULL',
         );
+      },
+      // v6: one entry split across categories.
+      from5To6: (m, schema) async {
+        await m.addColumn(schema.transactions, schema.transactions.splitGroup);
+        await m.createIndex(schema.transactionsSplitGroup);
       },
     ),
     beforeOpen: (details) async {

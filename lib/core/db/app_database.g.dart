@@ -2071,6 +2071,17 @@ class $TransactionsTable extends Transactions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _splitGroupMeta = const VerificationMeta(
+    'splitGroup',
+  );
+  @override
+  late final GeneratedColumn<String> splitGroup = GeneratedColumn<String>(
+    'split_group',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2089,6 +2100,7 @@ class $TransactionsTable extends Transactions
     occurredAt,
     note,
     place,
+    splitGroup,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2186,6 +2198,12 @@ class $TransactionsTable extends Transactions
         place.isAcceptableOrUnknown(data['place']!, _placeMeta),
       );
     }
+    if (data.containsKey('split_group')) {
+      context.handle(
+        _splitGroupMeta,
+        splitGroup.isAcceptableOrUnknown(data['split_group']!, _splitGroupMeta),
+      );
+    }
     return context;
   }
 
@@ -2269,6 +2287,10 @@ class $TransactionsTable extends Transactions
         DriftSqlType.string,
         data['${effectivePrefix}place'],
       ),
+      splitGroup: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}split_group'],
+      ),
     );
   }
 
@@ -2318,6 +2340,11 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
   final DateTime occurredAt;
   final String note;
   final String? place;
+
+  /// Schema v6. One bill split across categories: its parts share this id
+  /// (and account, date and note), each with its own category and amount,
+  /// so every total counts each part where it belongs (DECISIONS #159).
+  final String? splitGroup;
   const TransactionRow({
     required this.id,
     required this.createdAt,
@@ -2335,6 +2362,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     required this.occurredAt,
     required this.note,
     this.place,
+    this.splitGroup,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2387,6 +2415,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     if (!nullToAbsent || place != null) {
       map['place'] = Variable<String>(place);
     }
+    if (!nullToAbsent || splitGroup != null) {
+      map['split_group'] = Variable<String>(splitGroup);
+    }
     return map;
   }
 
@@ -2422,6 +2453,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       place: place == null && nullToAbsent
           ? const Value.absent()
           : Value(place),
+      splitGroup: splitGroup == null && nullToAbsent
+          ? const Value.absent()
+          : Value(splitGroup),
     );
   }
 
@@ -2449,6 +2483,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       occurredAt: serializer.fromJson<DateTime>(json['occurredAt']),
       note: serializer.fromJson<String>(json['note']),
       place: serializer.fromJson<String?>(json['place']),
+      splitGroup: serializer.fromJson<String?>(json['splitGroup']),
     );
   }
   @override
@@ -2473,6 +2508,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
       'occurredAt': serializer.toJson<DateTime>(occurredAt),
       'note': serializer.toJson<String>(note),
       'place': serializer.toJson<String?>(place),
+      'splitGroup': serializer.toJson<String?>(splitGroup),
     };
   }
 
@@ -2493,6 +2529,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     DateTime? occurredAt,
     String? note,
     Value<String?> place = const Value.absent(),
+    Value<String?> splitGroup = const Value.absent(),
   }) => TransactionRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -2512,6 +2549,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     occurredAt: occurredAt ?? this.occurredAt,
     note: note ?? this.note,
     place: place.present ? place.value : this.place,
+    splitGroup: splitGroup.present ? splitGroup.value : this.splitGroup,
   );
   TransactionRow copyWithCompanion(TransactionsCompanion data) {
     return TransactionRow(
@@ -2545,6 +2583,9 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           : this.occurredAt,
       note: data.note.present ? data.note.value : this.note,
       place: data.place.present ? data.place.value : this.place,
+      splitGroup: data.splitGroup.present
+          ? data.splitGroup.value
+          : this.splitGroup,
     );
   }
 
@@ -2566,7 +2607,8 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           ..write('personId: $personId, ')
           ..write('occurredAt: $occurredAt, ')
           ..write('note: $note, ')
-          ..write('place: $place')
+          ..write('place: $place, ')
+          ..write('splitGroup: $splitGroup')
           ..write(')'))
         .toString();
   }
@@ -2589,6 +2631,7 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
     occurredAt,
     note,
     place,
+    splitGroup,
   );
   @override
   bool operator ==(Object other) =>
@@ -2609,7 +2652,8 @@ class TransactionRow extends DataClass implements Insertable<TransactionRow> {
           other.personId == this.personId &&
           other.occurredAt == this.occurredAt &&
           other.note == this.note &&
-          other.place == this.place);
+          other.place == this.place &&
+          other.splitGroup == this.splitGroup);
 }
 
 class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
@@ -2629,6 +2673,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
   final Value<DateTime> occurredAt;
   final Value<String> note;
   final Value<String?> place;
+  final Value<String?> splitGroup;
   final Value<int> rowid;
   const TransactionsCompanion({
     this.id = const Value.absent(),
@@ -2647,6 +2692,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     this.occurredAt = const Value.absent(),
     this.note = const Value.absent(),
     this.place = const Value.absent(),
+    this.splitGroup = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TransactionsCompanion.insert({
@@ -2666,6 +2712,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     required DateTime occurredAt,
     this.note = const Value.absent(),
     this.place = const Value.absent(),
+    this.splitGroup = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : type = Value(type),
        amountMinor = Value(amountMinor),
@@ -2689,6 +2736,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Expression<int>? occurredAt,
     Expression<String>? note,
     Expression<String>? place,
+    Expression<String>? splitGroup,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2708,6 +2756,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
       if (occurredAt != null) 'occurred_at': occurredAt,
       if (note != null) 'note': note,
       if (place != null) 'place': place,
+      if (splitGroup != null) 'split_group': splitGroup,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2729,6 +2778,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     Value<DateTime>? occurredAt,
     Value<String>? note,
     Value<String?>? place,
+    Value<String?>? splitGroup,
     Value<int>? rowid,
   }) {
     return TransactionsCompanion(
@@ -2748,6 +2798,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
       occurredAt: occurredAt ?? this.occurredAt,
       note: note ?? this.note,
       place: place ?? this.place,
+      splitGroup: splitGroup ?? this.splitGroup,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2813,6 +2864,9 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
     if (place.present) {
       map['place'] = Variable<String>(place.value);
     }
+    if (splitGroup.present) {
+      map['split_group'] = Variable<String>(splitGroup.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2838,6 +2892,7 @@ class TransactionsCompanion extends UpdateCompanion<TransactionRow> {
           ..write('occurredAt: $occurredAt, ')
           ..write('note: $note, ')
           ..write('place: $place, ')
+          ..write('splitGroup: $splitGroup, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7619,6 +7674,10 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'transactions_person',
     'CREATE INDEX transactions_person ON transactions (person_id)',
   );
+  late final Index transactionsSplitGroup = Index(
+    'transactions_split_group',
+    'CREATE INDEX transactions_split_group ON transactions (split_group)',
+  );
   late final Index tagsName = Index(
     'tags_name',
     'CREATE UNIQUE INDEX tags_name ON tags (name COLLATE NOCASE)',
@@ -7678,6 +7737,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     transactionsToAccount,
     transactionsCategory,
     transactionsPerson,
+    transactionsSplitGroup,
     tagsName,
     eventsName,
     budgetsCycleCategory,

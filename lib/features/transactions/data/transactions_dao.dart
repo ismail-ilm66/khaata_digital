@@ -60,8 +60,49 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
-  Future<void> remove(String id) => softDelete(transactions, id);
-  Future<void> restore(String id) => undelete(transactions, id);
+  /// Deletes the entry; a part of a split takes all its live parts with
+  /// it, stamped with one time so [restore] brings back just those.
+  Future<void> remove(String id) => transaction(() async {
+    final group = (await byId(id))?.splitGroup;
+    if (group == null) return softDelete(transactions, id);
+    final now = DateTime.now().toUtc();
+    await (update(
+      transactions,
+    )..where((t) => t.splitGroup.equals(group) & t.deletedAt.isNull())).write(
+      TransactionsCompanion(deletedAt: Value(now), updatedAt: Value(now)),
+    );
+  });
+
+  /// Undoes [remove]: for a split, every part deleted with this one.
+  Future<void> restore(String id) => transaction(() async {
+    final row = await byId(id);
+    final group = row?.splitGroup;
+    final at = row?.deletedAt;
+    if (group == null || at == null) return undelete(transactions, id);
+    await (update(transactions)..where(
+          (t) => t.splitGroup.equals(group) & t.deletedAt.equalsValue(at),
+        ))
+        .write(
+          TransactionsCompanion(
+            deletedAt: const Value(null),
+            updatedAt: Value(DateTime.now().toUtc()),
+          ),
+        );
+  });
+
+  /// Live parts of [groups], oldest first: (group, id) — for "1 of 2".
+  Future<List<({String group, String id})>> splitParts(
+    Iterable<String> groups,
+  ) async {
+    if (groups.isEmpty) return const [];
+    final q = select(transactions)
+      ..where((t) => t.splitGroup.isIn(groups) & t.deletedAt.isNull())
+      ..orderBy([
+        (t) => OrderingTerm.asc(t.createdAt),
+        (t) => OrderingTerm.asc(t.id),
+      ]);
+    return [for (final r in await q.get()) (group: r.splitGroup!, id: r.id)];
+  }
 
   Future<TransactionRow?> byId(String id) =>
       (select(transactions)..where((t) => t.id.equals(id))).getSingleOrNull();
@@ -97,6 +138,7 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase>
     int? fromMillis,
     int? toMillis,
     String? id,
+    String? splitGroup,
     int? limit,
     EntrySort sort = EntrySort.newest,
     String? sortCurrency,
@@ -123,6 +165,7 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase>
       if (excludeUdhaar) t.personId.isNull(),
       if (onlyUdhaar) t.personId.isNotNull(),
       if (id != null) t.id.equals(id),
+      if (splitGroup != null) t.splitGroup.equals(splitGroup),
     ];
 
     final needle = search.trim();

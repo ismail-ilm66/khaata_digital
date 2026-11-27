@@ -130,12 +130,20 @@ class TransactionListBloc
     on<EntryDeleted>((e, emit) async {
       // Gone from the list at once: a swiped-away row must leave the tree
       // on the next frame, before the database stream catches up.
+      // A split's parts all go (the repository deletes them together).
+      final group = [
+        for (final d in state.days)
+          for (final v in d.entries)
+            if (v.entry.id == e.id) v.entry.splitGroup,
+      ].firstOrNull;
       emit(
         state.copyWith(
           days: DayGroup.group([
             for (final d in state.days)
               for (final v in d.entries)
-                if (v.entry.id != e.id) v,
+                if (v.entry.id != e.id &&
+                    (group == null || v.entry.splitGroup != group))
+                  v,
           ]),
           lastDeletedId: () => e.id,
         ),

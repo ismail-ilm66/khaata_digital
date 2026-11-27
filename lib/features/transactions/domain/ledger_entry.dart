@@ -46,6 +46,7 @@ class LedgerEntry extends Equatable {
     this.tags = const [],
     this.events = const [],
     this.attachments = const [],
+    this.splitGroup,
   });
 
   final String id;
@@ -72,6 +73,9 @@ class LedgerEntry extends Equatable {
   final List<String> events;
   final List<Attachment> attachments;
 
+  /// Set on each part of one entry split across categories (#159).
+  final String? splitGroup;
+
   /// The amount as it affects "my money": expenses negative, income
   /// positive, adjustments as stored, transfers unsigned (they net to zero).
   Money get signedAmount => switch (type) {
@@ -96,6 +100,7 @@ class LedgerEntry extends Equatable {
     tags: tags,
     events: events,
     keptAttachments: attachments,
+    splitGroup: splitGroup,
   );
 
   @override
@@ -115,6 +120,7 @@ class LedgerEntry extends Equatable {
     tags,
     events,
     attachments,
+    splitGroup,
   ];
 }
 
@@ -136,6 +142,7 @@ class EntryDraft extends Equatable {
     this.events = const [],
     this.keptAttachments = const [],
     this.newReceiptPaths = const [],
+    this.splitGroup,
   });
 
   final TransactionType type;
@@ -158,6 +165,9 @@ class EntryDraft extends Equatable {
   /// Picked image files to compress and attach.
   final List<String> newReceiptPaths;
 
+  /// The split this is a part of; set by `saveSplit`.
+  final String? splitGroup;
+
   bool get isTransfer => type == TransactionType.transfer;
 
   @override
@@ -177,7 +187,28 @@ class EntryDraft extends Equatable {
     events,
     keptAttachments,
     newReceiptPaths,
+    splitGroup,
   ];
+
+  /// This entry as one part of a split: its own category and amount; the
+  /// receipts stay on the first part only.
+  EntryDraft part({
+    required String? categoryId,
+    required Money amount,
+    required bool first,
+  }) => EntryDraft(
+    type: type,
+    amount: amount,
+    occurredAt: occurredAt,
+    accountId: accountId,
+    categoryId: categoryId,
+    note: note,
+    place: place,
+    tags: tags,
+    events: events,
+    keptAttachments: first ? keptAttachments : const [],
+    newReceiptPaths: first ? newReceiptPaths : const [],
+  );
 }
 
 /// Why [draft] cannot be saved, given its resolved accounts; null if valid.
@@ -203,6 +234,8 @@ class EntryView extends Equatable {
     this.toAccountName,
     this.category,
     this.personName,
+    this.splitIndex = 0,
+    this.splitCount = 0,
   });
 
   final LedgerEntry entry;
@@ -214,7 +247,12 @@ class EntryView extends Equatable {
   /// Udhaar entries: who the money went to or came from.
   final String? personName;
 
+  /// A part of a split: which one (1-based) of how many; 0 otherwise.
+  final int splitIndex;
+  final int splitCount;
+
   bool get isUdhaar => entry.personId != null;
+  bool get isSplitPart => splitCount > 1;
 
   @override
   List<Object?> get props => [
@@ -224,5 +262,7 @@ class EntryView extends Equatable {
     toAccountName,
     category,
     personName,
+    splitIndex,
+    splitCount,
   ];
 }

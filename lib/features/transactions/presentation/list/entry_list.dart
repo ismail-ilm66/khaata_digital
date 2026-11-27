@@ -175,10 +175,13 @@ class _SwipeableEntry extends StatelessWidget {
           return false;
         }
         final l = context.l10n;
+        final split = view.isSplitPart;
         return confirmSheet(
           context,
-          title: l.deleteEntryTitle,
-          message: l.deleteEntryBody,
+          title: split ? l.deleteSplitTitle : l.deleteEntryTitle,
+          message: split
+              ? l.deleteSplitBody(view.splitCount)
+              : l.deleteEntryBody,
           confirmLabel: l.delete,
         );
       },

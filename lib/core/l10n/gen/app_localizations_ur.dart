@@ -1784,7 +1784,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String splitAddsUp(String amount) {
-    return 'کل $amount';
+    return 'کُل $amount پورا';
   }
 
   @override
@@ -1986,4 +1986,41 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get sortShortSmallest => 'چھوٹی رقم';
+
+  @override
+  String get splitCategories => 'زمروں میں بانٹیں';
+
+  @override
+  String get addCategoryLine => 'زمرہ شامل کریں';
+
+  @override
+  String leftToAssign(String amount) {
+    return '$amount ابھی باقی';
+  }
+
+  @override
+  String overTotal(String amount) {
+    return 'کُل سے $amount زیادہ';
+  }
+
+  @override
+  String get problemSplit => 'حصوں کا جوڑ کُل رقم کے برابر ہونا چاہیے';
+
+  @override
+  String splitPart(int index, int count) {
+    return '$count میں سے $index';
+  }
+
+  @override
+  String splitAcross(int count) {
+    return '$count زمروں میں بٹا ہوا';
+  }
+
+  @override
+  String get deleteSplitTitle => 'پورا بٹوارہ حذف کریں؟';
+
+  @override
+  String deleteSplitBody(int count) {
+    return 'اس اندراج کے تمام $count حصے حذف ہو جائیں گے۔ آپ اسے واپس لا سکتے ہیں۔';
+  }
 }

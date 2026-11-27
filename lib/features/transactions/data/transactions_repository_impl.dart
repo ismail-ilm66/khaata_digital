@@ -3,6 +3,7 @@ import 'package:injectable/injectable.dart';
 
 import '../../../core/dates/date_range.dart';
 import '../../../core/db/app_database.dart';
+import '../../../core/db/columns.dart';
 import '../../../core/error/app_failure.dart';
 import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
@@ -83,6 +84,13 @@ class TransactionsRepositoryImpl implements TransactionsRepository {
     final tags = await _db.labelsDao.tagNamesFor(ids);
     final events = await _db.labelsDao.eventNamesFor(ids);
     final files = await _db.attachmentsDao.forTransactions(ids);
+    // "1 of 2" for parts of a split.
+    final parts = <String, List<String>>{};
+    for (final p in await _dao.splitParts({
+      for (final r in rows) ?r.tx.splitGroup,
+    })) {
+      (parts[p.group] ??= []).add(p.id);
+    }
     return [
       for (final r in rows)
         EntryView(
@@ -97,6 +105,8 @@ class TransactionsRepositoryImpl implements TransactionsRepository {
           toAccountName: r.to?.name,
           category: r.category?.toDomain(),
           personName: r.person?.name,
+          splitIndex: (parts[r.tx.splitGroup]?.indexOf(r.tx.id) ?? -1) + 1,
+          splitCount: parts[r.tx.splitGroup]?.length ?? 0,
         ),
     ];
   }
@@ -126,6 +136,7 @@ class TransactionsRepositoryImpl implements TransactionsRepository {
       place: tx.place,
       tags: tags,
       events: events,
+      splitGroup: tx.splitGroup,
       attachments: [
         for (final f in files)
           Attachment(
@@ -161,6 +172,7 @@ class TransactionsRepositoryImpl implements TransactionsRepository {
       occurredAt: Value(draft.occurredAt.toUtc()),
       note: Value(draft.note.trim()),
       place: Value(draft.place),
+      splitGroup: Value(draft.splitGroup),
     );
 
     // Compress and write new receipts before touching the database, so a
@@ -210,6 +222,75 @@ class TransactionsRepositoryImpl implements TransactionsRepository {
   @override
   Future<List<String>> saveAll(List<EntryDraft> drafts) =>
       _db.transaction(() async => [for (final d in drafts) await save(d)]);
+
+  @override
+  Future<List<String>> saveSplit(
+    List<({String? id, EntryDraft draft})> parts, {
+    String? group,
+  }) => _db.transaction(() async {
+    final before = group == null
+        ? const <LedgerEntry>[]
+        : await splitParts(group);
+    final keep = {for (final p in parts) ?p.id};
+    final ids = <String>[];
+    if (parts.length == 1) {
+      // Back to one entry: no longer a split.
+      final p = parts.single;
+      ids.add(await save(_withGroup(p.draft, null), id: p.id));
+    } else {
+      final id = group ?? newId();
+      for (final p in parts) {
+        ids.add(await save(_withGroup(p.draft, id), id: p.id));
+      }
+    }
+    // Parts taken out: deleted on their own, out of the split, so undoing a
+    // later delete of the split never brings them back.
+    for (final old in before) {
+      if (keep.contains(old.id)) continue;
+      await _dao.edit(
+        old.id,
+        const TransactionsCompanion(splitGroup: Value(null)),
+      );
+      await _dao.remove(old.id);
+    }
+    return ids;
+  });
+
+  static EntryDraft _withGroup(EntryDraft d, String? group) => EntryDraft(
+    type: d.type,
+    amount: d.amount,
+    occurredAt: d.occurredAt,
+    accountId: d.accountId,
+    toAccountId: d.toAccountId,
+    toAmount: d.toAmount,
+    fxRateMicros: d.fxRateMicros,
+    categoryId: d.categoryId,
+    personId: d.personId,
+    note: d.note,
+    place: d.place,
+    tags: d.tags,
+    events: d.events,
+    keptAttachments: d.keptAttachments,
+    newReceiptPaths: d.newReceiptPaths,
+    splitGroup: group,
+  );
+
+  @override
+  Future<List<LedgerEntry>> splitParts(String group) async {
+    final views = await _views(
+      await _dao.queryEntries(splitGroup: group).get(),
+    );
+    return [for (final v in _inOrder(views)) v.entry];
+  }
+
+  @override
+  Stream<List<EntryView>> watchSplit(String group) => _dao
+      .queryEntries(splitGroup: group)
+      .watch()
+      .asyncMap((rows) async => _inOrder(await _views(rows)));
+
+  static List<EntryView> _inOrder(List<EntryView> views) =>
+      [...views]..sort((a, b) => a.splitIndex.compareTo(b.splitIndex));
 
   Future<Account?> _account(String? id) async =>
       id == null ? null : (await _db.accountsDao.byId(id))?.toDomain();

@@ -31,4 +31,7 @@ enum EntryProblem {
   conversionRequired,
   personRequired,
   categoryRequired,
+
+  /// A split across categories whose lines don't add up to the total.
+  splitMismatch,
 }

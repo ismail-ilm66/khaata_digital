@@ -6,6 +6,7 @@ import 'dart:io';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:khaata_digital/core/db/app_database.dart';
+import 'package:khaata_digital/features/transactions/domain/transaction_type.dart';
 
 import '../helpers/test_db.dart';
 import 'golden_rows.dart';
@@ -97,6 +98,40 @@ void main() {
         openingMinor: -30000,
         openingCurrency: 'PKR',
       );
+
+      // v6: one Rs 5,000 bill from Meezan Bank split across Grocery and
+      // Home, plus a third part that was taken out (deleted, out of the
+      // split).
+      final meezan = (await db.accountsDao.balances())
+          .firstWhere((b) => b.account.name == 'Meezan Bank')
+          .account
+          .id;
+      final cat = {
+        for (final c in await db.categoriesDao.active()) c.name: c.id,
+      };
+      for (final (rupees, name, deleted, group) in [
+        (3000, 'Grocery', false, 'golden-split'),
+        (2000, 'Home', false, 'golden-split'),
+        (500, 'Medical', true, null),
+      ]) {
+        await db
+            .into(db.transactions)
+            .insert(
+              TransactionsCompanion.insert(
+                type: TransactionType.expense,
+                amountMinor: rupees * 100,
+                currencyCode: 'PKR',
+                accountId: meezan,
+                categoryId: Value(cat[name]),
+                occurredAt: DateTime.utc(2026, 11, 5, 9),
+                note: const Value('Supermarket'),
+                splitGroup: Value(group),
+                deletedAt: Value(
+                  deleted ? DateTime.utc(2026, 11, 5, 10) : null,
+                ),
+              ),
+            );
+      }
 
       final out = File('test/fixtures/golden/v${db.schemaVersion}/kharcha.db');
       expect(out.existsSync(), isFalse, reason: 'fixtures are frozen');

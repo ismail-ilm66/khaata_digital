@@ -1,0 +1,47 @@
+{
+  "_comment": "Hand-computed: the v5 rows plus one Rs 5,000 supermarket bill from Meezan Bank split across Grocery (Rs 3,000) and Home (Rs 2,000), and a Rs 500 Medical part that was taken out (deleted, no split id) and must not count. Meezan: 18059400 − 500000 = 17559400; PKR net worth (Savings is left out of it): 18484399 − 500000 = 17984399. Transactions: 10 + 3 rows (the deleted one still exists). Amounts are minor units.",
+  "schema_version": 6,
+  "accounts": {
+    "Cash": 424999,
+    "Meezan Bank": 17559400,
+    "Payoneer": 15000,
+    "Savings": 7500000
+  },
+  "archived_accounts": [
+    "Old Wallet"
+  ],
+  "net_worth": {
+    "PKR": 17984399,
+    "USD": 15000
+  },
+  "people": {
+    "Bilal": {
+      "PKR": -30000
+    },
+    "Mudassir Bhai": {
+      "PKR": 50000
+    }
+  },
+  "row_counts": {
+    "accounts": 5,
+    "categories": 43,
+    "people": 2,
+    "transactions": 13,
+    "tags": 2,
+    "transaction_tags": 2,
+    "events": 1,
+    "transaction_events": 1,
+    "budgets": 2,
+    "settings": 2,
+    "import_hashes": 1,
+    "planned_payments": 2,
+    "write_offs": 2
+  },
+  "to_pay_open": {
+    "Charity": 240000
+  },
+  "settings": {
+    "month_start_day": "25",
+    "theme": "dark"
+  }
+}

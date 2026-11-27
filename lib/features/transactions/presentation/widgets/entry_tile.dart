@@ -48,6 +48,8 @@ class EntryTile extends StatelessWidget {
         context.categoryName(view.category)
       else if (e.note.isNotEmpty)
         e.note,
+      if (view.isSplitPart)
+        context.l10n.splitPart(view.splitIndex, view.splitCount),
       if (!transfer) view.accountName,
     ].join(' · ');
 
@@ -76,9 +78,20 @@ class EntryTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: context.text.titleSmall,
                   ),
-                  if (subtitle.isNotEmpty || e.attachments.isNotEmpty)
+                  if (subtitle.isNotEmpty ||
+                      e.attachments.isNotEmpty ||
+                      view.isSplitPart)
                     Row(
                       children: [
+                        if (view.isSplitPart) ...[
+                          Icon(
+                            AppIcons.splitPart,
+                            key: const Key('splitPartMark'),
+                            size: 13,
+                            color: c.inkMuted,
+                          ),
+                          const SizedBox(width: AppSpacing.xs),
+                        ],
                         if (e.attachments.isNotEmpty) ...[
                           Icon(AppIcons.receipt, size: 13, color: c.inkMuted),
                           const SizedBox(width: AppSpacing.xs),

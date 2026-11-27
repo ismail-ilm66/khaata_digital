@@ -110,6 +110,21 @@ void main() {
         occurredAt: DateTime.utc(2026, 10, 1),
       ),
     );
+    // One bill split across two categories (v6).
+    for (final rupees in [300, 200]) {
+      await old.db
+          .into(old.db.transactions)
+          .insert(
+            TransactionsCompanion.insert(
+              type: TransactionType.expense,
+              amountMinor: rupees * 100,
+              currencyCode: 'PKR',
+              accountId: bank,
+              occurredAt: DateTime.utc(2026, 9, 26, 8),
+              splitGroup: const Value('split-1'),
+            ),
+          );
+    }
     await old.db.budgetsDao.setBudget(const CycleId(2026, 9), 5000000);
     await old.db.settingsDao.write(SettingKey.monthStartDay, '25');
   }
@@ -141,7 +156,11 @@ void main() {
       );
       expect(await fresh.db.settingsDao.read(SettingKey.monthStartDay), '25');
       expect(await fresh.db.checkIntegrity(), isTrue);
-      expect(result.transactions, 3);
+      final split = await (fresh.db.select(
+        fresh.db.transactions,
+      )..where((t) => t.splitGroup.equals('split-1'))).get();
+      expect(split, hasLength(2), reason: 'a split stays linked');
+      expect(result.transactions, 5);
       expect(result.receipts, 2);
       expect(result.manifest.appVersion, '1.0.0+1');
     });
@@ -157,7 +176,7 @@ void main() {
         final preview = await fresh.backups.inspect(backup.bytes);
         expect(preview.encrypted, isTrue);
         expect(preview.accounts, 3);
-        expect(preview.transactions, 3);
+        expect(preview.transactions, 5);
         expect(preview.first, DateTime.utc(2026, 9, 1, 12));
 
         for (final wrong in [null, '', 'chai']) {
@@ -284,10 +303,11 @@ void main() {
       final names = (await fresh.balances()).keys;
       expect(names, unorderedEquals(['Cash', 'meezan bank', 'Payoneer']));
       // Meezan: this phone's opening 100 − its 1000, plus the backup's
-      // entries re-pointed at it (opening stays this phone's own).
+      // entries re-pointed at it, the two split parts included (opening
+      // stays this phone's own).
       expect(
         (await fresh.balances())['meezan bank'],
-        100 - 1000 - 252050 - 500000,
+        100 - 1000 - 252050 - 500000 - 30000 - 20000,
       );
       expect(await fresh.people(), await old.people());
       expect(await fresh.receiptHashes(), await old.receiptHashes());

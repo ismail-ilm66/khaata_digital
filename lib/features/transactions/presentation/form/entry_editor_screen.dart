@@ -41,6 +41,8 @@ import '../../../to_pay/domain/planned_payment.dart';
 import '../../domain/bill_split.dart';
 import '../../domain/transaction_type.dart';
 import '../widgets/receipts.dart';
+import '../../domain/category_split.dart';
+import '../../../categories/presentation/category_badge.dart';
 import 'transaction_form_bloc.dart';
 import '../../../../core/feedback/haptics.dart';
 
@@ -189,7 +191,10 @@ class _EditorState extends State<_Editor> {
                     unawaited(Haptics.success());
                     getIt<Telemetry>().event(
                       s.editingId == null ? 'entry_added' : 'entry_edited',
-                      {'type': s.isUdhaar ? 'udhaar' : s.type.name},
+                      {
+                        'type': s.isUdhaar ? 'udhaar' : s.type.name,
+                        if (s.isCategorySplit) 'split': 'categories',
+                      },
                     );
                     final messenger = ScaffoldMessenger.of(context);
                     // The app underneath, which outlives this screen.
@@ -242,8 +247,29 @@ class _EditorState extends State<_Editor> {
                               if (s.isUdhaar)
                                 _UdhaarSection(state: s)
                               else if (!s.isTransfer) ...[
-                                _FieldLabel(context.l10n.category),
-                                _QuickCategories(state: s),
+                                _FieldLabel(
+                                  s.isCategorySplit
+                                      ? context.l10n.categories
+                                      : context.l10n.category,
+                                  trailing:
+                                      s.canSplitCategories && !s.isCategorySplit
+                                      ? TextButton(
+                                          key: const Key('splitCategories'),
+                                          onPressed: () => context
+                                              .read<TransactionFormBloc>()
+                                              .add(
+                                                const CategorySplitStarted(),
+                                              ),
+                                          child: Text(
+                                            context.l10n.splitCategories,
+                                          ),
+                                        )
+                                      : null,
+                                ),
+                                if (s.isCategorySplit)
+                                  _CategoryLines(state: s)
+                                else
+                                  _QuickCategories(state: s),
                               ],
                               const SizedBox(height: AppSpacing.l),
                               _NoteField(state: s),
@@ -435,6 +461,7 @@ class _ProblemText extends StatelessWidget {
       EntryProblem.conversionRequired => l.problemConversion,
       EntryProblem.personRequired => l.problemPerson,
       EntryProblem.categoryRequired => l.problemCategory,
+      EntryProblem.splitMismatch => l.problemSplit,
     };
     if (text == null) return const SizedBox.shrink();
     return Padding(
@@ -506,6 +533,206 @@ class _QuickCategories extends StatelessWidget {
                 ],
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// An entry split across categories (DECISIONS #159): a line per category
+/// with its amount, "Add a category", and whether the lines add up to the
+/// total. Removing all but one line makes it a plain entry again.
+class _CategoryLines extends StatelessWidget {
+  const _CategoryLines({required this.state});
+
+  final TransactionFormState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final bloc = context.read<TransactionFormBloc>();
+    final money = const MoneyFormat();
+    final left = state.leftMinor;
+    Money of(int minor) => Money(minor.abs(), state.currency);
+    final (status, color) = left == 0 && state.lines.every((x) => x.isComplete)
+        ? (l.splitAddsUp(money.format(state.money)), c.income)
+        : left > 0
+        ? (l.leftToAssign(money.format(of(left))), c.inkMuted)
+        : (l.overTotal(money.format(of(left))), c.danger);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, line) in state.lines.indexed)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.s),
+              child: _CategoryLineRow(
+                key: Key('categoryLine-$i'),
+                index: i,
+                line: line,
+                state: state,
+              ),
+            ),
+          // Side by side when they fit; the status drops below when not.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              TextButton.icon(
+                key: const Key('addCategoryLine'),
+                onPressed: () => bloc.add(const CategoryLineAdded()),
+                icon: const Icon(AppIcons.plus, size: 16),
+                label: Text(l.addCategoryLine),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+                child: Text(
+                  status,
+                  key: const Key('splitStatus'),
+                  style: context.text.bodySmall!.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One line: the category (tap to choose), its amount, and ✕.
+class _CategoryLineRow extends StatefulWidget {
+  const _CategoryLineRow({
+    super.key,
+    required this.index,
+    required this.line,
+    required this.state,
+  });
+
+  final int index;
+  final CategoryLine line;
+  final TransactionFormState state;
+
+  @override
+  State<_CategoryLineRow> createState() => _CategoryLineRowState();
+}
+
+class _CategoryLineRowState extends State<_CategoryLineRow> {
+  late final _amount = TextEditingController(text: _text(widget.line.minor));
+  final _focus = FocusNode();
+
+  String _text(int minor) =>
+      minor == 0 ? '' : AmountField.textOf(Money(minor, widget.state.currency));
+
+  @override
+  void didUpdateWidget(_CategoryLineRow old) {
+    super.didUpdateWidget(old);
+    // The first line follows the others while it isn't being typed into.
+    if (!_focus.hasFocus && widget.line.minor != old.line.minor) {
+      _amount.text = _text(widget.line.minor);
+    }
+  }
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final bloc = context.read<TransactionFormBloc>();
+    final state = widget.state;
+    final category = state.visibleCategories
+        .where((x) => x.id == widget.line.categoryId)
+        .firstOrNull;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.surface,
+        borderRadius: BorderRadius.circular(AppRadii.m),
+        border: Border.all(color: c.line),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: InkWell(
+              key: Key('categoryLinePick-${widget.index}'),
+              borderRadius: BorderRadius.circular(AppRadii.m),
+              onTap: () async {
+                final picked = await pickCategory(
+                  context,
+                  categories: state.categoriesByUse,
+                  selectedId: widget.line.categoryId,
+                );
+                if (picked != null) {
+                  bloc.add(
+                    CategoryLineChanged(widget.index, categoryId: picked.id),
+                  );
+                }
+              },
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.s),
+                child: Row(
+                  children: [
+                    CategoryBadge(category, size: 32),
+                    const SizedBox(width: AppSpacing.s),
+                    Expanded(
+                      child: Text(
+                        category?.name ?? context.l10n.chooseCategory,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.text.titleSmall!.copyWith(
+                          color: category == null ? c.inkMuted : c.ink,
+                        ),
+                      ),
+                    ),
+                    Icon(AppIcons.chevronDown, size: 14, color: c.inkMuted),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          SizedBox(
+            width: 104,
+            child: TextField(
+              key: Key('categoryLineAmount-${widget.index}'),
+              controller: _amount,
+              focusNode: _focus,
+              textAlign: TextAlign.end,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              style: context.text.titleSmall,
+              decoration: const InputDecoration(
+                isDense: true,
+                hintText: '0',
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.s,
+                  vertical: AppSpacing.s,
+                ),
+              ),
+              onChanged: (_) {
+                final m = AmountField.read(_amount, state.currency);
+                if (m != null) {
+                  bloc.add(CategoryLineChanged(widget.index, minor: m.minor));
+                }
+              },
+            ),
+          ),
+          IconButton(
+            key: Key('categoryLineRemove-${widget.index}'),
+            tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+            visualDensity: VisualDensity.compact,
+            onPressed: () => bloc.add(CategoryLineRemoved(widget.index)),
+            icon: Icon(AppIcons.close, size: 16, color: c.inkMuted),
           ),
         ],
       ),
@@ -1069,7 +1296,7 @@ class _AddMore extends StatelessWidget {
                 selected: state.isSplit,
                 onTap: () => _chooseSplitPeople(context, state),
               ),
-            if (!state.isEditing && !state.isSplit)
+            if (!state.isEditing && !state.isSplit && !state.isCategorySplit)
               _OptionTile(
                 key: const Key('repeatChip'),
                 top: Icon(AppIcons.recurring.regular),

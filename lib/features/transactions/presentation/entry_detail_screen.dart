@@ -32,11 +32,22 @@ class EntryDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Watch<EntryView?>(
-      () => getIt<TransactionsRepository>().watchOne(id),
+    // Wrapped so "not loaded yet" (null) and "gone" (`view` null) differ.
+    return Watch<({EntryView? view})>(
+      () => getIt<TransactionsRepository>()
+          .watchOne(id)
+          .map((view) => (view: view)),
       sourceKey: id,
-      builder: (context, view) {
+      builder: (context, loaded) {
+        final view = loaded?.view;
         if (view == null) {
+          // Deleted elsewhere (e.g. taken out of a split while editing):
+          // nothing left to show here.
+          if (loaded != null) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (context.mounted) Navigator.maybePop(context);
+            });
+          }
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
           );
@@ -57,10 +68,11 @@ class _Detail extends StatelessWidget {
     final id = view.entry.id;
     final messenger = ScaffoldMessenger.of(context);
     final l = context.l10n;
+    final split = view.isSplitPart;
     final sure = await confirmSheet(
       context,
-      title: l.deleteEntryTitle,
-      message: l.deleteEntryBody,
+      title: split ? l.deleteSplitTitle : l.deleteEntryTitle,
+      message: split ? l.deleteSplitBody(view.splitCount) : l.deleteEntryBody,
       confirmLabel: l.delete,
     );
     if (!sure || !context.mounted) return;
@@ -116,6 +128,10 @@ class _Detail extends StatelessWidget {
                   ),
                 ],
               ),
+              if (view.isSplitPart) ...[
+                const SizedBox(height: AppSpacing.l),
+                _SplitParts(view),
+              ],
               const SizedBox(height: AppSpacing.l),
               SurfaceCard(
                 children: [
@@ -204,6 +220,48 @@ class _Detail extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// "Split across 2 categories": every part with its amount, this one
+/// marked. Edit opens the whole split (DECISIONS #159).
+class _SplitParts extends StatelessWidget {
+  const _SplitParts(this.view);
+
+  final EntryView view;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Section(
+      key: const Key('splitParts'),
+      title: context.l10n.splitAcross(view.splitCount),
+      child: Watch<List<EntryView>>(
+        () =>
+            getIt<TransactionsRepository>().watchSplit(view.entry.splitGroup!),
+        sourceKey: view.entry.splitGroup,
+        builder: (context, parts) => SurfaceCard(
+          children: [
+            for (final p in parts ?? const <EntryView>[])
+              Row(
+                children: [
+                  CategoryBadge(p.category, size: 32),
+                  const SizedBox(width: AppSpacing.m),
+                  Expanded(
+                    child: Text(
+                      context.categoryName(p.category),
+                      style: context.text.titleSmall!.copyWith(
+                        color: p.entry.id == view.entry.id ? c.ink : c.inkMuted,
+                      ),
+                    ),
+                  ),
+                  AmountText(p.entry.amount, style: context.text.titleSmall),
+                ],
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

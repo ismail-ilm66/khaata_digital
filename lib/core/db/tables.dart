@@ -67,6 +67,7 @@ class People extends Table with Entity, Timestamped, SoftDelete, Named {
 @TableIndex(name: 'transactions_to_account', columns: {#toAccountId})
 @TableIndex(name: 'transactions_category', columns: {#categoryId})
 @TableIndex(name: 'transactions_person', columns: {#personId})
+@TableIndex(name: 'transactions_split_group', columns: {#splitGroup})
 class Transactions extends Table with Entity, Timestamped, SoftDelete {
   TextColumn get type => textEnum<TransactionType>()();
 
@@ -91,6 +92,11 @@ class Transactions extends Table with Entity, Timestamped, SoftDelete {
   IntColumn get occurredAt => integer().map(const UtcMillisConverter())();
   TextColumn get note => text().withDefault(const Constant(''))();
   TextColumn get place => text().nullable()();
+
+  /// Schema v6. One bill split across categories: its parts share this id
+  /// (and account, date and note), each with its own category and amount,
+  /// so every total counts each part where it belongs (DECISIONS #159).
+  TextColumn get splitGroup => text().nullable()();
 
   @override
   List<String> get customConstraints => const [
