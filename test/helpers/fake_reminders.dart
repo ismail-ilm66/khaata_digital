@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:khaata_digital/features/recurring/domain/recurring_rule.dart';
+import 'package:khaata_digital/features/reminders/domain/nudges.dart';
 import 'package:khaata_digital/features/to_pay/domain/planned_payment.dart';
 
 /// Records reminder syncs instead of scheduling OS notifications.
@@ -20,6 +21,12 @@ class FakeReminderScheduler implements ReminderScheduler {
   @override
   Future<void> syncToPay(List<PlannedPayment> open) async =>
       toPaySyncs.add(open);
+
+  /// Every sync of the reminders to add spending, newest last.
+  final List<List<Nudge>> nudgeSyncs = [];
+
+  @override
+  Future<void> syncNudges(List<Nudge> nudges) async => nudgeSyncs.add(nudges);
 
   /// Add a kind here to "tap" a reminder.
   final taps = StreamController<ReminderKind>.broadcast();

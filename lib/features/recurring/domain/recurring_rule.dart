@@ -6,6 +6,7 @@ import '../../transactions/domain/ledger_entry.dart';
 import '../../transactions/domain/transaction_type.dart';
 import 'recurrence.dart';
 import '../../to_pay/domain/planned_payment.dart';
+import '../../reminders/domain/nudges.dart';
 
 /// The fields a repeating entry copies onto every occurrence.
 class EntryTemplate extends Equatable {
@@ -176,7 +177,10 @@ abstract interface class ReminderScheduler {
   /// Which list a tapped reminder belongs to ([ReminderKind]), including
   /// the one that launched the app.
   Stream<ReminderKind> get opened;
+
+  /// Replaces the reminders to add spending (DECISIONS #165).
+  Future<void> syncNudges(List<Nudge> nudges);
 }
 
 /// What a reminder is about; a tap opens its list.
-enum ReminderKind { recurring, toPay }
+enum ReminderKind { recurring, toPay, nudge }

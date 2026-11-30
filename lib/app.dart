@@ -21,6 +21,7 @@ import 'features/security/presentation/lock_gate.dart';
 import 'core/router/routes.dart';
 import 'features/onboarding/data/app_start.dart';
 import 'features/recurring/domain/recurring_rule.dart';
+import 'features/reminders/data/daily_reminders.dart';
 import 'features/to_pay/domain/planned_payment.dart';
 
 class KharchaApp extends StatefulWidget {
@@ -49,7 +50,10 @@ class _KharchaAppState extends State<KharchaApp> {
   /// deleted, a restore) re-schedules them.
   late final StreamSubscription<void> _toPayReminders;
 
-  /// A tapped reminder opens its list.
+  /// Reminders to add spending follow the entries.
+  late final StreamSubscription<void> _dailyReminders;
+
+  /// A tapped reminder opens its list (a reminder to add spending: Add).
   late final StreamSubscription<ReminderKind> _reminderTaps;
 
   @override
@@ -76,12 +80,15 @@ class _KharchaAppState extends State<KharchaApp> {
       _router.push(switch (kind) {
         ReminderKind.toPay => Routes.toPay,
         ReminderKind.recurring => Routes.recurring,
+        ReminderKind.nudge => Routes.addEntry,
       });
     });
+    _dailyReminders = getIt<DailyReminders>().follow();
     _lifecycle = AppLifecycleListener(
       onResume: () {
         catchUpRecurring();
         runAutoBackup();
+        getIt<DailyReminders>().sync();
       },
     );
   }
@@ -108,6 +115,7 @@ class _KharchaAppState extends State<KharchaApp> {
     _relock.cancel();
     _toPayReminders.cancel();
     _reminderTaps.cancel();
+    _dailyReminders.cancel();
     _lifecycle.dispose();
     _router.routerDelegate.removeListener(_reportScreen);
     _router.dispose();

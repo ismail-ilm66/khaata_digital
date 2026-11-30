@@ -75,6 +75,10 @@ import 'package:khaata_digital/features/recurring/data/recurring_repository_impl
 import 'package:khaata_digital/features/recurring/data/reminders.dart' as _i985;
 import 'package:khaata_digital/features/recurring/domain/recurring_rule.dart'
     as _i295;
+import 'package:khaata_digital/features/reminders/data/daily_reminders.dart'
+    as _i394;
+import 'package:khaata_digital/features/reminders/presentation/daily_reminder_section.dart'
+    as _i457;
 import 'package:khaata_digital/features/reports/data/reports_repository_impl.dart'
     as _i423;
 import 'package:khaata_digital/features/reports/domain/report.dart' as _i318;
@@ -288,6 +292,16 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i795.CurrencyCubit>(),
         gh<_i720.AccountsRepository>(),
       ),
+    );
+    gh.lazySingleton<_i394.DailyReminders>(
+      () => _i394.DailyReminders(
+        gh<_i577.AppDatabase>(),
+        gh<_i109.SettingsRepository>(),
+        gh<_i295.ReminderScheduler>(),
+      ),
+    );
+    gh.factory<_i457.DailyReminderCubit>(
+      () => _i457.DailyReminderCubit(gh<_i394.DailyReminders>()),
     );
     gh.lazySingleton<_i795.HideBalanceCubit>(
       () => _i795.HideBalanceCubit(gh<_i109.SettingsRepository>()),

@@ -1382,6 +1382,144 @@ abstract class AppLocalizations {
   /// **'{what} · {amount}'**
   String reminderBody(String what, String amount);
 
+  /// No description provided for @remindersSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders'**
+  String get remindersSection;
+
+  /// No description provided for @dailyReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me to add spending'**
+  String get dailyReminder;
+
+  /// No description provided for @dailyReminderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on days you haven\'t added anything'**
+  String get dailyReminderHint;
+
+  /// No description provided for @dailyReminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get dailyReminderTime;
+
+  /// No description provided for @dailyReminderTimeLearned.
+  ///
+  /// In en, this message translates to:
+  /// **'Learned from when you usually add'**
+  String get dailyReminderTimeLearned;
+
+  /// No description provided for @dailyReminderTimeFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'The same time every day'**
+  String get dailyReminderTimeFixed;
+
+  /// No description provided for @dailyReminderTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder time'**
+  String get dailyReminderTimeTitle;
+
+  /// No description provided for @dailyReminderAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get dailyReminderAutomatic;
+
+  /// No description provided for @dailyReminderAutomaticLearned.
+  ///
+  /// In en, this message translates to:
+  /// **'Around {time}, from when you usually add'**
+  String dailyReminderAutomaticLearned(String time);
+
+  /// No description provided for @dailyReminderAutomaticDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} until it learns when you usually add'**
+  String dailyReminderAutomaticDefault(String time);
+
+  /// No description provided for @dailyReminderPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a time…'**
+  String get dailyReminderPick;
+
+  /// No description provided for @nudgeFirstTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with today'**
+  String get nudgeFirstTitle;
+
+  /// No description provided for @nudgeFirstBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first expense. It takes a few seconds.'**
+  String get nudgeFirstBody;
+
+  /// No description provided for @nudgeDailyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything spent today?'**
+  String get nudgeDailyTitle;
+
+  /// No description provided for @nudgeDailyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add it now, before you forget.'**
+  String get nudgeDailyBody;
+
+  /// No description provided for @nudgeDailyTitle2.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s spending'**
+  String get nudgeDailyTitle2;
+
+  /// No description provided for @nudgeDailyBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'A quick entry keeps your budget right.'**
+  String get nudgeDailyBody2;
+
+  /// No description provided for @nudgeLapsedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing added since {day}'**
+  String nudgeLapsedTitle(String day);
+
+  /// No description provided for @nudgeLapsedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Catch up in a minute: what did you spend?'**
+  String get nudgeLapsedBody;
+
+  /// No description provided for @nudgeLapsedTitle2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your budget misses you'**
+  String get nudgeLapsedTitle2;
+
+  /// No description provided for @nudgeLapsedBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the week\'s spending to see where you stand.'**
+  String get nudgeLapsedBody2;
+
+  /// No description provided for @nudgeLapsedTitle3.
+  ///
+  /// In en, this message translates to:
+  /// **'Still tracking?'**
+  String get nudgeLapsedTitle3;
+
+  /// No description provided for @nudgeLapsedBody3.
+  ///
+  /// In en, this message translates to:
+  /// **'Add what you spent, or turn these reminders off in Settings.'**
+  String get nudgeLapsedBody3;
+
   /// No description provided for @recurringEntry.
   ///
   /// In en, this message translates to:

@@ -12,6 +12,7 @@ import '../../features/recurring/data/recurring_maintenance.dart';
 import '../../features/recurring/data/recurring_repository_impl.dart';
 import '../../features/recurring/data/reminders.dart';
 import '../../features/settings/data/settings_repository_impl.dart';
+import '../../features/reminders/data/daily_reminders.dart';
 import '../../features/transactions/data/receipt_store.dart';
 import '../../features/transactions/data/transactions_repository_impl.dart';
 import '../db/app_database.dart';
@@ -69,16 +70,19 @@ void backgroundDispatcher() {
       );
       switch (task) {
         case BackgroundJobs.recurring:
+          final reminders = LocalReminderScheduler(
+            FlutterLocalNotificationsPlugin(),
+            () => reminderStrings(settings),
+          );
           await runRecurringMaintenance(
             RecurringRepositoryImpl(
               db,
               TransactionsRepositoryImpl(db, receipts),
             ),
-            LocalReminderScheduler(
-              FlutterLocalNotificationsPlugin(),
-              () => reminderStrings(settings),
-            ),
+            reminders,
           );
+          // Keeps the reminders to add spending going while away.
+          await DailyReminders(db, settings, reminders).sync();
         case BackgroundJobs.backup:
           await AutoBackup(
             BackupService(db, receipts),

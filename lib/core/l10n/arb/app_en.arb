@@ -253,6 +253,50 @@
   "toPayReminderTitle": "Due today · To pay",
   "toPayRemindTooLate": "This morning's reminder time has passed",
   "reminderBody": "{what} · {amount}",
+  "remindersSection": "Reminders",
+  "dailyReminder": "Remind me to add spending",
+  "dailyReminderHint": "Only on days you haven't added anything",
+  "dailyReminderTime": "Time",
+  "dailyReminderTimeLearned": "Learned from when you usually add",
+  "dailyReminderTimeFixed": "The same time every day",
+  "dailyReminderTimeTitle": "Reminder time",
+  "dailyReminderAutomatic": "Automatic",
+  "dailyReminderAutomaticLearned": "Around {time}, from when you usually add",
+  "@dailyReminderAutomaticLearned": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyReminderAutomaticDefault": "{time} until it learns when you usually add",
+  "@dailyReminderAutomaticDefault": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyReminderPick": "Pick a time…",
+  "nudgeFirstTitle": "Start with today",
+  "nudgeFirstBody": "Add your first expense. It takes a few seconds.",
+  "nudgeDailyTitle": "Anything spent today?",
+  "nudgeDailyBody": "Add it now, before you forget.",
+  "nudgeDailyTitle2": "Today's spending",
+  "nudgeDailyBody2": "A quick entry keeps your budget right.",
+  "nudgeLapsedTitle": "Nothing added since {day}",
+  "@nudgeLapsedTitle": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "nudgeLapsedBody": "Catch up in a minute: what did you spend?",
+  "nudgeLapsedTitle2": "Your budget misses you",
+  "nudgeLapsedBody2": "Add the week's spending to see where you stand.",
+  "nudgeLapsedTitle3": "Still tracking?",
+  "nudgeLapsedBody3": "Add what you spent, or turn these reminders off in Settings.",
   "recurringEntry": "Repeating payment",
   "monthStart": "Month starts on",
   "monthStartDay": "Day {day}",

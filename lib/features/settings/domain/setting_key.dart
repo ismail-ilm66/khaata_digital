@@ -54,7 +54,19 @@ enum SettingKey {
 
   /// When the "update available" sheet may show next (epoch millis),
   /// DECISIONS #162. Device-only.
-  updateNextAsk('0');
+  updateNextAsk('0'),
+
+  /// Reminders to add spending (DECISIONS #165): on, and the time picked
+  /// in Settings (minutes of the day), empty = learned from the user.
+  dailyReminder('true'),
+  dailyReminderTime(''),
+
+  /// When the app first ran on this phone (epoch millis), for the
+  /// reminders before anything is added. Device-only.
+  firstOpened('0'),
+
+  /// Notification permission was asked after a first save. Device-only.
+  notificationsAsked('false');
 
   const SettingKey(this.defaultValue);
 
@@ -86,6 +98,10 @@ enum SettingKey {
     lastImportError => 'last_import_error',
     ratingNextAsk => 'rating_next_ask',
     updateNextAsk => 'update_next_ask',
+    dailyReminder => 'daily_reminder',
+    dailyReminderTime => 'daily_reminder_time',
+    firstOpened => 'first_opened',
+    notificationsAsked => 'notifications_asked',
   };
 
   /// Settings that describe this phone, not the user's data: a restore
@@ -101,5 +117,7 @@ enum SettingKey {
     driveAccount,
     lastImportError,
     updateNextAsk,
+    firstOpened,
+    notificationsAsked,
   };
 }

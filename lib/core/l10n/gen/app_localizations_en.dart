@@ -721,6 +721,84 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get remindersSection => 'Reminders';
+
+  @override
+  String get dailyReminder => 'Remind me to add spending';
+
+  @override
+  String get dailyReminderHint => 'Only on days you haven\'t added anything';
+
+  @override
+  String get dailyReminderTime => 'Time';
+
+  @override
+  String get dailyReminderTimeLearned => 'Learned from when you usually add';
+
+  @override
+  String get dailyReminderTimeFixed => 'The same time every day';
+
+  @override
+  String get dailyReminderTimeTitle => 'Reminder time';
+
+  @override
+  String get dailyReminderAutomatic => 'Automatic';
+
+  @override
+  String dailyReminderAutomaticLearned(String time) {
+    return 'Around $time, from when you usually add';
+  }
+
+  @override
+  String dailyReminderAutomaticDefault(String time) {
+    return '$time until it learns when you usually add';
+  }
+
+  @override
+  String get dailyReminderPick => 'Pick a time…';
+
+  @override
+  String get nudgeFirstTitle => 'Start with today';
+
+  @override
+  String get nudgeFirstBody =>
+      'Add your first expense. It takes a few seconds.';
+
+  @override
+  String get nudgeDailyTitle => 'Anything spent today?';
+
+  @override
+  String get nudgeDailyBody => 'Add it now, before you forget.';
+
+  @override
+  String get nudgeDailyTitle2 => 'Today\'s spending';
+
+  @override
+  String get nudgeDailyBody2 => 'A quick entry keeps your budget right.';
+
+  @override
+  String nudgeLapsedTitle(String day) {
+    return 'Nothing added since $day';
+  }
+
+  @override
+  String get nudgeLapsedBody => 'Catch up in a minute: what did you spend?';
+
+  @override
+  String get nudgeLapsedTitle2 => 'Your budget misses you';
+
+  @override
+  String get nudgeLapsedBody2 =>
+      'Add the week\'s spending to see where you stand.';
+
+  @override
+  String get nudgeLapsedTitle3 => 'Still tracking?';
+
+  @override
+  String get nudgeLapsedBody3 =>
+      'Add what you spent, or turn these reminders off in Settings.';
+
+  @override
   String get recurringEntry => 'Repeating payment';
 
   @override

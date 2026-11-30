@@ -5,11 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:injectable/injectable.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../../core/l10n/gen/app_localizations.dart';
 import '../../../core/money/money_format.dart';
+import '../../reminders/domain/nudges.dart';
 import '../../settings/domain/setting_key.dart';
 import '../../settings/domain/settings_repository.dart';
 import '../../to_pay/domain/planned_payment.dart';
@@ -43,8 +46,36 @@ int reminderIdFor(String ruleId) => ruleId.hashCode & 0x7fffffff;
 /// Stable notification id per To pay item.
 int toPayReminderIdFor(String itemId) => 'toPay:$itemId'.hashCode & 0x7fffffff;
 
-/// Bill reminders (recurring rules and To pay) via local notifications —
-/// no server, no network.
+/// Stable notification id per reminder to add spending.
+int nudgeReminderIdFor(int index) => 'nudge:$index'.hashCode & 0x7fffffff;
+
+/// A reminder to add spending, in the app's language: the title and the
+/// body. The wording takes turns ([Nudge.variant]); a lapsed one names the
+/// last day something was added (its weekday within the week, else the
+/// date).
+(String, String) nudgeText(Nudge n, AppLocalizations l10n) {
+  switch (n.kind) {
+    case NudgeKind.first:
+      return (l10n.nudgeFirstTitle, l10n.nudgeFirstBody);
+    case NudgeKind.daily:
+      return n.variant.isEven
+          ? (l10n.nudgeDailyTitle, l10n.nudgeDailyBody)
+          : (l10n.nudgeDailyTitle2, l10n.nudgeDailyBody2);
+    case NudgeKind.lapsed:
+      final since = n.since ?? n.at;
+      final day = n.at.difference(since).inDays < 7
+          ? DateFormat.EEEE(l10n.localeName).format(since)
+          : DateFormat.MMMd(l10n.localeName).format(since);
+      return switch (n.variant % 3) {
+        0 => (l10n.nudgeLapsedTitle(day), l10n.nudgeLapsedBody),
+        1 => (l10n.nudgeLapsedTitle2, l10n.nudgeLapsedBody2),
+        _ => (l10n.nudgeLapsedTitle3, l10n.nudgeLapsedBody3),
+      };
+  }
+}
+
+/// Bill reminders (recurring rules and To pay) and reminders to add
+/// spending, via local notifications — no server, no network.
 class LocalReminderScheduler implements ReminderScheduler {
   LocalReminderScheduler(
     this._plugin,
@@ -74,6 +105,15 @@ class LocalReminderScheduler implements ReminderScheduler {
     channelDescription: 'Reminders for repeating bills and payments',
     importance: Importance.high,
     priority: Priority.high,
+  );
+
+  /// Quieter than bills: a nudge, not something due.
+  static const _dailyChannel = AndroidNotificationDetails(
+    'daily_reminders',
+    'Reminders to add spending',
+    channelDescription:
+        'On days with nothing added, at the time you '
+        'usually add things',
   );
 
   static bool _ready = false;
@@ -152,12 +192,13 @@ class LocalReminderScheduler implements ReminderScheduler {
     required DateTime at,
     required String title,
     required String body,
+    AndroidNotificationDetails android = _channel,
   }) => _plugin.zonedSchedule(
     id: id,
     scheduledDate: tz.TZDateTime.from(at, tz.local),
-    notificationDetails: const NotificationDetails(
-      android: _channel,
-      iOS: DarwinNotificationDetails(),
+    notificationDetails: NotificationDetails(
+      android: android,
+      iOS: const DarwinNotificationDetails(),
     ),
     androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     title: title,
@@ -206,6 +247,26 @@ class LocalReminderScheduler implements ReminderScheduler {
           item.title,
           const MoneyFormat().format(item.amount),
         ),
+      );
+    }
+  }
+
+  @override
+  Future<void> syncNudges(List<Nudge> nudges) async {
+    await init(_plugin);
+    await _cancel(ReminderKind.nudge);
+    final l10n = await _l10n();
+    // Weekday and month names, also in the background isolate.
+    await initializeDateFormatting(l10n.localeName);
+    for (final (i, n) in nudges.indexed) {
+      final (title, body) = nudgeText(n, l10n);
+      await _schedule(
+        ReminderKind.nudge,
+        id: nudgeReminderIdFor(i),
+        at: n.at,
+        title: title,
+        body: body,
+        android: _dailyChannel,
       );
     }
   }

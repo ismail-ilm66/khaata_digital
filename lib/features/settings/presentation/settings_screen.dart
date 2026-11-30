@@ -16,6 +16,7 @@ import '../../../core/widgets/page_scaffold.dart';
 import '../../../core/widgets/section.dart';
 import '../../../core/widgets/segmented_picker.dart';
 import '../../../core/widgets/surface_card.dart';
+import '../../reminders/presentation/daily_reminder_section.dart';
 import '../../security/presentation/lock_cubit.dart';
 import '../../security/presentation/reveal_balances.dart';
 import 'country_picker.dart';
@@ -24,9 +25,10 @@ import 'cubit/preference_cubits.dart';
 import 'cubit/theme_cubit.dart';
 import 'month_start_label.dart';
 
-/// More → Settings: what is set once and then left alone. Money (home
-/// currency, country, when the month starts), privacy (hidden balances,
-/// app lock) and appearance (theme, language, vibration on taps).
+/// More → Settings: what is set once and then left alone. Reminders (to
+/// add spending), money (home currency, country, when the month starts),
+/// privacy (hidden balances, app lock) and appearance (theme, language,
+/// vibration on taps).
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -40,6 +42,7 @@ class SettingsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
           sliver: SliverList.list(
             children: [
+              const DailyReminderSection(),
               Section(
                 title: l10n.settingsMoney,
                 child: SurfaceCard(

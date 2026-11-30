@@ -34,6 +34,7 @@ import '../../../people/domain/person.dart';
 import '../../../people/presentation/person_badge.dart';
 import '../../../people/presentation/person_sheets.dart';
 import '../../../rating/presentation/rating_sheet.dart';
+import '../../../reminders/data/daily_reminders.dart';
 import '../../../recurring/domain/recurrence.dart';
 import '../../../recurring/domain/recurring_rule.dart';
 import '../../../recurring/presentation/recurring_screen.dart';
@@ -205,6 +206,7 @@ class _EditorState extends State<_Editor> {
                     Navigator.pop(context);
                     messenger.toast(context.l10n.saved);
                     if (s.editingId == null) {
+                      unawaited(getIt<DailyReminders>().askPermissionOnce());
                       unawaited(maybeAskForRating(root));
                     }
                   } else if (s.status == FormStatus.failed) {

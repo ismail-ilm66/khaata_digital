@@ -718,6 +718,83 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
+  String get remindersSection => 'یاد دہانیاں';
+
+  @override
+  String get dailyReminder => 'خرچ لکھنا یاد دلائیں';
+
+  @override
+  String get dailyReminderHint => 'صرف اُن دنوں جب آپ نے کچھ نہ لکھا ہو';
+
+  @override
+  String get dailyReminderTime => 'وقت';
+
+  @override
+  String get dailyReminderTimeLearned => 'جس وقت آپ عموماً لکھتے ہیں، اُس سے';
+
+  @override
+  String get dailyReminderTimeFixed => 'ہر روز ایک ہی وقت';
+
+  @override
+  String get dailyReminderTimeTitle => 'یاد دہانی کا وقت';
+
+  @override
+  String get dailyReminderAutomatic => 'خودکار';
+
+  @override
+  String dailyReminderAutomaticLearned(String time) {
+    return 'تقریباً $time، جس وقت آپ عموماً لکھتے ہیں اُس سے';
+  }
+
+  @override
+  String dailyReminderAutomaticDefault(String time) {
+    return '$time، جب تک معلوم نہ ہو کہ آپ عموماً کب لکھتے ہیں';
+  }
+
+  @override
+  String get dailyReminderPick => 'وقت چنیں…';
+
+  @override
+  String get nudgeFirstTitle => 'آج سے شروع کریں';
+
+  @override
+  String get nudgeFirstBody => 'اپنا پہلا خرچ لکھیں۔ بس چند سیکنڈ لگتے ہیں۔';
+
+  @override
+  String get nudgeDailyTitle => 'آج کچھ خرچ کیا؟';
+
+  @override
+  String get nudgeDailyBody => 'ابھی لکھ لیں، اس سے پہلے کہ بھول جائیں۔';
+
+  @override
+  String get nudgeDailyTitle2 => 'آج کا خرچ';
+
+  @override
+  String get nudgeDailyBody2 => 'ایک چھوٹا سا اندراج آپ کا بجٹ درست رکھتا ہے۔';
+
+  @override
+  String nudgeLapsedTitle(String day) {
+    return '$day سے کچھ نہیں لکھا';
+  }
+
+  @override
+  String get nudgeLapsedBody => 'ایک منٹ میں پورا کر لیں: کیا خرچ کیا؟';
+
+  @override
+  String get nudgeLapsedTitle2 => 'آپ کا بجٹ آپ کا منتظر ہے';
+
+  @override
+  String get nudgeLapsedBody2 =>
+      'ہفتے کا خرچ لکھیں اور دیکھیں آپ کہاں کھڑے ہیں۔';
+
+  @override
+  String get nudgeLapsedTitle3 => 'اب بھی حساب رکھ رہے ہیں؟';
+
+  @override
+  String get nudgeLapsedBody3 =>
+      'جو خرچ کیا وہ لکھیں، یا سیٹنگز میں یہ یاد دہانیاں بند کر دیں۔';
+
+  @override
   String get recurringEntry => 'دہرائی جانے والی ادائیگی';
 
   @override

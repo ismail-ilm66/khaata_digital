@@ -390,6 +390,30 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
+  /// When entries were saved from [since] on (not the date on them):
+  /// reminders to add spending learn the user's habit from these.
+  Selectable<DateTime> addedSince(DateTime since) => customSelect(
+    'SELECT created_at FROM transactions '
+    'WHERE deleted_at IS NULL AND created_at >= ?',
+    variables: [Variable.withInt(since.millisecondsSinceEpoch)],
+    readsFrom: {transactions},
+  ).map((r) => DateTime.fromMillisecondsSinceEpoch(r.read<int>('created_at')));
+
+  /// How many entries there are and when the newest was saved: changes
+  /// whenever one is added, deleted or restored.
+  Selectable<({int count, DateTime? last})> addedSummary() =>
+      customSelect(
+        'SELECT COUNT(*) AS n, MAX(created_at) AS b FROM transactions '
+        'WHERE deleted_at IS NULL',
+        readsFrom: {transactions},
+      ).map((r) {
+        final b = r.readNullable<int>('b');
+        return (
+          count: r.read<int>('n'),
+          last: b == null ? null : DateTime.fromMillisecondsSinceEpoch(b),
+        );
+      });
+
   /// When the first and the last entry happened (UTC millis); both null
   /// with no entries.
   Selectable<({int? first, int? last})> span() =>
