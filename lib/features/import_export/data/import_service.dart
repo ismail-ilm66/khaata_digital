@@ -3,10 +3,12 @@ import 'dart:isolate';
 
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
-import 'package:drift/native.dart' show SqliteException;
 import 'package:injectable/injectable.dart';
 
+import 'package:drift/native.dart' show SqliteException;
+
 import '../../../core/db/app_database.dart';
+import '../../../core/db/db_errors.dart';
 import '../../../core/db/columns.dart';
 import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
@@ -282,7 +284,7 @@ class ImportService {
   /// names the constraint, drift's lists only the fields and limits. Other
   /// errors give just their type, as their messages may quote the file.
   static String failureReason(Object error) {
-    final reason = switch (error) {
+    final reason = switch (sqliteCause(error) ?? error) {
       final SqliteException e => '${e.extendedResultCode} ${e.message}',
       final InvalidDataException e => [
         for (final MapEntry(key: meta, value: result) in e.errors.entries)
