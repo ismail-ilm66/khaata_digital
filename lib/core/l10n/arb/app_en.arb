@@ -908,6 +908,8 @@
   "chooseMonth": "Choose a month",
   "moneyIn": "In",
   "moneyOut": "Out",
+  "accountBalance": "Balance",
+  "moneyInThisMonth": "In this month",
   "budgetOf": "Budget {amount}",
   "@budgetOf": {"placeholders": {"amount": {"type": "String"}}},
   "noBudgetYet": "No budget this month",

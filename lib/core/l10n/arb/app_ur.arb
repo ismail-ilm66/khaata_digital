@@ -577,6 +577,8 @@
   "chooseMonth": "مہینہ چنیں",
   "moneyIn": "آمد",
   "moneyOut": "خرچ",
+  "accountBalance": "بیلنس",
+  "moneyInThisMonth": "اس مہینے آیا",
   "budgetOf": "بجٹ {amount}",
   "noBudgetYet": "اس مہینے کا بجٹ نہیں",
   "noOverallBudget": "کُل بجٹ نہیں",

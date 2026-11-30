@@ -28,10 +28,14 @@ class EntryListSlivers extends StatelessWidget {
     required this.days,
     this.cycleHeaders = true,
     this.flat = false,
+    this.statement,
   });
 
   final List<DayGroup> days;
   final bool flat;
+
+  /// An account's page: amounts as that account sees them.
+  final StatementRows? statement;
 
   /// Off where the page already says which cycle it shows (Transactions'
   /// month card).
@@ -48,7 +52,9 @@ class EntryListSlivers extends StatelessWidget {
         AppSpacing.page,
         0,
       ),
-      sliver: SliverToBoxAdapter(child: _DaysCard(days, flat: flat)),
+      sliver: SliverToBoxAdapter(
+        child: _DaysCard(days, flat: flat, statement: statement),
+      ),
     );
     if (!cycleHeaders || flat) return card(days);
     return SliverMainAxisGroup(
@@ -69,9 +75,10 @@ class EntryListSlivers extends StatelessWidget {
 
 /// Days in one card: each day's label, then its entries.
 class _DaysCard extends StatelessWidget {
-  const _DaysCard(this.days, {this.flat = false});
+  const _DaysCard(this.days, {this.flat = false, this.statement});
 
   final List<DayGroup> days;
+  final StatementRows? statement;
 
   /// No day labels: the rows carry their dates.
   final bool flat;
@@ -101,14 +108,14 @@ class _DaysCard extends StatelessWidget {
                 for (final d in days) ...d.entries,
               ].indexed) ...[
                 if (i > 0) divider,
-                _SwipeableEntry(v, showDate: true),
+                _SwipeableEntry(v, showDate: true, statement: statement),
               ]
             else
               for (final day in days) ...[
                 DayHeader(day),
                 for (var i = 0; i < day.entries.length; i++) ...[
                   if (i > 0) divider,
-                  _SwipeableEntry(day.entries[i]),
+                  _SwipeableEntry(day.entries[i], statement: statement),
                 ],
               ],
           ],
@@ -140,10 +147,11 @@ class _CycleHeader extends StatelessWidget {
 }
 
 class _SwipeableEntry extends StatelessWidget {
-  const _SwipeableEntry(this.view, {this.showDate = false});
+  const _SwipeableEntry(this.view, {this.showDate = false, this.statement});
 
   final EntryView view;
   final bool showDate;
+  final StatementRows? statement;
 
   @override
   Widget build(BuildContext context) {
@@ -197,6 +205,7 @@ class _SwipeableEntry extends StatelessWidget {
       child: EntryTile(
         view,
         showDate: showDate,
+        statement: statement,
         onTap: () => context.push(Routes.entry(id)),
       ),
     );

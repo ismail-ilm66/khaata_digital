@@ -58,6 +58,20 @@ class AccountsRepositoryImpl implements AccountsRepository {
   Future<Account?> byId(String id) async => (await _dao.byId(id))?.toDomain();
 
   @override
+  Stream<AccountStatement?> watchStatement(String id) =>
+      _db.transactionsDao.statement(id).watch().asyncMap((lines) async {
+        final a = await byId(id);
+        if (a == null) return null;
+        Money money(int minor) => Money(minor, a.currency);
+        return AccountStatement(
+          account: a,
+          balance: lines.isEmpty ? a.openingBalance : money(lines.last.balance),
+          after: {for (final l in lines) l.id: money(l.balance)},
+          moves: [for (final l in lines) (at: l.occurredAt, delta: l.delta)],
+        );
+      });
+
+  @override
   Future<String> create(AccountDraft d) => guardUniqueName(
     d.name,
     () => _dao.create(

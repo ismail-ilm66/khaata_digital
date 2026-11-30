@@ -501,7 +501,8 @@ class _AccountsCarousel extends StatelessWidget {
           }
           final s = accounts[i];
           return chip(
-            onTap: () => context.push(Routes.accounts),
+            key: Key('homeAccount-${s.account.id}'),
+            onTap: () => context.push(Routes.account(s.account.id)),
             badge: AccountBadge.of(s.account, size: 40),
             label: Column(
               mainAxisAlignment: MainAxisAlignment.center,

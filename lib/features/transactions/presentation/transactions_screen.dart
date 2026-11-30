@@ -20,11 +20,11 @@ import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/watch.dart';
 import '../../settings/presentation/cubit/preference_cubits.dart';
 import '../domain/entry_query.dart';
-import '../domain/transaction_type.dart';
 import '../domain/transactions_repository.dart';
 import 'form/entry_editor_screen.dart';
 import 'list/entry_list.dart';
 import 'list/filter_bar.dart';
+import 'list/kind_pills.dart';
 import 'list/transaction_list_bloc.dart';
 
 /// Transactions tab (spec 3.2 #4): one budget cycle at a time, like a
@@ -46,35 +46,6 @@ class TransactionsScreen extends StatelessWidget {
 
 /// What the chips show. Expenses and income leave udhaar out, so the list
 /// adds up to the month's Spent and Income.
-enum _Kind {
-  all,
-  expenses,
-  income,
-  udhaar,
-  transfers;
-
-  static _Kind of(EntryQuery q) => q.onlyUdhaar
-      ? udhaar
-      : q.types.contains(TransactionType.expense)
-      ? expenses
-      : q.types.contains(TransactionType.income)
-      ? income
-      : q.types.contains(TransactionType.transfer)
-      ? transfers
-      : all;
-
-  EntryQuery applyTo(EntryQuery q) => q.copyWith(
-    types: switch (this) {
-      expenses => {TransactionType.expense},
-      income => {TransactionType.income},
-      transfers => {TransactionType.transfer},
-      all || udhaar => {},
-    },
-    excludeUdhaar: this == expenses || this == income,
-    onlyUdhaar: this == udhaar,
-  );
-}
-
 class _TransactionsView extends StatefulWidget {
   const _TransactionsView();
 
@@ -203,7 +174,7 @@ class _TransactionsViewState extends State<_TransactionsView> {
     final current = cycle.idFor(DateTime.now());
     final shown = _shown ?? current;
     final q = state.query;
-    final kind = _Kind.of(q);
+    final kind = EntryKind.of(q);
     final more = moreFilterCount(q);
     final currency = context.watch<CurrencyCubit>().state;
     final masked = context.watch<HideBalanceCubit>().state.masked;
@@ -304,21 +275,7 @@ class _TransactionsViewState extends State<_TransactionsView> {
                       const SizedBox(width: AppSpacing.s),
                       SortPill(query: q, onChanged: _filter),
                       const SizedBox(width: AppSpacing.s),
-                      for (final (k, label) in [
-                        (_Kind.all, l.kindAll),
-                        (_Kind.expenses, l.kindExpenses),
-                        (_Kind.income, l.typeIncome),
-                        (_Kind.udhaar, l.typeUdhaar),
-                        (_Kind.transfers, l.kindTransfers),
-                      ]) ...[
-                        if (k != _Kind.all) const SizedBox(width: AppSpacing.s),
-                        PillButton(
-                          key: Key('kind-${k.name}'),
-                          label: label,
-                          selected: kind == k,
-                          onTap: () => _filter(k.applyTo(q)),
-                        ),
-                      ],
+                      ...kindPills(context, q, _filter),
                     ],
                   ),
                 ),
@@ -327,7 +284,7 @@ class _TransactionsViewState extends State<_TransactionsView> {
             if (state.isEmpty)
               SliverFillRemaining(
                 hasScrollBody: false,
-                child: q.hasFilters || kind != _Kind.all
+                child: q.hasFilters || kind != EntryKind.all
                     ? EmptyState(
                         icon: AppIcons.filter,
                         title: l.noMatches,

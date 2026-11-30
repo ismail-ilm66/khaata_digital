@@ -266,8 +266,7 @@ class _AccountRow extends StatelessWidget {
 
   Widget _content(BuildContext context, Account a, AppColors c) {
     return InkWell(
-      onTap: () =>
-          context.push(Routes.accountForm, extra: AccountFormArgs(account: a)),
+      onTap: () => context.push(Routes.account(a.id)),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(
           AppSpacing.l,

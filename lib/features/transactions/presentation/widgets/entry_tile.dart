@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/l10n/date_labels.dart';
+import '../../../../core/money/money.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/context_x.dart';
 import '../../../../core/widgets/amount_text.dart';
@@ -11,15 +12,34 @@ import '../../../people/presentation/person_badge.dart';
 import '../../domain/ledger_entry.dart';
 import '../../domain/transaction_type.dart';
 
+/// An account's statement around a list: each row's amount is its effect
+/// on [accountId] (a transfer out is −), with the balance after it from
+/// [after] (empty when the list isn't by date, where it means nothing),
+/// shown as dots while balances are hidden.
+class StatementRows {
+  const StatementRows(this.accountId, this.after, {this.masked = false});
+
+  final String accountId;
+  final Map<String, Money> after;
+  final bool masked;
+}
+
 /// One transaction in a list: badge, what it was (the note when there is
 /// one), category and account, and amount. [showDate] puts the day first
 /// in the subtitle, for lists without day headings (sorted by amount).
 class EntryTile extends StatelessWidget {
-  const EntryTile(this.view, {super.key, this.onTap, this.showDate = false});
+  const EntryTile(
+    this.view, {
+    super.key,
+    this.onTap,
+    this.showDate = false,
+    this.statement,
+  });
 
   final EntryView view;
   final VoidCallback? onTap;
   final bool showDate;
+  final StatementRows? statement;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +70,8 @@ class EntryTile extends StatelessWidget {
         e.note,
       if (view.isSplitPart)
         context.l10n.splitPart(view.splitIndex, view.splitCount),
-      if (!transfer) view.accountName,
+      // An account's own page needn't name it on every row.
+      if (!transfer && statement == null) view.accountName,
     ].join(' · ');
 
     return InkWell(
@@ -110,7 +131,27 @@ class EntryTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.s),
-            EntryAmount(e, style: context.text.titleSmall),
+            if (statement case final s?)
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  AmountText(
+                    e.effectOn(s.accountId),
+                    signed: true,
+                    colored: !transfer && !udhaar,
+                    style: context.text.titleSmall,
+                  ),
+                  if (s.after[e.id] case final after?)
+                    AmountText(
+                      after,
+                      key: Key('balanceAfter-${e.id}'),
+                      masked: s.masked,
+                      style: context.text.bodySmall,
+                    ),
+                ],
+              )
+            else
+              EntryAmount(e, style: context.text.titleSmall),
           ],
         ),
       ),

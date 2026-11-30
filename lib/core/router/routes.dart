@@ -14,6 +14,7 @@ abstract final class Routes {
   static const accounts = '/accounts';
   static const accountForm = '/accounts/form';
   static const entryPattern = '/entry/:id';
+  static const accountPattern = '/account/:id';
   static const entries = '/entries';
   static const budgets = '/budgets';
   static const people = '/people';
@@ -33,6 +34,7 @@ abstract final class Routes {
   static const privacy = '/privacy';
 
   static String entry(String id) => '/entry/$id';
+  static String account(String id) => '/account/$id';
   static String editEntry(String id) => '/edit/$id';
   static String person(String id) => '/people/$id';
 

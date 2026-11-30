@@ -143,8 +143,10 @@ void main() {
     await t.tap(find.byKey(const Key('accountsTile')));
     await t.pumpAndSettle();
 
-    // Archive Cash.
+    // Archive Cash: its page, then the pencil.
     await t.tap(find.text('Cash').last);
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('editAccount')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('archiveAccount')));
     await t.pumpAndSettle();
@@ -279,13 +281,13 @@ void main() {
   });
 
   testWidgets(
-    'Home → account card opens Accounts full-screen without switching tabs',
+    "Home → account card opens that account's page without switching tabs",
     (t) async {
       await pumpApp(t);
       await t.tap(find.text('Cash').first);
       await t.pumpAndSettle();
 
-      expect(find.text('Accounts'), findsWidgets);
+      expect(find.byKey(const Key('accountBalance')), findsOneWidget);
       expect(
         find.byType(GlassNavBar),
         findsNothing,

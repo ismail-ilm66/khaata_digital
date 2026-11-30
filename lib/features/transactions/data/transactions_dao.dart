@@ -390,6 +390,41 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
+  /// One account's entries, oldest first, each with its effect on the
+  /// account (minor units, in its currency) and the balance after it,
+  /// starting from the opening balance: the account's statement. Ties on
+  /// the date go by when the entry was saved, as the list shows them.
+  Selectable<({String id, DateTime occurredAt, int delta, int balance})>
+  statement(String accountId) {
+    final id = Variable.withString(accountId);
+    return customSelect(
+      'SELECT id, occurred_at, delta, '
+      '(SELECT opening_balance_minor FROM accounts WHERE id = ?) + '
+      'SUM(delta) OVER (ORDER BY occurred_at, created_at, id '
+      'ROWS UNBOUNDED PRECEDING) AS balance FROM ('
+      '  SELECT t.id, t.occurred_at, t.created_at, '
+      '  ${LedgerSql.sourceDelta} AS delta FROM transactions t '
+      '  WHERE ${LedgerSql.live} AND t.account_id = ? '
+      '  UNION ALL '
+      '  SELECT t.id, t.occurred_at, t.created_at, '
+      '  ${LedgerSql.destinationCredit} AS delta FROM transactions t '
+      '  WHERE ${LedgerSql.live} AND t.to_account_id = ?'
+      ') ORDER BY occurred_at, created_at, id',
+      variables: [id, id, id],
+      readsFrom: {transactions, accounts},
+    ).map(
+      (r) => (
+        id: r.read<String>('id'),
+        occurredAt: DateTime.fromMillisecondsSinceEpoch(
+          r.read<int>('occurred_at'),
+          isUtc: true,
+        ),
+        delta: r.read<int>('delta'),
+        balance: r.read<int>('balance'),
+      ),
+    );
+  }
+
   /// When entries were saved from [since] on (not the date on them):
   /// reminders to add spending learn the user's habit from these.
   Selectable<DateTime> addedSince(DateTime since) => customSelect(

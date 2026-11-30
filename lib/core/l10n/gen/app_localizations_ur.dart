@@ -2000,6 +2000,12 @@ class AppLocalizationsUr extends AppLocalizations {
   String get moneyOut => 'خرچ';
 
   @override
+  String get accountBalance => 'بیلنس';
+
+  @override
+  String get moneyInThisMonth => 'اس مہینے آیا';
+
+  @override
   String budgetOf(String amount) {
     return 'بجٹ $amount';
   }

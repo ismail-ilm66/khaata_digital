@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 
+import '../../../core/dates/date_range.dart';
 import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import 'account_type.dart';
@@ -128,8 +129,48 @@ class AccountsOverview extends Equatable {
   List<Object?> get props => [accounts, netWorth];
 }
 
+/// One account's statement (DECISIONS #166): its balance now, the
+/// balance after each entry, and each entry's effect on it.
+class AccountStatement extends Equatable {
+  const AccountStatement({
+    required this.account,
+    required this.balance,
+    required this.after,
+    required this.moves,
+  });
+
+  final Account account;
+  final Money balance;
+
+  /// Balance after each entry, by entry id.
+  final Map<String, Money> after;
+
+  /// Each entry's effect (− out, + in) and when it happened, oldest first.
+  final List<({DateTime at, int delta})> moves;
+
+  /// Money into the account within [range]: income, transfers in, loans
+  /// received, upward adjustments.
+  Money moneyIn(DateRange range) => _sum(range, (d) => d > 0);
+
+  /// Money out of the account within [range], as a positive amount.
+  Money moneyOut(DateRange range) => -_sum(range, (d) => d < 0);
+
+  Money _sum(DateRange range, bool Function(int) take) => Money(
+    moves
+        .where((m) => take(m.delta) && range.contains(m.at))
+        .fold(0, (sum, m) => sum + m.delta),
+    account.currency,
+  );
+
+  @override
+  List<Object?> get props => [account, balance, after, moves];
+}
+
 abstract interface class AccountsRepository {
   Stream<AccountsOverview> watchOverview();
+
+  /// Null once the account is gone.
+  Stream<AccountStatement?> watchStatement(String id);
   Stream<List<Account>> watchArchived();
   Future<Account?> byId(String id);
 

@@ -105,7 +105,8 @@ class _AccountFormState extends State<_AccountForm> {
         if (s.status
             case AccountFormStatus.saved || AccountFormStatus.archived) {
           unawaited(Haptics.success());
-          Navigator.pop(context);
+          // The account's page closes too when it was archived.
+          Navigator.pop(context, s.status);
           showToast(
             context,
             s.status == AccountFormStatus.archived

@@ -2008,6 +2008,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moneyOut => 'Out';
 
   @override
+  String get accountBalance => 'Balance';
+
+  @override
+  String get moneyInThisMonth => 'In this month';
+
+  @override
   String budgetOf(String amount) {
     return 'Budget $amount';
   }

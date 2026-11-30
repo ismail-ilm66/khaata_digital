@@ -3560,6 +3560,18 @@ abstract class AppLocalizations {
   /// **'Out'**
   String get moneyOut;
 
+  /// No description provided for @accountBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get accountBalance;
+
+  /// No description provided for @moneyInThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'In this month'**
+  String get moneyInThisMonth;
+
   /// No description provided for @budgetOf.
   ///
   /// In en, this message translates to:

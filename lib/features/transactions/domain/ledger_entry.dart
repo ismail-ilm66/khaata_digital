@@ -83,6 +83,15 @@ class LedgerEntry extends Equatable {
     _ => amount,
   };
 
+  /// What this entry did to [accountId]'s balance, in that account's
+  /// currency: a transfer is − from its source and + into its destination.
+  Money effectOn(String accountId) => accountId == toAccountId
+      ? toAmount ?? amount
+      : switch (type) {
+          TransactionType.expense || TransactionType.transfer => -amount,
+          _ => amount,
+        };
+
   /// Pre-fills an edit with exactly the stored values — the date included
   /// (spec complaint #7: editing must never reset the date).
   EntryDraft toDraft() => EntryDraft(
