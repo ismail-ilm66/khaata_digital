@@ -24,7 +24,7 @@
   "addEmpty": "Log an expense in three taps.",
   "settingsAppearance": "Appearance",
   "settingsTitle": "Settings",
-  "settingsHint": "Currency, privacy, theme, language",
+  "settingsHint": "Reminders, currency, privacy, theme, language",
   "settingsMoney": "Money",
   "settingsPrivacy": "Privacy",
   "backupAndData": "Backup & data",
@@ -278,6 +278,9 @@
     }
   },
   "dailyReminderPick": "Pick a time…",
+  "notificationsOff": "Notifications are off for Kharcha",
+  "notificationsOffHint": "Your phone blocks them, so reminders can't show",
+  "allow": "Allow",
   "nudgeFirstTitle": "Start with today",
   "nudgeFirstBody": "Add your first expense. It takes a few seconds.",
   "nudgeDailyTitle": "Anything spent today?",

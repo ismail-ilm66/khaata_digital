@@ -36,6 +36,7 @@ import '../../transactions/presentation/form/entry_editor_screen.dart';
 import '../../transactions/presentation/widgets/entry_tile.dart';
 import '../../settings/domain/setting_key.dart';
 import '../../settings/domain/settings_repository.dart';
+import '../../reminders/data/daily_reminders.dart';
 import 'home_cubit.dart';
 import 'needs_attention.dart';
 import 'quick_actions.dart';
@@ -61,9 +62,11 @@ class HomeScreen extends StatelessWidget {
                   await getIt<SettingsRepository>().read(SettingKey.tourDone) ==
                   'true';
               if (!context.mounted) return;
-              toured
-                  ? await maybeOfferUpdate(context)
-                  : await maybeStartHomeTour(context);
+              if (!toured) return maybeStartHomeTour(context);
+              // The notification dialog once (DECISIONS #165); then, on
+              // later launches, a newer version.
+              if (await askNotificationsOnce('home')) return;
+              if (context.mounted) await maybeOfferUpdate(context);
             }),
         child: const _HomeView(),
       ),

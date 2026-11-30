@@ -29,14 +29,32 @@ class FakeReminderScheduler implements ReminderScheduler {
   Future<void> syncNudges(List<Nudge> nudges) async => nudgeSyncs.add(nudges);
 
   /// Add a kind here to "tap" a reminder.
-  final taps = StreamController<ReminderKind>.broadcast();
+  final taps = StreamController<ReminderTap>.broadcast();
 
   @override
-  Stream<ReminderKind> get opened => taps.stream;
+  Stream<ReminderTap> get opened => taps.stream;
+
+  /// What the phone says; [requestPermission] grants it unless
+  /// [refuses].
+  bool allowed = false;
+  bool refuses = false;
+  int settingsOpened = 0;
+
+  /// The phone shows its dialog, and the user takes this long to answer
+  /// (null: refused for good, no dialog, an instant "no").
+  Duration? answersAfter;
 
   @override
   Future<bool> requestPermission() async {
     permissionRequests++;
-    return true;
+    if (answersAfter case final wait?) await Future<void>.delayed(wait);
+    if (!refuses) allowed = true;
+    return allowed;
   }
+
+  @override
+  Future<bool> notificationsAllowed() async => allowed;
+
+  @override
+  Future<void> openNotificationSettings() async => settingsOpened++;
 }

@@ -7,6 +7,9 @@ import 'package:khaata_digital/core/update/app_update.dart';
 import 'package:khaata_digital/core/update/update_offer.dart';
 import 'package:khaata_digital/features/settings/domain/setting_key.dart';
 
+import 'package:khaata_digital/features/recurring/domain/recurring_rule.dart';
+
+import '../helpers/fake_reminders.dart';
 import '../helpers/test_app.dart';
 
 /// A newer version on Google Play is offered gently (DECISIONS #162).
@@ -17,6 +20,8 @@ void main() {
   setUp(() async {
     db = await setUpTestApp();
     update = getIt<AppUpdate>() as NoAppUpdate;
+    // Notifications already allowed: Home's one-time ask stays away.
+    (getIt<ReminderScheduler>() as FakeReminderScheduler).allowed = true;
   });
 
   Future<void> start(WidgetTester t) async {

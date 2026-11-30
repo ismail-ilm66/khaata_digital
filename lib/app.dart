@@ -22,6 +22,7 @@ import 'core/router/routes.dart';
 import 'features/onboarding/data/app_start.dart';
 import 'features/recurring/domain/recurring_rule.dart';
 import 'features/reminders/data/daily_reminders.dart';
+import 'features/transactions/presentation/form/entry_editor_screen.dart';
 import 'features/to_pay/domain/planned_payment.dart';
 
 class KharchaApp extends StatefulWidget {
@@ -54,7 +55,7 @@ class _KharchaAppState extends State<KharchaApp> {
   late final StreamSubscription<void> _dailyReminders;
 
   /// A tapped reminder opens its list (a reminder to add spending: Add).
-  late final StreamSubscription<ReminderKind> _reminderTaps;
+  late final StreamSubscription<ReminderTap> _reminderTaps;
 
   @override
   void initState() {
@@ -75,13 +76,23 @@ class _KharchaAppState extends State<KharchaApp> {
           }
         })
         .listen(null);
-    _reminderTaps = reminders.opened.listen((kind) {
-      getIt<Telemetry>().event('reminder_opened', {'kind': kind.name});
-      _router.push(switch (kind) {
-        ReminderKind.toPay => Routes.toPay,
-        ReminderKind.recurring => Routes.recurring,
-        ReminderKind.nudge => Routes.addEntry,
+    _reminderTaps = reminders.opened.listen((tap) {
+      getIt<Telemetry>().event('reminder_opened', {
+        'kind': tap.kind.name,
+        if (tap.nudge case final n?) 'nudge': n.name,
       });
+      switch (tap.kind) {
+        case ReminderKind.toPay:
+          _router.push(Routes.toPay);
+        case ReminderKind.recurring:
+          _router.push(Routes.recurring);
+        // Saved from here, the entry reports it came from a reminder.
+        case ReminderKind.nudge:
+          _router.push(
+            Routes.addEntry,
+            extra: const EntryEditorArgs(fromReminder: true),
+          );
+      }
     });
     _dailyReminders = getIt<DailyReminders>().follow();
     _lifecycle = AppLifecycleListener(

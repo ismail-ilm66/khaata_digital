@@ -9,6 +9,7 @@ import 'package:khaata_digital/core/l10n/gen/app_localizations.dart';
 import 'package:khaata_digital/core/money/currency.dart';
 import 'package:khaata_digital/core/money/money.dart';
 import 'package:khaata_digital/core/router/routes.dart';
+import 'package:khaata_digital/core/telemetry/telemetry.dart';
 import 'package:khaata_digital/features/recurring/data/reminders.dart';
 import 'package:khaata_digital/features/recurring/domain/recurring_rule.dart';
 import 'package:khaata_digital/features/reminders/data/daily_reminders.dart';
@@ -137,6 +138,33 @@ void main() {
       await daily.askPermissionOnce();
       expect(r.reminders.permissionRequests, 0);
     });
+
+    test('not asked when the phone already allows them', () async {
+      r.reminders.allowed = true;
+      expect(await daily.askPermissionOnce(), isNull);
+      expect(r.reminders.permissionRequests, 0);
+    });
+
+    test('refused for good: Allow opens the phone\'s settings', () async {
+      r.reminders.refuses = true;
+      expect(await daily.allowNotifications(), isFalse);
+      expect(r.reminders.settingsOpened, 1);
+      r.reminders.refuses = false;
+      expect(await daily.allowNotifications(), isTrue);
+      expect(r.reminders.settingsOpened, 1);
+    });
+
+    test(
+      'a "no" in the dialog is respected: no settings page after it',
+      () async {
+        r.reminders
+          ..refuses = true
+          ..answersAfter = const Duration(milliseconds: 700);
+        expect(await daily.allowNotifications(), isFalse);
+        expect(r.reminders.permissionRequests, 1);
+        expect(r.reminders.settingsOpened, 0);
+      },
+    );
   });
 
   group('the wording', () {
@@ -202,13 +230,81 @@ void main() {
       await waitFor(t, find.byType(GlassNavBar));
     }
 
-    testWidgets('planned on start; tapping one opens Add', (t) async {
+    testWidgets('planned on start; a tap opens Add; both are reported', (
+      t,
+    ) async {
+      final sent = getIt<Telemetry>() as SilentTelemetry;
       await start(t);
       await t.runAsync(() => Future<void>.delayed(Duration.zero));
+      await t.pump();
       expect(reminders.nudgeSyncs, isNotEmpty);
-      reminders.taps.add(ReminderKind.nudge);
+      expect(
+        sent.sent,
+        contains('notification_permission {granted: yes, where: home}'),
+      );
+
+      reminders.taps.add(
+        const ReminderTap(ReminderKind.nudge, nudge: NudgeKind.lapsed),
+      );
       await t.pumpAndSettle();
       expect(find.byType(EntryEditorScreen), findsOneWidget);
+      expect(
+        sent.sent,
+        contains('reminder_opened {kind: nudge, nudge: lapsed}'),
+      );
+
+      // Added from the reminder: the measure of whether it helps.
+      await t.enterText(find.byKey(const Key('amountField')), '250');
+      await t.tap(find.byKey(const Key('account-Cash')));
+      await t.tap(find.byKey(const Key('category-Grocery')));
+      FocusManager.instance.primaryFocus?.unfocus();
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const Key('saveEntry')));
+      for (var i = 0; i < 10; i++) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(sent.sent, contains('entry_added {type: expense, via: reminder}'));
+    });
+
+    testWidgets('after the tour, Home asks for the permission once', (t) async {
+      await start(t);
+      await t.runAsync(() => Future<void>.delayed(Duration.zero));
+      await t.pump();
+      expect(reminders.permissionRequests, 1);
+    });
+
+    testWidgets('blocked notifications: Settings says so; Allow opens the '
+        "phone's settings", (t) async {
+      reminders.refuses = true;
+      await start(t);
+      unawaited(t.element(find.byType(GlassNavBar)).push(Routes.settings));
+      await t.pumpAndSettle();
+      await waitFor(t, find.byKey(const Key('notificationsOff')));
+      await t.tap(find.byKey(const Key('notificationsOff')));
+      await t.runAsync(() => Future<void>.delayed(Duration.zero));
+      await t.pumpAndSettle();
+      expect(reminders.settingsOpened, 1);
+
+      // Allowed there, then back in the app: the line goes.
+      reminders
+        ..refuses = false
+        ..allowed = true;
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        t.binding.handleAppLifecycleStateChanged(state);
+      }
+      await t.runAsync(() => Future<void>.delayed(Duration.zero));
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('notificationsOff')), findsNothing);
     });
 
     testWidgets('Settings: on by default; off hides the time', (t) async {

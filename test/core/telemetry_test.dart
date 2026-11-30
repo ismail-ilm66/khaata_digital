@@ -88,7 +88,7 @@ void main() {
     expect(sent.sent, contains('sort_used {how: largest}'));
 
     (getIt<ReminderScheduler>() as FakeReminderScheduler).taps.add(
-      ReminderKind.toPay,
+      const ReminderTap(ReminderKind.toPay),
     );
     await t.pumpAndSettle();
     expect(sent.sent, contains('reminder_opened {kind: toPay}'));

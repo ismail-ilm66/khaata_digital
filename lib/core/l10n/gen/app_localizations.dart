@@ -245,7 +245,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsHint.
   ///
   /// In en, this message translates to:
-  /// **'Currency, privacy, theme, language'**
+  /// **'Reminders, currency, privacy, theme, language'**
   String get settingsHint;
 
   /// No description provided for @settingsMoney.
@@ -1447,6 +1447,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick a time…'**
   String get dailyReminderPick;
+
+  /// No description provided for @notificationsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications are off for Kharcha'**
+  String get notificationsOff;
+
+  /// No description provided for @notificationsOffHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your phone blocks them, so reminders can\'t show'**
+  String get notificationsOffHint;
+
+  /// No description provided for @allow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get allow;
 
   /// No description provided for @nudgeFirstTitle.
   ///

@@ -82,7 +82,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get settingsTitle => 'سیٹنگز';
 
   @override
-  String get settingsHint => 'کرنسی، پرائیویسی، تھیم، زبان';
+  String get settingsHint => 'یاد دہانیاں، کرنسی، پرائیویسی، تھیم، زبان';
 
   @override
   String get settingsMoney => 'رقم';
@@ -753,6 +753,16 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get dailyReminderPick => 'وقت چنیں…';
+
+  @override
+  String get notificationsOff => 'خرچہ کی اطلاعات بند ہیں';
+
+  @override
+  String get notificationsOffHint =>
+      'آپ کا فون انہیں روک رہا ہے، اس لیے یاد دہانیاں نہیں آ سکتیں';
+
+  @override
+  String get allow => 'اجازت دیں';
 
   @override
   String get nudgeFirstTitle => 'آج سے شروع کریں';

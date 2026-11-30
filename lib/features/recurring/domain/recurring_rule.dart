@@ -174,13 +174,42 @@ abstract interface class ReminderScheduler {
   /// Asks the OS for permission to notify. True if granted.
   Future<bool> requestPermission();
 
-  /// Which list a tapped reminder belongs to ([ReminderKind]), including
+  /// Which list a tapped reminder belongs to ([ReminderTap]), including
   /// the one that launched the app.
-  Stream<ReminderKind> get opened;
+  Stream<ReminderTap> get opened;
 
   /// Replaces the reminders to add spending (DECISIONS #165).
   Future<void> syncNudges(List<Nudge> nudges);
+
+  /// Whether the phone lets the app show notifications at all.
+  Future<bool> notificationsAllowed();
+
+  /// The phone's notification settings for the app, for when it no
+  /// longer shows its own permission dialog (refused twice).
+  Future<void> openNotificationSettings();
 }
 
 /// What a reminder is about; a tap opens its list.
 enum ReminderKind { recurring, toPay, nudge }
+
+/// A tapped reminder: its kind and, for a reminder to add spending, which
+/// one ("nudge:daily"), so its effect can be measured (DECISIONS #170).
+class ReminderTap {
+  const ReminderTap(this.kind, {this.nudge});
+
+  /// The notification's payload: "toPay", "nudge:lapsed"…; one from
+  /// before payloads (none) was recurring.
+  factory ReminderTap.parse(String? payload) {
+    final [kind, ...rest] = (payload ?? '').split(':');
+    return ReminderTap(
+      ReminderKind.values.asNameMap()[kind] ?? ReminderKind.recurring,
+      nudge: rest.isEmpty ? null : NudgeKind.values.asNameMap()[rest.first],
+    );
+  }
+
+  final ReminderKind kind;
+  final NudgeKind? nudge;
+
+  String get payload =>
+      nudge == null ? kind.name : '${kind.name}:${nudge!.name}';
+}

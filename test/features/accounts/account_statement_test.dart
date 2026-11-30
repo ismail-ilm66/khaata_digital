@@ -10,6 +10,7 @@ import 'package:khaata_digital/core/db/app_database.dart';
 import 'package:khaata_digital/core/money/currency.dart';
 import 'package:khaata_digital/core/money/money.dart';
 import 'package:khaata_digital/core/router/routes.dart';
+import 'package:khaata_digital/core/widgets/amount_text.dart';
 import 'package:khaata_digital/core/widgets/glass_nav_bar.dart';
 import 'package:khaata_digital/features/accounts/data/accounts_repository_impl.dart';
 import 'package:khaata_digital/features/accounts/domain/account.dart';
@@ -134,6 +135,25 @@ void main() {
       await t.pumpAndSettle();
       expect(find.byKey(Key('balanceAfter-$lunch')), findsOneWidget);
       expect(find.byKey(Key('balanceAfter-$pay')), findsNothing);
+    });
+
+    testWidgets('the eye hides and shows the balances', (t) async {
+      final ledger = TestLedger(db);
+      final lunch = (await t.runAsync(
+        () => ledger.expense(cash, 50000, at: DateTime.now().toUtc()),
+      ))!;
+      await openCash(t);
+      String after() => t
+          .widget<AmountText>(find.byKey(Key('balanceAfter-$lunch')))
+          .masked
+          .toString();
+      expect(after(), 'false');
+      await t.tap(find.byKey(const Key('accountEye')));
+      await t.pumpAndSettle();
+      expect(after(), 'true');
+      await t.tap(find.byKey(const Key('accountEye')));
+      await t.pumpAndSettle();
+      expect(after(), 'false');
     });
 
     testWidgets('sorted by amount: no balance after a row', (t) async {

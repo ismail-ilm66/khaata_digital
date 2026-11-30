@@ -100,9 +100,14 @@ class EntryEditorArgs {
     this.amount,
     this.toPay,
     this.toAccountType,
+    this.fromReminder = false,
   });
 
   final TransactionType type;
+
+  /// Opened by tapping a reminder to add spending: the saved entry says
+  /// so (`entry_added via: reminder`), to measure the reminders.
+  final bool fromReminder;
 
   /// A transfer into the first account of this type (Home's Invest).
   final AccountType? toAccountType;
@@ -144,13 +149,15 @@ class EntryEditorScreen extends StatelessWidget {
             plannedPaymentId: args?.toPay?.id,
           ),
         ),
-      child: const _Editor(),
+      child: _Editor(fromReminder: args?.fromReminder ?? false),
     );
   }
 }
 
 class _Editor extends StatefulWidget {
-  const _Editor();
+  const _Editor({required this.fromReminder});
+
+  final bool fromReminder;
 
   @override
   State<_Editor> createState() => _EditorState();
@@ -196,6 +203,9 @@ class _EditorState extends State<_Editor> {
                       {
                         'type': s.isUdhaar ? 'udhaar' : s.type.name,
                         if (s.isCategorySplit) 'split': 'categories',
+                        if (s.isPeopleTransfer) 'between': 'people',
+                        if (widget.fromReminder && s.editingId == null)
+                          'via': 'reminder',
                       },
                     );
                     final messenger = ScaffoldMessenger.of(context);
@@ -207,7 +217,7 @@ class _EditorState extends State<_Editor> {
                     Navigator.pop(context);
                     messenger.toast(context.l10n.saved);
                     if (s.editingId == null) {
-                      unawaited(getIt<DailyReminders>().askPermissionOnce());
+                      unawaited(askNotificationsOnce('entry'));
                       unawaited(maybeAskForRating(root));
                     }
                   } else if (s.status == FormStatus.failed) {

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:injectable/injectable.dart';
@@ -9,6 +10,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:timezone/data/latest.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/gen/app_localizations.dart';
 import '../../../core/money/money_format.dart';
@@ -119,11 +121,9 @@ class LocalReminderScheduler implements ReminderScheduler {
   static bool _ready = false;
 
   /// Taps, buffered until the app listens (a tap can launch the app).
-  static final StreamController<ReminderKind> _taps = StreamController();
+  static final StreamController<ReminderTap> _taps = StreamController();
 
-  static void _tapped(String? payload) => _taps.add(
-    ReminderKind.values.asNameMap()[payload] ?? ReminderKind.recurring,
-  );
+  static void _tapped(String? payload) => _taps.add(ReminderTap.parse(payload));
 
   /// Plugin + timezone setup; safe to call more than once.
   static Future<void> init(FlutterLocalNotificationsPlugin plugin) async {
@@ -154,7 +154,7 @@ class LocalReminderScheduler implements ReminderScheduler {
   }
 
   @override
-  Stream<ReminderKind> get opened => _taps.stream;
+  Stream<ReminderTap> get opened => _taps.stream;
 
   @override
   Future<bool> requestPermission() async {
@@ -175,19 +175,50 @@ class LocalReminderScheduler implements ReminderScheduler {
         false;
   }
 
+  @override
+  Future<bool> notificationsAllowed() async {
+    await init(_plugin);
+    if (Platform.isAndroid) {
+      return await _plugin
+              .resolvePlatformSpecificImplementation<
+                AndroidFlutterLocalNotificationsPlugin
+              >()
+              ?.areNotificationsEnabled() ??
+          false;
+    }
+    final ios = await _plugin
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >()
+        ?.checkPermissions();
+    return ios?.isEnabled ?? false;
+  }
+
+  /// Android: the app's notification page (MainActivity); iOS: its page
+  /// in Settings.
+  static const _settings = MethodChannel('kharcha/settings');
+
+  @override
+  Future<void> openNotificationSettings() async {
+    if (Platform.isAndroid) {
+      await _settings.invokeMethod<void>('notifications');
+    } else {
+      await launchUrl(Uri.parse('app-settings:'));
+    }
+  }
+
   /// Cancels the scheduled reminders of [kind]. Ones from before To pay
   /// reminders existed carry no payload: those were recurring.
   Future<void> _cancel(ReminderKind kind) async {
     for (final p in await _plugin.pendingNotificationRequests()) {
-      final of = ReminderKind.values.asNameMap()[p.payload];
-      if ((of ?? ReminderKind.recurring) == kind) {
+      if (ReminderTap.parse(p.payload).kind == kind) {
         await _plugin.cancel(id: p.id);
       }
     }
   }
 
   Future<void> _schedule(
-    ReminderKind kind, {
+    ReminderTap tap, {
     required int id,
     required DateTime at,
     required String title,
@@ -203,7 +234,7 @@ class LocalReminderScheduler implements ReminderScheduler {
     androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
     title: title,
     body: body,
-    payload: kind.name,
+    payload: tap.payload,
   );
 
   @override
@@ -217,7 +248,7 @@ class LocalReminderScheduler implements ReminderScheduler {
       if (at == null) continue;
       final t = rule.template;
       await _schedule(
-        ReminderKind.recurring,
+        const ReminderTap(ReminderKind.recurring),
         id: reminderIdFor(rule.id),
         at: at,
         title: l10n.reminderTitle,
@@ -239,7 +270,7 @@ class LocalReminderScheduler implements ReminderScheduler {
       final at = _toPayTimeFor(item, now);
       if (at == null) continue;
       await _schedule(
-        ReminderKind.toPay,
+        const ReminderTap(ReminderKind.toPay),
         id: toPayReminderIdFor(item.id),
         at: at,
         title: l10n.toPayReminderTitle,
@@ -261,7 +292,7 @@ class LocalReminderScheduler implements ReminderScheduler {
     for (final (i, n) in nudges.indexed) {
       final (title, body) = nudgeText(n, l10n);
       await _schedule(
-        ReminderKind.nudge,
+        ReminderTap(ReminderKind.nudge, nudge: n.kind),
         id: nudgeReminderIdFor(i),
         at: n.at,
         title: title,

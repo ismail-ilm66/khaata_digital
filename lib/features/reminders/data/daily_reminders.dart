@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 
 import '../../../core/db/app_database.dart';
+import '../../../core/di/injection.dart';
+import '../../../core/telemetry/telemetry.dart';
 import '../../recurring/domain/recurring_rule.dart';
 import '../../settings/domain/setting_key.dart';
 import '../../settings/domain/settings_repository.dart';
@@ -11,12 +13,30 @@ import '../domain/nudges.dart';
 
 /// The Settings rows: on or off, the time picked (minutes of the day, null
 /// = learned) and the time learned so far (null until there's enough).
-typedef DailyReminderSettings = ({bool on, int? fixed, int? learned});
+/// [allowed]: the phone lets the app show notifications.
+typedef DailyReminderSettings = ({
+  bool on,
+  int? fixed,
+  int? learned,
+  bool allowed,
+});
 
 /// Reminders to add spending (DECISIONS #165): reads when entries were
 /// saved, plans with [planNudges] and hands the plan to the notifications.
 /// Runs again whenever entries change, the app comes back, a setting
 /// changes, and in the background job.
+/// [DailyReminders.askPermissionOnce], reporting the answer as
+/// `notification_permission {granted, where}`. True when it asked.
+Future<bool> askNotificationsOnce(String where) async {
+  final granted = await getIt<DailyReminders>().askPermissionOnce();
+  if (granted == null) return false;
+  getIt<Telemetry>().event('notification_permission', {
+    'granted': granted ? 'yes' : 'no',
+    'where': where,
+  });
+  return true;
+}
+
 @lazySingleton
 class DailyReminders {
   DailyReminders(this._db, this._settings, this._reminders)
@@ -37,6 +57,7 @@ class DailyReminders {
     on: await _settings.read(SettingKey.dailyReminder) != 'false',
     fixed: int.tryParse(await _settings.read(SettingKey.dailyReminderTime)),
     learned: learnedMinute(await _added()),
+    allowed: await notificationsAllowed(),
   );
 
   /// Turning it on asks for the notification permission (if the phone
@@ -104,17 +125,52 @@ class DailyReminders {
       .asyncMap((_) => sync())
       .listen(null);
 
-  /// After the first entry saved on this phone: the notification
-  /// permission, asked once (Android 13+ and iOS ask; older Android has
-  /// it already).
-  Future<void> askPermissionOnce() async {
-    if (await _settings.read(SettingKey.notificationsAsked) == 'true') return;
-    if (await _settings.read(SettingKey.dailyReminder) == 'false') return;
-    await _settings.write(SettingKey.notificationsAsked, 'true');
+  /// The phone's own notification permission dialog, once: on the first
+  /// Home visit after the tour, or after the first entry saved, whichever
+  /// comes first. Not when reminders are off or it's already allowed.
+  /// Null when it didn't ask; else whether the user allowed them (Home
+  /// then shows nothing else this launch).
+  Future<bool?> askPermissionOnce() async {
+    if (await _settings.read(SettingKey.notificationsAsked) == 'true') {
+      return null;
+    }
+    if (await _settings.read(SettingKey.dailyReminder) == 'false') return null;
     try {
-      await _reminders.requestPermission();
+      if (await _reminders.notificationsAllowed()) return null;
+      await _settings.write(SettingKey.notificationsAsked, 'true');
+      return await _reminders.requestPermission();
     } catch (e) {
       debugPrint('Kharcha: notification permission failed: $e');
+      return null;
+    }
+  }
+
+  /// Settings' "notifications are off" line: the dialog again, or, when
+  /// the phone won't show it any more, its settings for the app. Android
+  /// doesn't say which; a "no" that comes back at once had no dialog
+  /// (one the user answered takes longer), so only then the settings
+  /// open, never right after the user said no. True once allowed.
+  Future<bool> allowNotifications() async {
+    try {
+      final asked = Stopwatch()..start();
+      if (await _reminders.requestPermission()) return true;
+      if (asked.elapsed < noDialogWithin) {
+        await _reminders.openNotificationSettings();
+      }
+    } catch (e) {
+      debugPrint('Kharcha: notification permission failed: $e');
+    }
+    return false;
+  }
+
+  /// Faster than anyone can read and answer the dialog.
+  static const noDialogWithin = Duration(milliseconds: 500);
+
+  Future<bool> notificationsAllowed() async {
+    try {
+      return await _reminders.notificationsAllowed();
+    } catch (_) {
+      return true; // Unknown: don't nag.
     }
   }
 }

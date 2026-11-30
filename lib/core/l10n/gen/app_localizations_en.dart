@@ -84,7 +84,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
-  String get settingsHint => 'Currency, privacy, theme, language';
+  String get settingsHint => 'Reminders, currency, privacy, theme, language';
 
   @override
   String get settingsMoney => 'Money';
@@ -756,6 +756,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dailyReminderPick => 'Pick a time…';
+
+  @override
+  String get notificationsOff => 'Notifications are off for Kharcha';
+
+  @override
+  String get notificationsOffHint =>
+      'Your phone blocks them, so reminders can\'t show';
+
+  @override
+  String get allow => 'Allow';
 
   @override
   String get nudgeFirstTitle => 'Start with today';

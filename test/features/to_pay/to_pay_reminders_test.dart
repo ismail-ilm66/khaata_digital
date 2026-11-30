@@ -140,6 +140,7 @@ void main() {
     ) async {
       await add(t, 'Internet', due: soon, remind: false);
       await add(t, 'Gift');
+      reminders.allowed = true; // Only the switch asks here, not Home.
       await start(t);
       unawaited(t.element(find.byType(GlassNavBar)).push(Routes.toPay));
       await t.pumpAndSettle();
@@ -162,7 +163,7 @@ void main() {
 
     testWidgets('tapping a reminder opens To pay', (t) async {
       await start(t);
-      reminders.taps.add(ReminderKind.toPay);
+      reminders.taps.add(const ReminderTap(ReminderKind.toPay));
       await t.pumpAndSettle();
       expect(find.byType(ToPayScreen), findsOneWidget);
     });

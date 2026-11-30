@@ -13,6 +13,7 @@ import '../../../core/widgets/page_scaffold.dart';
 import '../../../core/widgets/paged_scroll_listener.dart';
 import '../../../core/widgets/surface_card.dart';
 import '../../../core/widgets/watch.dart';
+import '../../security/presentation/reveal_balances.dart';
 import '../../settings/presentation/cubit/preference_cubits.dart';
 import '../../transactions/domain/entry_query.dart';
 import '../../transactions/presentation/list/entry_list.dart';
@@ -74,20 +75,28 @@ class _AccountView extends StatelessWidget {
           context.accountTypeName(a.type),
           a.currency.code,
         ].join(' · '),
-        trailing: HeaderButton(
-          key: const Key('editAccount'),
-          icon: AppIcons.edit,
-          tooltip: l.editAccount,
-          onPressed: () async {
-            final done = await context.push<AccountFormStatus>(
-              Routes.accountForm,
-              extra: AccountFormArgs(account: a),
-            );
-            // Archived: back to the list, where it now sits under Archived.
-            if (done == AccountFormStatus.archived && context.mounted) {
-              context.pop();
-            }
-          },
+        // The eye as on Home: balances shown or hidden for the session.
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const BalanceEyeButton(buttonKey: Key('accountEye')),
+            const SizedBox(width: AppSpacing.s),
+            HeaderButton(
+              key: const Key('editAccount'),
+              icon: AppIcons.edit,
+              tooltip: l.editAccount,
+              onPressed: () async {
+                final done = await context.push<AccountFormStatus>(
+                  Routes.accountForm,
+                  extra: AccountFormArgs(account: a),
+                );
+                // Archived: back to the list, where it now sits under Archived.
+                if (done == AccountFormStatus.archived && context.mounted) {
+                  context.pop();
+                }
+              },
+            ),
+          ],
         ),
         slivers: [
           SliverPadding(
