@@ -51,6 +51,8 @@ import 'package:khaata_digital/features/categories/domain/category.dart'
     as _i420;
 import 'package:khaata_digital/features/categories/presentation/categories_cubit.dart'
     as _i276;
+import 'package:khaata_digital/features/convert/data/account_person_converter.dart'
+    as _i395;
 import 'package:khaata_digital/features/home/presentation/home_cubit.dart'
     as _i24;
 import 'package:khaata_digital/features/import_export/data/export_service.dart'
@@ -310,6 +312,15 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i397.AppStart(
         gh<_i109.SettingsRepository>(),
         gh<_i577.AppDatabase>(),
+      ),
+    );
+    gh.factory<_i395.AccountPersonConverter>(
+      () => _i395.AccountPersonConverter(
+        gh<_i577.AppDatabase>(),
+        gh<_i720.AccountsRepository>(),
+        gh<_i260.PeopleRepository>(),
+        gh<_i295.RecurringRepository>(),
+        gh<_i122.BackupService>(),
       ),
     );
     gh.factory<_i24.HomeCubit>(

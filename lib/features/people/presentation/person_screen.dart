@@ -210,6 +210,11 @@ class _PersonView extends StatelessWidget {
                 child: Text(l.startingBalance),
               ),
               PopupMenuItem(
+                key: const Key('toAccountItem'),
+                onTap: () => context.push(Routes.toAccount(person.id)),
+                child: Text(l.toAccountLink),
+              ),
+              PopupMenuItem(
                 key: const Key('removePerson'),
                 onTap: () => _remove(context),
                 child: Text(l.removePerson),

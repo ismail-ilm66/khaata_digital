@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/accounts/presentation/account_form_screen.dart';
 import '../../features/accounts/presentation/account_screen.dart';
+import '../../features/convert/presentation/convert_screens.dart';
 import '../../features/accounts/presentation/accounts_screen.dart';
 import '../../features/backup/presentation/backup_screen.dart';
 import '../../features/backup/presentation/restore_screen.dart';
@@ -169,6 +170,16 @@ GoRouter createRouter({String initialLocation = Routes.home}) {
         path: Routes.entryPattern,
         builder: (context, state) =>
             EntryDetailScreen(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: Routes.toPersonPattern,
+        builder: (context, state) =>
+            ToPersonScreen(accountId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: Routes.toAccountPattern,
+        builder: (context, state) =>
+            ToAccountScreen(personId: state.pathParameters['id']!),
       ),
       GoRoute(
         path: Routes.accountPattern,

@@ -2098,6 +2098,190 @@ class AppLocalizationsEn extends AppLocalizations {
   String get problemSplit => 'The parts must add up to the total';
 
   @override
+  String get toPersonLink => 'This is a person, not an account';
+
+  @override
+  String get toAccountLink => 'This is an account, not a person';
+
+  @override
+  String moveToPeople(String name) {
+    return 'Move $name to People';
+  }
+
+  @override
+  String moveToAccounts(String name) {
+    return 'Move $name to Accounts';
+  }
+
+  @override
+  String moveToPeopleIntro(String name) {
+    return '$name leaves Accounts and joins People. Its entries become loans:';
+  }
+
+  @override
+  String moveToPeopleJoins(String name) {
+    return '$name leaves Accounts and joins the $name already in People. Its entries become loans:';
+  }
+
+  @override
+  String moveToAccountsIntro(String name) {
+    return '$name leaves People and becomes an account. Their loans become transfers:';
+  }
+
+  @override
+  String convertTransfersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transfers',
+      one: '1 transfer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String convertLoansWith(String name) {
+    return 'loans with $name';
+  }
+
+  @override
+  String get convertStarting => 'Starting balance';
+
+  @override
+  String convertStartingOf(String name) {
+    return '$name\'s starting balance';
+  }
+
+  @override
+  String get convertStartingAccount => 'the account\'s starting balance';
+
+  @override
+  String convertPaidByCount(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count paid by $name',
+      one: '1 paid by $name',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get convertBorrowedSpent => 'borrowed, then spent';
+
+  @override
+  String convertCorrectionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count corrections',
+      one: '1 correction',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get convertWriteOffs => 'write-offs';
+
+  @override
+  String convertLoansCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count loans',
+      one: '1 loan',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String convertTransfersWith(String name) {
+    return 'transfers with $name';
+  }
+
+  @override
+  String convertWriteOffsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count write-offs',
+      one: '1 write-off',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get convertCorrections => 'balance corrections';
+
+  @override
+  String convertThroughTitle(String name) {
+    return 'Record what $name paid for you through:';
+  }
+
+  @override
+  String convertThroughHint(String account) {
+    return '$account\'s balance won\'t change: each is borrowed in, then spent.';
+  }
+
+  @override
+  String get convertAccountType => 'Account type';
+
+  @override
+  String get convertAfter => 'After';
+
+  @override
+  String personOwesYou(String name, String amount) {
+    return '$name owes you $amount';
+  }
+
+  @override
+  String youOwePerson(String name, String amount) {
+    return 'You owe $name $amount';
+  }
+
+  @override
+  String personSettled(String name) {
+    return '$name is settled';
+  }
+
+  @override
+  String get convertBackupNote =>
+      'A backup is saved on this phone first. Restore it to undo.';
+
+  @override
+  String convertBlockedRepeating(String name) {
+    return 'Repeating entries use $name. Change or stop them first, in More → Recurring.';
+  }
+
+  @override
+  String convertBlockedCurrencies(String name) {
+    return '$name\'s amounts are in more than one currency, so this can\'t be done.';
+  }
+
+  @override
+  String convertBlockedNoThrough(String currency, String name) {
+    return 'There\'s no other $currency account to record what $name paid through. Add one first.';
+  }
+
+  @override
+  String convertBlockedName(String name) {
+    return 'An account called $name already exists. Rename one of them first.';
+  }
+
+  @override
+  String convertDonePerson(String name) {
+    return '$name is now in People';
+  }
+
+  @override
+  String convertDoneAccount(String name) {
+    return '$name is now an account';
+  }
+
+  @override
+  String get convertFailed => 'Couldn\'t move it. Nothing was changed.';
+
+  @override
   String get betweenAccounts => 'Between accounts';
 
   @override

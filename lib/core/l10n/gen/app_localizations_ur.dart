@@ -2090,6 +2090,190 @@ class AppLocalizationsUr extends AppLocalizations {
   String get problemSplit => 'حصوں کا جوڑ کُل رقم کے برابر ہونا چاہیے';
 
   @override
+  String get toPersonLink => 'یہ اکاؤنٹ نہیں، ایک شخص ہے';
+
+  @override
+  String get toAccountLink => 'یہ شخص نہیں، ایک اکاؤنٹ ہے';
+
+  @override
+  String moveToPeople(String name) {
+    return '$name کو لوگوں میں منتقل کریں';
+  }
+
+  @override
+  String moveToAccounts(String name) {
+    return '$name کو اکاؤنٹس میں منتقل کریں';
+  }
+
+  @override
+  String moveToPeopleIntro(String name) {
+    return '$name اکاؤنٹس سے نکل کر لوگوں میں شامل ہو گا۔ اس کے اندراجات اُدھار بن جائیں گے:';
+  }
+
+  @override
+  String moveToPeopleJoins(String name) {
+    return '$name اکاؤنٹس سے نکل کر لوگوں میں پہلے سے موجود $name کے ساتھ مل جائے گا۔ اس کے اندراجات اُدھار بن جائیں گے:';
+  }
+
+  @override
+  String moveToAccountsIntro(String name) {
+    return '$name لوگوں سے نکل کر اکاؤنٹ بن جائے گا۔ ان کے اُدھار ٹرانسفر بن جائیں گے:';
+  }
+
+  @override
+  String convertTransfersCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ٹرانسفر',
+      one: '1 ٹرانسفر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String convertLoansWith(String name) {
+    return '$name کے ساتھ اُدھار';
+  }
+
+  @override
+  String get convertStarting => 'ابتدائی بیلنس';
+
+  @override
+  String convertStartingOf(String name) {
+    return '$name کا ابتدائی بیلنس';
+  }
+
+  @override
+  String get convertStartingAccount => 'اکاؤنٹ کا ابتدائی بیلنس';
+
+  @override
+  String convertPaidByCount(int count, String name) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count جو $name نے دیے',
+      one: '1 جو $name نے دیا',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get convertBorrowedSpent => 'اُدھار لیا، پھر خرچ کیا';
+
+  @override
+  String convertCorrectionsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count درستگیاں',
+      one: '1 درستگی',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get convertWriteOffs => 'معاف شدہ رقم';
+
+  @override
+  String convertLoansCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count اُدھار',
+      one: '1 اُدھار',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String convertTransfersWith(String name) {
+    return '$name کے ساتھ ٹرانسفر';
+  }
+
+  @override
+  String convertWriteOffsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count معاف شدہ',
+      one: '1 معاف شدہ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get convertCorrections => 'بیلنس کی درستگیاں';
+
+  @override
+  String convertThroughTitle(String name) {
+    return 'جو $name نے آپ کے لیے دیا، وہ کس اکاؤنٹ میں درج ہو:';
+  }
+
+  @override
+  String convertThroughHint(String account) {
+    return '$account کا بیلنس نہیں بدلے گا: ہر رقم پہلے اُدھار آتی ہے، پھر خرچ ہوتی ہے۔';
+  }
+
+  @override
+  String get convertAccountType => 'اکاؤنٹ کی قسم';
+
+  @override
+  String get convertAfter => 'بعد میں';
+
+  @override
+  String personOwesYou(String name, String amount) {
+    return '$name نے آپ کے $amount دینے ہیں';
+  }
+
+  @override
+  String youOwePerson(String name, String amount) {
+    return 'آپ نے $name کے $amount دینے ہیں';
+  }
+
+  @override
+  String personSettled(String name) {
+    return '$name کا حساب برابر ہے';
+  }
+
+  @override
+  String get convertBackupNote =>
+      'پہلے اس فون پر بیک اپ محفوظ ہو گا۔ واپس کرنے کے لیے اسے بحال کریں۔';
+
+  @override
+  String convertBlockedRepeating(String name) {
+    return 'دہرائے جانے والے اندراجات $name استعمال کرتے ہیں۔ پہلے انہیں بدلیں یا روکیں: مزید ← دہرائے جانے والے۔';
+  }
+
+  @override
+  String convertBlockedCurrencies(String name) {
+    return '$name کی رقمیں ایک سے زیادہ کرنسی میں ہیں، اس لیے یہ نہیں ہو سکتا۔';
+  }
+
+  @override
+  String convertBlockedNoThrough(String currency, String name) {
+    return '$name کی ادائیگیاں درج کرنے کے لیے کوئی اور $currency اکاؤنٹ نہیں۔ پہلے ایک بنائیں۔';
+  }
+
+  @override
+  String convertBlockedName(String name) {
+    return '$name نام کا اکاؤنٹ پہلے سے موجود ہے۔ پہلے کسی ایک کا نام بدلیں۔';
+  }
+
+  @override
+  String convertDonePerson(String name) {
+    return '$name اب لوگوں میں ہے';
+  }
+
+  @override
+  String convertDoneAccount(String name) {
+    return '$name اب ایک اکاؤنٹ ہے';
+  }
+
+  @override
+  String get convertFailed => 'منتقل نہیں ہو سکا۔ کچھ نہیں بدلا۔';
+
+  @override
   String get betweenAccounts => 'اکاؤنٹس کے درمیان';
 
   @override

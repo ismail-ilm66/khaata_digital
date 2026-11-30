@@ -3692,6 +3692,216 @@ abstract class AppLocalizations {
   /// **'The parts must add up to the total'**
   String get problemSplit;
 
+  /// No description provided for @toPersonLink.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a person, not an account'**
+  String get toPersonLink;
+
+  /// No description provided for @toAccountLink.
+  ///
+  /// In en, this message translates to:
+  /// **'This is an account, not a person'**
+  String get toAccountLink;
+
+  /// No description provided for @moveToPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {name} to People'**
+  String moveToPeople(String name);
+
+  /// No description provided for @moveToAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {name} to Accounts'**
+  String moveToAccounts(String name);
+
+  /// No description provided for @moveToPeopleIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} leaves Accounts and joins People. Its entries become loans:'**
+  String moveToPeopleIntro(String name);
+
+  /// No description provided for @moveToPeopleJoins.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} leaves Accounts and joins the {name} already in People. Its entries become loans:'**
+  String moveToPeopleJoins(String name);
+
+  /// No description provided for @moveToAccountsIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} leaves People and becomes an account. Their loans become transfers:'**
+  String moveToAccountsIntro(String name);
+
+  /// No description provided for @convertTransfersCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 transfer} other{{count} transfers}}'**
+  String convertTransfersCount(int count);
+
+  /// No description provided for @convertLoansWith.
+  ///
+  /// In en, this message translates to:
+  /// **'loans with {name}'**
+  String convertLoansWith(String name);
+
+  /// No description provided for @convertStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting balance'**
+  String get convertStarting;
+
+  /// No description provided for @convertStartingOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s starting balance'**
+  String convertStartingOf(String name);
+
+  /// No description provided for @convertStartingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'the account\'s starting balance'**
+  String get convertStartingAccount;
+
+  /// No description provided for @convertPaidByCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 paid by {name}} other{{count} paid by {name}}}'**
+  String convertPaidByCount(int count, String name);
+
+  /// No description provided for @convertBorrowedSpent.
+  ///
+  /// In en, this message translates to:
+  /// **'borrowed, then spent'**
+  String get convertBorrowedSpent;
+
+  /// No description provided for @convertCorrectionsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 correction} other{{count} corrections}}'**
+  String convertCorrectionsCount(int count);
+
+  /// No description provided for @convertWriteOffs.
+  ///
+  /// In en, this message translates to:
+  /// **'write-offs'**
+  String get convertWriteOffs;
+
+  /// No description provided for @convertLoansCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 loan} other{{count} loans}}'**
+  String convertLoansCount(int count);
+
+  /// No description provided for @convertTransfersWith.
+  ///
+  /// In en, this message translates to:
+  /// **'transfers with {name}'**
+  String convertTransfersWith(String name);
+
+  /// No description provided for @convertWriteOffsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 write-off} other{{count} write-offs}}'**
+  String convertWriteOffsCount(int count);
+
+  /// No description provided for @convertCorrections.
+  ///
+  /// In en, this message translates to:
+  /// **'balance corrections'**
+  String get convertCorrections;
+
+  /// No description provided for @convertThroughTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Record what {name} paid for you through:'**
+  String convertThroughTitle(String name);
+
+  /// No description provided for @convertThroughHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{account}\'s balance won\'t change: each is borrowed in, then spent.'**
+  String convertThroughHint(String account);
+
+  /// No description provided for @convertAccountType.
+  ///
+  /// In en, this message translates to:
+  /// **'Account type'**
+  String get convertAccountType;
+
+  /// No description provided for @convertAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After'**
+  String get convertAfter;
+
+  /// No description provided for @personOwesYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} owes you {amount}'**
+  String personOwesYou(String name, String amount);
+
+  /// No description provided for @youOwePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {name} {amount}'**
+  String youOwePerson(String name, String amount);
+
+  /// No description provided for @personSettled.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is settled'**
+  String personSettled(String name);
+
+  /// No description provided for @convertBackupNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A backup is saved on this phone first. Restore it to undo.'**
+  String get convertBackupNote;
+
+  /// No description provided for @convertBlockedRepeating.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating entries use {name}. Change or stop them first, in More → Recurring.'**
+  String convertBlockedRepeating(String name);
+
+  /// No description provided for @convertBlockedCurrencies.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s amounts are in more than one currency, so this can\'t be done.'**
+  String convertBlockedCurrencies(String name);
+
+  /// No description provided for @convertBlockedNoThrough.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s no other {currency} account to record what {name} paid through. Add one first.'**
+  String convertBlockedNoThrough(String currency, String name);
+
+  /// No description provided for @convertBlockedName.
+  ///
+  /// In en, this message translates to:
+  /// **'An account called {name} already exists. Rename one of them first.'**
+  String convertBlockedName(String name);
+
+  /// No description provided for @convertDonePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now in People'**
+  String convertDonePerson(String name);
+
+  /// No description provided for @convertDoneAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now an account'**
+  String convertDoneAccount(String name);
+
+  /// No description provided for @convertFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t move it. Nothing was changed.'**
+  String get convertFailed;
+
   /// No description provided for @betweenAccounts.
   ///
   /// In en, this message translates to:

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/di/injection.dart';
 import '../../../core/money/currency.dart';
@@ -23,6 +24,7 @@ import 'account_badge.dart';
 import 'account_form_cubit.dart';
 import '../../../core/widgets/app_switch.dart';
 import '../../../core/feedback/haptics.dart';
+import '../../../core/router/routes.dart';
 
 /// Route argument: edit [account], or create (optionally from [preset]).
 @immutable
@@ -247,6 +249,15 @@ class _AccountFormState extends State<_AccountForm> {
                           onPressed: _cubit.archive,
                           icon: const Icon(AppIcons.archive, size: 18),
                           label: Text(l.archive),
+                        ),
+                        // Kept as an account by an import, but really
+                        // someone you lend to (DECISIONS #168).
+                        TextButton.icon(
+                          key: const Key('toPersonLink'),
+                          onPressed: () =>
+                              context.push(Routes.toPerson(s.editingId!)),
+                          icon: Icon(AppIcons.people.regular, size: 18),
+                          label: Text(l.toPersonLink),
                         ),
                       ],
                     ],

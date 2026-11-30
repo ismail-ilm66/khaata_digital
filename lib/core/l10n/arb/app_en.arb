@@ -941,6 +941,221 @@
   "splitAddsUp": "Adds up to {amount}",
   "@splitAddsUp": {"placeholders": {"amount": {"type": "String"}}},
   "problemSplit": "The parts must add up to the total",
+  "toPersonLink": "This is a person, not an account",
+  "toAccountLink": "This is an account, not a person",
+  "moveToPeople": "Move {name} to People",
+  "@moveToPeople": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveToAccounts": "Move {name} to Accounts",
+  "@moveToAccounts": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveToPeopleIntro": "{name} leaves Accounts and joins People. Its entries become loans:",
+  "@moveToPeopleIntro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveToPeopleJoins": "{name} leaves Accounts and joins the {name} already in People. Its entries become loans:",
+  "@moveToPeopleJoins": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "moveToAccountsIntro": "{name} leaves People and becomes an account. Their loans become transfers:",
+  "@moveToAccountsIntro": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "convertTransfersCount": "{count, plural, =1{1 transfer} other{{count} transfers}}",
+  "@convertTransfersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "convertLoansWith": "loans with {name}",
+  "@convertLoansWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "convertStarting": "Starting balance",
+  "convertStartingOf": "{name}'s starting balance",
+  "@convertStartingOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "convertStartingAccount": "the account's starting balance",
+  "convertPaidByCount": "{count, plural, =1{1 paid by {name}} other{{count} paid by {name}}}",
+  "@convertPaidByCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "convertBorrowedSpent": "borrowed, then spent",
+  "convertCorrectionsCount": "{count, plural, =1{1 correction} other{{count} corrections}}",
+  "@convertCorrectionsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "convertWriteOffs": "write-offs",
+  "convertLoansCount": "{count, plural, =1{1 loan} other{{count} loans}}",
+  "@convertLoansCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "convertTransfersWith": "transfers with {name}",
+  "@convertTransfersWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "convertWriteOffsCount": "{count, plural, =1{1 write-off} other{{count} write-offs}}",
+  "@convertWriteOffsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "convertCorrections": "balance corrections",
+  "convertThroughTitle": "Record what {name} paid for you through:",
+  "@convertThroughTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "convertThroughHint": "{account}'s balance won't change: each is borrowed in, then spent.",
+  "@convertThroughHint": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "convertAccountType": "Account type",
+  "convertAfter": "After",
+  "personOwesYou": "{name} owes you {amount}",
+  "@personOwesYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "youOwePerson": "You owe {name} {amount}",
+  "@youOwePerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "personSettled": "{name} is settled",
+  "@personSettled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "convertBackupNote": "A backup is saved on this phone first. Restore it to undo.",
+  "convertBlockedRepeating": "Repeating entries use {name}. Change or stop them first, in More → Recurring.",
+  "@convertBlockedRepeating": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "convertBlockedCurrencies": "{name}'s amounts are in more than one currency, so this can't be done.",
+  "@convertBlockedCurrencies": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "convertBlockedNoThrough": "There's no other {currency} account to record what {name} paid through. Add one first.",
+  "@convertBlockedNoThrough": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "convertBlockedName": "An account called {name} already exists. Rename one of them first.",
+  "@convertBlockedName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "convertDonePerson": "{name} is now in People",
+  "@convertDonePerson": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "convertDoneAccount": "{name} is now an account",
+  "@convertDoneAccount": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "convertFailed": "Couldn't move it. Nothing was changed.",
   "betweenAccounts": "Between accounts",
   "betweenPeople": "Between people",
   "whoPaid": "Who paid",

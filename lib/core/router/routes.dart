@@ -15,6 +15,8 @@ abstract final class Routes {
   static const accountForm = '/accounts/form';
   static const entryPattern = '/entry/:id';
   static const accountPattern = '/account/:id';
+  static const toPersonPattern = '/to-person/:id';
+  static const toAccountPattern = '/to-account/:id';
   static const entries = '/entries';
   static const budgets = '/budgets';
   static const people = '/people';
@@ -35,6 +37,8 @@ abstract final class Routes {
 
   static String entry(String id) => '/entry/$id';
   static String account(String id) => '/account/$id';
+  static String toPerson(String accountId) => '/to-person/$accountId';
+  static String toAccount(String personId) => '/to-account/$personId';
   static String editEntry(String id) => '/edit/$id';
   static String person(String id) => '/people/$id';
 
