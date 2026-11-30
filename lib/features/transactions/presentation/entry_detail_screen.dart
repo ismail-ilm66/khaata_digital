@@ -4,6 +4,7 @@ import '../../../core/di/injection.dart';
 import '../../../core/l10n/date_labels.dart';
 import '../../../core/money/fixed_point.dart';
 import '../../../core/money/money.dart';
+import '../../../core/money/money_format.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/context_x.dart';
@@ -69,10 +70,15 @@ class _Detail extends StatelessWidget {
     final messenger = ScaffoldMessenger.of(context);
     final l = context.l10n;
     final split = view.isSplitPart;
+    final pair = view.peoplePair;
     final sure = await confirmSheet(
       context,
       title: split ? l.deleteSplitTitle : l.deleteEntryTitle,
-      message: split ? l.deleteSplitBody(view.splitCount) : l.deleteEntryBody,
+      message: pair != null
+          ? l.deletePeopleTransferBody(pair.from, pair.to)
+          : split
+          ? l.deleteSplitBody(view.splitCount)
+          : l.deleteEntryBody,
       confirmLabel: l.delete,
     );
     if (!sure || !context.mounted) return;
@@ -131,6 +137,25 @@ class _Detail extends StatelessWidget {
               if (view.isSplitPart) ...[
                 const SizedBox(height: AppSpacing.l),
                 _SplitParts(view),
+              ],
+              if (view.peoplePair case final pair?) ...[
+                const SizedBox(height: AppSpacing.l),
+                SurfaceCard(
+                  key: const Key('peoplePair'),
+                  children: [
+                    InfoTile(
+                      icon: AppIcons.transfer,
+                      label: l.betweenPeople,
+                      value: Text(
+                        l.paidForYouAmount(
+                          pair.from,
+                          pair.to,
+                          const MoneyFormat().format(e.amount),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ],
               const SizedBox(height: AppSpacing.l),
               SurfaceCard(

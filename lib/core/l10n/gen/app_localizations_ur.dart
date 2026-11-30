@@ -2090,6 +2090,67 @@ class AppLocalizationsUr extends AppLocalizations {
   String get problemSplit => 'حصوں کا جوڑ کُل رقم کے برابر ہونا چاہیے';
 
   @override
+  String get betweenAccounts => 'اکاؤنٹس کے درمیان';
+
+  @override
+  String get betweenPeople => 'لوگوں کے درمیان';
+
+  @override
+  String get whoPaid => 'کس نے دیے';
+
+  @override
+  String get paidTo => 'کس کو دیے';
+
+  @override
+  String get swap => 'بدلیں';
+
+  @override
+  String get recordedThrough => 'کس اکاؤنٹ میں درج';
+
+  @override
+  String throughUnchanged(String account) {
+    return '$account میں درج؛ اس کا بیلنس نہیں بدلتا۔';
+  }
+
+  @override
+  String paidForYou(String from, String to) {
+    return '$from نے آپ کی طرف سے $to کو دیے';
+  }
+
+  @override
+  String paidForYouAmount(String from, String to, String amount) {
+    return '$from نے آپ کی طرف سے $to کو $amount دیے';
+  }
+
+  @override
+  String owesYouAmount(String amount) {
+    return 'آپ کے $amount دینے ہیں';
+  }
+
+  @override
+  String youOweAmount(String amount) {
+    return 'آپ نے $amount دینے ہیں';
+  }
+
+  @override
+  String get problemSamePerson => 'دو مختلف لوگ چنیں';
+
+  @override
+  String paidForMe(String name) {
+    return 'میری طرف سے $name کو دیے';
+  }
+
+  @override
+  String paidByForMe(String name) {
+    return '$name نے میری طرف سے دیے';
+  }
+
+  @override
+  String deletePeopleTransferBody(String from, String to) {
+    return 'دونوں طرف مٹ جائیں گے: $from کا $to کو دینا۔';
+  }
+
+  @override
   String splitPart(int index, int count) {
     return '$count میں سے $index';
   }

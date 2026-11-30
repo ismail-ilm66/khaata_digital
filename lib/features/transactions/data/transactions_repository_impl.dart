@@ -84,13 +84,23 @@ class TransactionsRepositoryImpl implements TransactionsRepository {
     final tags = await _db.labelsDao.tagNamesFor(ids);
     final events = await _db.labelsDao.eventNamesFor(ids);
     final files = await _db.attachmentsDao.forTransactions(ids);
-    // "1 of 2" for parts of a split.
+    // "1 of 2" for parts of a split; the other person of a transfer
+    // between people.
     final parts = <String, List<String>>{};
+    final names = <String, String?>{};
     for (final p in await _dao.splitParts({
       for (final r in rows) ?r.tx.splitGroup,
     })) {
       (parts[p.group] ??= []).add(p.id);
+      names[p.id] = p.personName;
     }
+    String? pairedWith(String id, String? group) {
+      final ids = parts[group];
+      if (ids == null || ids.length != 2) return null;
+      if (ids.any((i) => names[i] == null)) return null;
+      return names[ids.firstWhere((i) => i != id)];
+    }
+
     return [
       for (final r in rows)
         EntryView(
@@ -107,6 +117,7 @@ class TransactionsRepositoryImpl implements TransactionsRepository {
           personName: r.person?.name,
           splitIndex: (parts[r.tx.splitGroup]?.indexOf(r.tx.id) ?? -1) + 1,
           splitCount: parts[r.tx.splitGroup]?.length ?? 0,
+          pairedWith: pairedWith(r.tx.id, r.tx.splitGroup),
         ),
     ];
   }

@@ -2098,6 +2098,67 @@ class AppLocalizationsEn extends AppLocalizations {
   String get problemSplit => 'The parts must add up to the total';
 
   @override
+  String get betweenAccounts => 'Between accounts';
+
+  @override
+  String get betweenPeople => 'Between people';
+
+  @override
+  String get whoPaid => 'Who paid';
+
+  @override
+  String get paidTo => 'Paid to';
+
+  @override
+  String get swap => 'Swap';
+
+  @override
+  String get recordedThrough => 'Recorded through';
+
+  @override
+  String throughUnchanged(String account) {
+    return 'Recorded through $account; its balance doesn\'t change.';
+  }
+
+  @override
+  String paidForYou(String from, String to) {
+    return '$from paid $to for you';
+  }
+
+  @override
+  String paidForYouAmount(String from, String to, String amount) {
+    return '$from paid $to $amount for you';
+  }
+
+  @override
+  String owesYouAmount(String amount) {
+    return 'owes you $amount';
+  }
+
+  @override
+  String youOweAmount(String amount) {
+    return 'you owe $amount';
+  }
+
+  @override
+  String get problemSamePerson => 'Pick two different people';
+
+  @override
+  String paidForMe(String name) {
+    return 'Paid $name for me';
+  }
+
+  @override
+  String paidByForMe(String name) {
+    return 'Paid by $name for me';
+  }
+
+  @override
+  String deletePeopleTransferBody(String from, String to) {
+    return 'This deletes both sides: $from paying $to.';
+  }
+
+  @override
   String splitPart(int index, int count) {
     return '$index of $count';
   }

@@ -184,10 +184,13 @@ class _SwipeableEntry extends StatelessWidget {
         }
         final l = context.l10n;
         final split = view.isSplitPart;
+        final pair = view.peoplePair;
         return confirmSheet(
           context,
           title: split ? l.deleteSplitTitle : l.deleteEntryTitle,
-          message: split
+          message: pair != null
+              ? l.deletePeopleTransferBody(pair.from, pair.to)
+              : split
               ? l.deleteSplitBody(view.splitCount)
               : l.deleteEntryBody,
           confirmLabel: l.delete,

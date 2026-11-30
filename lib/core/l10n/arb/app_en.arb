@@ -941,6 +941,89 @@
   "splitAddsUp": "Adds up to {amount}",
   "@splitAddsUp": {"placeholders": {"amount": {"type": "String"}}},
   "problemSplit": "The parts must add up to the total",
+  "betweenAccounts": "Between accounts",
+  "betweenPeople": "Between people",
+  "whoPaid": "Who paid",
+  "paidTo": "Paid to",
+  "swap": "Swap",
+  "recordedThrough": "Recorded through",
+  "throughUnchanged": "Recorded through {account}; its balance doesn't change.",
+  "@throughUnchanged": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "paidForYou": "{from} paid {to} for you",
+  "@paidForYou": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "paidForYouAmount": "{from} paid {to} {amount} for you",
+  "@paidForYouAmount": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "owesYouAmount": "owes you {amount}",
+  "@owesYouAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "youOweAmount": "you owe {amount}",
+  "@youOweAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "problemSamePerson": "Pick two different people",
+  "paidForMe": "Paid {name} for me",
+  "@paidForMe": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "paidByForMe": "Paid by {name} for me",
+  "@paidByForMe": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deletePeopleTransferBody": "This deletes both sides: {from} paying {to}.",
+  "@deletePeopleTransferBody": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
   "splitPart": "{index} of {count}",
   "@splitPart": {"placeholders": {"index": {"type": "int"}, "count": {"type": "int"}}},
   "splitAcross": "Split across {count} categories",

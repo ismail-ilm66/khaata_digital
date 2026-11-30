@@ -3692,6 +3692,96 @@ abstract class AppLocalizations {
   /// **'The parts must add up to the total'**
   String get problemSplit;
 
+  /// No description provided for @betweenAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Between accounts'**
+  String get betweenAccounts;
+
+  /// No description provided for @betweenPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Between people'**
+  String get betweenPeople;
+
+  /// No description provided for @whoPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Who paid'**
+  String get whoPaid;
+
+  /// No description provided for @paidTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid to'**
+  String get paidTo;
+
+  /// No description provided for @swap.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap'**
+  String get swap;
+
+  /// No description provided for @recordedThrough.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded through'**
+  String get recordedThrough;
+
+  /// No description provided for @throughUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded through {account}; its balance doesn\'t change.'**
+  String throughUnchanged(String account);
+
+  /// No description provided for @paidForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} paid {to} for you'**
+  String paidForYou(String from, String to);
+
+  /// No description provided for @paidForYouAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} paid {to} {amount} for you'**
+  String paidForYouAmount(String from, String to, String amount);
+
+  /// No description provided for @owesYouAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'owes you {amount}'**
+  String owesYouAmount(String amount);
+
+  /// No description provided for @youOweAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'you owe {amount}'**
+  String youOweAmount(String amount);
+
+  /// No description provided for @problemSamePerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick two different people'**
+  String get problemSamePerson;
+
+  /// No description provided for @paidForMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid {name} for me'**
+  String paidForMe(String name);
+
+  /// No description provided for @paidByForMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid by {name} for me'**
+  String paidByForMe(String name);
+
+  /// No description provided for @deletePeopleTransferBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This deletes both sides: {from} paying {to}.'**
+  String deletePeopleTransferBody(String from, String to);
+
   /// No description provided for @splitPart.
   ///
   /// In en, this message translates to:

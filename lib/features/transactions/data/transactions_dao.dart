@@ -91,17 +91,23 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase>
   });
 
   /// Live parts of [groups], oldest first: (group, id) — for "1 of 2".
-  Future<List<({String group, String id})>> splitParts(
+  Future<List<({String group, String id, String? personName})>> splitParts(
     Iterable<String> groups,
   ) async {
     if (groups.isEmpty) return const [];
-    final q = select(transactions)
-      ..where((t) => t.splitGroup.isIn(groups) & t.deletedAt.isNull())
-      ..orderBy([
-        (t) => OrderingTerm.asc(t.createdAt),
-        (t) => OrderingTerm.asc(t.id),
-      ]);
-    return [for (final r in await q.get()) (group: r.splitGroup!, id: r.id)];
+    final t = transactions;
+    final q =
+        select(t).join([leftOuterJoin(people, people.id.equalsExp(t.personId))])
+          ..where(t.splitGroup.isIn(groups) & t.deletedAt.isNull())
+          ..orderBy([OrderingTerm.asc(t.createdAt), OrderingTerm.asc(t.id)]);
+    return [
+      for (final r in await q.get())
+        (
+          group: r.readTable(t).splitGroup!,
+          id: r.readTable(t).id,
+          personName: r.readTableOrNull(people)?.name,
+        ),
+    ];
   }
 
   Future<TransactionRow?> byId(String id) =>

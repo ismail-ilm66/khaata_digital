@@ -347,6 +347,7 @@ class _LedgerRow extends StatelessWidget {
     final w = line.writeOff;
     final opening = line.opening;
     final e = line.view?.entry;
+    final other = line.view?.pairedWith;
     final gave =
         e != null && UdhaarDirection.of(e.type) == UdhaarDirection.gave;
     final note = w?.note ?? e?.note ?? '';
@@ -390,6 +391,9 @@ class _LedgerRow extends StatelessWidget {
                         ? l.startingBalance
                         : w != null
                         ? (w.isForgiven ? l.forgiven : l.writtenOff)
+                        : other != null
+                        // A transfer between people (DECISIONS #167).
+                        ? (gave ? l.paidByForMe(other) : l.paidForMe(other))
                         : gave
                         ? l.iGave
                         : l.iReceived,

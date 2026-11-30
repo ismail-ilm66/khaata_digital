@@ -245,6 +245,7 @@ class EntryView extends Equatable {
     this.personName,
     this.splitIndex = 0,
     this.splitCount = 0,
+    this.pairedWith,
   });
 
   final LedgerEntry entry;
@@ -260,8 +261,22 @@ class EntryView extends Equatable {
   final int splitIndex;
   final int splitCount;
 
+  /// One side of a transfer between people (DECISIONS #167): the other
+  /// person's name. Ali's side (received) paid them; theirs (given) was
+  /// paid by Ali.
+  final String? pairedWith;
+
+  bool get isPeopleTransfer => pairedWith != null;
+
+  /// Who paid and who was paid, on either side.
+  ({String from, String to})? get peoplePair => pairedWith == null
+      ? null
+      : entry.type == TransactionType.income
+      ? (from: personName ?? '?', to: pairedWith!)
+      : (from: pairedWith!, to: personName ?? '?');
+
   bool get isUdhaar => entry.personId != null;
-  bool get isSplitPart => splitCount > 1;
+  bool get isSplitPart => splitCount > 1 && !isPeopleTransfer;
 
   @override
   List<Object?> get props => [
@@ -273,5 +288,6 @@ class EntryView extends Equatable {
     personName,
     splitIndex,
     splitCount,
+    pairedWith,
   ];
 }

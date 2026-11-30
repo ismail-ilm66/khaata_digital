@@ -34,4 +34,7 @@ enum EntryProblem {
 
   /// A split across categories whose lines don't add up to the total.
   splitMismatch,
+
+  /// Between people: the same person on both sides.
+  samePerson,
 }

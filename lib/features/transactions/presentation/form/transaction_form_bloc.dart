@@ -186,6 +186,26 @@ final class AccountsSwapped extends TransactionFormEvent {
   const AccountsSwapped();
 }
 
+/// Transfer between accounts (false) or between people (true): "Ali paid
+/// Bilal for me" (DECISIONS #167).
+final class BetweenPeopleChanged extends TransactionFormEvent {
+  const BetweenPeopleChanged(this.on);
+  final bool on;
+}
+
+/// Between people: who received the money ([PersonChanged] picks who
+/// paid). [added] is a person just created from the picker.
+final class ToPersonChanged extends TransactionFormEvent {
+  const ToPersonChanged(this.personId, {this.added});
+  final String personId;
+  final Person? added;
+}
+
+/// Between people: swap who paid and who received.
+final class PeopleSwapped extends TransactionFormEvent {
+  const PeopleSwapped();
+}
+
 /// A split bill also needs its [shares], confirmed by the user.
 final class FormSubmitted extends TransactionFormEvent {
   const FormSubmitted({this.shares});
@@ -231,6 +251,10 @@ class TransactionFormState extends Equatable {
     this.lines = const [],
     this.splitGroup,
     this.firstLineAuto = true,
+    this.betweenPeople = false,
+    this.toPersonId,
+    this.pairIds,
+    this.balances = const {},
   });
 
   final FormStatus status;
@@ -297,6 +321,26 @@ class TransactionFormState extends Equatable {
 
   /// The first line follows what the others leave until it's typed into.
   final bool firstLineAuto;
+
+  /// A transfer between people (DECISIONS #167): [personId] paid
+  /// [toPersonId] for the user. Saved as two loans through [accountId]
+  /// that cancel out there: received from the payer, given to the payee.
+  final bool betweenPeople;
+  final String? toPersonId;
+
+  /// Editing one: the stored entries of each side.
+  final ({String from, String to})? pairIds;
+
+  /// Each person's balance with the user now, by person id: what a
+  /// transfer between people will change it to is shown before saving.
+  final Map<String, Map<Currency, Money>> balances;
+
+  /// [personId]'s balance in [currency] (+ they owe the user).
+  Money balanceOf(String id, Currency currency) =>
+      balances[id]?[currency] ?? Money.zero(currency);
+
+  bool get isPeopleTransfer => isTransfer && betweenPeople;
+  Person? get toPerson => people.where((p) => p.id == toPersonId).firstOrNull;
 
   bool get isCategorySplit => lines.isNotEmpty;
 
@@ -407,6 +451,13 @@ class TransactionFormState extends Equatable {
   /// amount instead keeps Save disabled until it's typed).
   EntryProblem? get missing {
     if (account == null) return EntryProblem.accountRequired;
+    if (isPeopleTransfer) {
+      return personId == null || toPersonId == null
+          ? EntryProblem.personRequired
+          : personId == toPersonId
+          ? EntryProblem.samePerson
+          : null;
+    }
     if (isUdhaar && personId == null) return EntryProblem.personRequired;
     if (isCategorySplit) {
       if (lines.any((l) => l.categoryId == null)) {
@@ -474,6 +525,8 @@ class TransactionFormState extends Equatable {
     List<CategoryLine>? lines,
     String? Function()? splitGroup,
     bool? firstLineAuto,
+    bool? betweenPeople,
+    String? Function()? toPersonId,
   }) => TransactionFormState(
     status: status ?? this.status,
     editingId: editingId ?? this.editingId,
@@ -506,6 +559,10 @@ class TransactionFormState extends Equatable {
     lines: lines ?? this.lines,
     splitGroup: splitGroup != null ? splitGroup() : this.splitGroup,
     firstLineAuto: firstLineAuto ?? this.firstLineAuto,
+    betweenPeople: betweenPeople ?? this.betweenPeople,
+    toPersonId: toPersonId != null ? toPersonId() : this.toPersonId,
+    pairIds: pairIds,
+    balances: balances,
   );
 
   @override
@@ -541,6 +598,10 @@ class TransactionFormState extends Equatable {
     lines,
     splitGroup,
     firstLineAuto,
+    betweenPeople,
+    toPersonId,
+    pairIds,
+    balances,
   ];
 }
 
@@ -681,6 +742,37 @@ class TransactionFormBloc
       (e, emit) =>
           emit(state.copyWith(repeat: () => e.frequency, remind: e.remind)),
     );
+    on<BetweenPeopleChanged>(
+      (e, emit) => emit(
+        state.copyWith(
+          betweenPeople: e.on,
+          personId: () => null,
+          toPersonId: () => null,
+          // Goes through one account: the one in From, kept if chosen.
+          toAccountId: () => e.on ? null : state.toAccountId,
+          toAmount: const AmountBuffer(),
+          repeat: () => null,
+          problem: () => null,
+        ),
+      ),
+    );
+    on<ToPersonChanged>(
+      (e, emit) => emit(
+        state.copyWith(
+          toPersonId: () => e.personId,
+          people: e.added == null ? null : [...state.people, e.added!],
+          problem: () => null,
+        ),
+      ),
+    );
+    on<PeopleSwapped>(
+      (e, emit) => emit(
+        state.copyWith(
+          personId: () => state.toPersonId,
+          toPersonId: () => state.personId,
+        ),
+      ),
+    );
     on<FormSubmitted>(_onSubmit);
   }
 
@@ -715,9 +807,9 @@ class TransactionFormBloc
     final frequent = await _transactions.frequentCategoryIds(limit: 200);
     final frequentAccounts = await _transactions.frequentAccountIds();
     final home = Currency.of(await _settings.read(SettingKey.currencyCode));
-    final people = [
-      for (final p in (await _people.watchOverview().first).people) p.person,
-    ];
+    final overview = (await _people.watchOverview().first).people;
+    final people = [for (final p in overview) p.person];
+    final balances = {for (final p in overview) p.person.id: p.balance};
 
     if (e.editId case final id?) {
       var entry = await _transactions.byId(id);
@@ -731,6 +823,16 @@ class TransactionFormBloc
           ? const <LedgerEntry>[]
           : await _transactions.splitParts(group);
       if (parts.length > 1) entry = parts.first;
+      // Two loans with two people through one account, one each way: a
+      // transfer between people.
+      final received = parts
+          .where((p) => p.personId != null && p.type == TransactionType.income)
+          .firstOrNull;
+      final gave = parts
+          .where((p) => p.personId != null && p.type == TransactionType.expense)
+          .firstOrNull;
+      final pair = parts.length == 2 && received != null && gave != null;
+      if (pair) entry = received;
       // An archived account still shows on its old entries.
       for (final needed in [entry.accountId, entry.toAccountId]) {
         if (needed != null && !accounts.any((a) => a.id == needed)) {
@@ -738,12 +840,12 @@ class TransactionFormBloc
           if (a != null) accounts.add(a);
         }
       }
-      final split = parts.length > 1;
+      final split = parts.length > 1 && !pair;
       emit(
         TransactionFormState(
           status: FormStatus.ready,
           editingId: entry.id,
-          type: entry.type,
+          type: pair ? TransactionType.transfer : entry.type,
           amount: AmountBuffer.fromMoney(
             split
                 ? Money(
@@ -770,10 +872,14 @@ class TransactionFormBloc
           frequentCategoryIds: frequent,
           frequentAccountIds: frequentAccounts,
           homeCurrency: home,
-          isUdhaar: entry.personId != null,
+          isUdhaar: !pair && entry.personId != null,
           people: people,
           splitGroup: group,
           firstLineAuto: false,
+          balances: balances,
+          betweenPeople: pair,
+          toPersonId: pair ? gave.personId : null,
+          pairIds: pair ? (from: received.id, to: gave.id) : null,
           lines: split
               ? [
                   for (final p in parts)
@@ -799,6 +905,7 @@ class TransactionFormBloc
       frequentAccountIds: frequentAccounts,
       homeCurrency: home,
       people: people,
+      balances: balances,
     );
     if (e.udhaar != null || e.personId != null) {
       final direction = e.udhaar ?? UdhaarDirection.gave;
@@ -851,6 +958,8 @@ class TransactionFormBloc
       state.copyWith(
         isUdhaar: false,
         personId: () => null,
+        betweenPeople: false,
+        toPersonId: () => null,
         splitWith: [],
         // A transfer has no categories; another kind needs its own.
         lines: e.type == TransactionType.transfer
@@ -866,6 +975,8 @@ class TransactionFormBloc
   void _onUdhaar(UdhaarChosen e, Emitter<TransactionFormState> emit) => emit(
     state.copyWith(
       isUdhaar: true,
+      betweenPeople: false,
+      toPersonId: () => null,
       type: TransactionType.expense,
       splitWith: [],
       lines: const [],
@@ -980,6 +1091,37 @@ class TransactionFormBloc
         ]
       : [(id: state.editingId, draft: draft)];
 
+  /// Between people: received from the payer, given to the payee, the
+  /// same amount through the same account, so its balance doesn't move.
+  /// Receipts go with the first.
+  List<({String? id, EntryDraft draft})> _peopleParts() {
+    final s = state;
+    EntryDraft side(TransactionType type, String personId, bool first) =>
+        EntryDraft(
+          type: type,
+          amount: s.money,
+          accountId: s.accountId,
+          personId: personId,
+          place: s.place,
+          occurredAt: s.occurredAt.toUtc(),
+          note: s.note.trim(),
+          tags: s.tags,
+          events: s.events,
+          keptAttachments: first ? s.keptAttachments : const [],
+          newReceiptPaths: first ? s.newReceiptPaths : const [],
+        );
+    return [
+      (
+        id: s.pairIds?.from,
+        draft: side(TransactionType.income, s.personId!, true),
+      ),
+      (
+        id: s.pairIds?.to,
+        draft: side(TransactionType.expense, s.toPersonId!, false),
+      ),
+    ];
+  }
+
   Future<void> _onSubmit(
     FormSubmitted e,
     Emitter<TransactionFormState> emit,
@@ -997,7 +1139,12 @@ class TransactionFormBloc
     emit(state.copyWith(status: FormStatus.saving, problem: () => null));
     try {
       final draft = state.toDraft();
-      final saved = state.isSplit
+      final saved = state.isPeopleTransfer
+          ? (await _transactions.saveSplit(
+              _peopleParts(),
+              group: state.splitGroup,
+            )).first
+          : state.isSplit
           ? (await _transactions.saveAll(splitDrafts(draft, shares!))).last
           : state.isCategorySplit || state.splitGroup != null
           ? (await _transactions.saveSplit(

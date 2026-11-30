@@ -31,6 +31,7 @@ import '../../../accounts/domain/account_type.dart';
 import '../../../accounts/presentation/account_badge.dart';
 import '../../../categories/presentation/category_grid.dart';
 import '../../../people/domain/person.dart';
+import '../../../settings/presentation/cubit/preference_cubits.dart';
 import '../../../people/presentation/person_badge.dart';
 import '../../../people/presentation/person_sheets.dart';
 import '../../../rating/presentation/rating_sheet.dart';
@@ -231,9 +232,13 @@ class _EditorState extends State<_Editor> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               _AmountHero(state: s, typing: typing),
-                              if (s.isTransfer)
-                                _TransferAccounts(state: s)
-                              else
+                              if (s.isTransfer) ...[
+                                _TransferKind(state: s),
+                                if (s.betweenPeople)
+                                  _PeopleTransfer(state: s)
+                                else
+                                  _TransferAccounts(state: s),
+                              ] else
                                 _AccountStrip(
                                   key: const Key('accountStrip'),
                                   label: s.type == TransactionType.income
@@ -464,6 +469,7 @@ class _ProblemText extends StatelessWidget {
       EntryProblem.personRequired => l.problemPerson,
       EntryProblem.categoryRequired => l.problemCategory,
       EntryProblem.splitMismatch => l.problemSplit,
+      EntryProblem.samePerson => l.problemSamePerson,
     };
     if (text == null) return const SizedBox.shrink();
     return Padding(
@@ -788,8 +794,11 @@ class _AccountStripState extends State<_AccountStrip> {
   void _reveal() {
     final chip = _selected.currentContext;
     if (chip == null || !mounted) return;
-    Scrollable.ensureVisible(
-      chip,
+    // Only along the row: the page itself stays where it is.
+    final box = chip.findRenderObject();
+    if (box == null) return;
+    Scrollable.of(chip).position.ensureVisible(
+      box,
       alignment: 0.5,
       duration: AppMotion.base,
       curve: AppMotion.out,
@@ -877,6 +886,223 @@ class _TransferAccounts extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Transfers: between the user's accounts, or between two people.
+class _TransferKind extends StatelessWidget {
+  const _TransferKind({required this.state});
+
+  final TransactionFormState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    // A stored transfer stays what it is; only a new one can switch.
+    if (state.isEditing) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.l,
+        0,
+        AppSpacing.l,
+        AppSpacing.m,
+      ),
+      child: SegmentedPicker<bool>(
+        key: const Key('transferKind'),
+        value: state.betweenPeople,
+        onChanged: (on) =>
+            context.read<TransactionFormBloc>().add(BetweenPeopleChanged(on)),
+        options: [
+          PickerOption(false, l.betweenAccounts),
+          PickerOption(true, l.betweenPeople),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Ali paid Bilal for me" (DECISIONS #167): who paid, who got it, the
+/// account it's recorded through (unchanged by it), and what happens to
+/// both balances.
+class _PeopleTransfer extends StatelessWidget {
+  const _PeopleTransfer({required this.state});
+
+  final TransactionFormState state;
+
+  Future<void> _choose(BuildContext context, {required bool payer}) async {
+    final bloc = context.read<TransactionFormBloc>();
+    final l = context.l10n;
+    const addNew = '_add';
+    final other = payer ? state.toPersonId : state.personId;
+    final picked = await pickOne<String>(
+      context,
+      title: payer ? l.whoPaid : l.paidTo,
+      selected: payer ? state.personId : state.toPersonId,
+      searchable: state.people.length > 1,
+      items: [
+        _addPersonItem(addNew, l.addPerson),
+        for (final p in state.people)
+          if (p.id != other) _personItem(p),
+      ],
+    );
+    if (picked == null || !context.mounted) return;
+    Person? added;
+    if (picked == addNew) {
+      added = await addPerson(context);
+      if (added == null) return;
+    }
+    final id = added?.id ?? picked;
+    if (payer) {
+      bloc.add(added == null ? PersonChanged(id) : PersonAdded(added));
+    } else {
+      bloc.add(ToPersonChanged(id, added: added));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final bloc = context.read<TransactionFormBloc>();
+    final from = state.person;
+    final to = state.toPerson;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _PickCard(
+                key: const Key('payerCard'),
+                label: l.whoPaid,
+                title: from?.name ?? l.choosePerson,
+                leading: from == null ? null : PersonBadge(from.name, size: 26),
+                onTap: () => _choose(context, payer: true),
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton.icon(
+                  key: const Key('swapPeople'),
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  onPressed: from == null && to == null
+                      ? null
+                      : () {
+                          Haptics.selection();
+                          bloc.add(const PeopleSwapped());
+                        },
+                  icon: const Icon(AppIcons.transfer, size: 16),
+                  label: Text(l.swap),
+                ),
+              ),
+              _PickCard(
+                key: const Key('payeeCard'),
+                label: l.paidTo,
+                title: to?.name ?? l.choosePerson,
+                leading: to == null ? null : PersonBadge(to.name, size: 26),
+                onTap: () => _choose(context, payer: false),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: AppSpacing.m),
+        _AccountStrip(
+          key: const Key('throughAccount'),
+          label: l.recordedThrough,
+          accounts: state.accountsByUse,
+          selectedId: state.accountId,
+          onSelected: (id) => bloc.add(AccountChanged(id)),
+        ),
+        if (from != null && to != null && from.id != to.id)
+          _PeopleEffect(state: state),
+      ],
+    );
+  }
+}
+
+/// What saving does: "Ali paid Bilal Rs 5,000 for you", each balance
+/// before → after (new transfers only; an edit's "before" already holds
+/// it), and that the account doesn't move.
+class _PeopleEffect extends StatelessWidget {
+  const _PeopleEffect({required this.state});
+
+  final TransactionFormState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    const format = MoneyFormat();
+    final money = state.money;
+    final masked = context.watch<HideBalanceCubit>().state.masked;
+    String describe(Money m) => masked
+        ? '•••'
+        : m.isZero
+        ? l.settled
+        : m.isPositive
+        ? l.owesYouAmount(format.format(m))
+        : l.youOweAmount(format.format(m.abs()));
+    Widget line(String name, Money before, Money after) => Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.xs),
+      child: Text(
+        '$name: ${describe(before)} → ${describe(after)}',
+        style: context.text.bodySmall,
+      ),
+    );
+    final from = state.person!;
+    final to = state.toPerson!;
+    final fromBefore = state.balanceOf(from.id, money.currency);
+    final toBefore = state.balanceOf(to.id, money.currency);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.l,
+        AppSpacing.m,
+        AppSpacing.l,
+        0,
+      ),
+      child: DecoratedBox(
+        key: const Key('peopleEffect'),
+        decoration: BoxDecoration(
+          color: c.surface,
+          borderRadius: BorderRadius.circular(AppRadii.m),
+          border: Border.all(color: c.line.withValues(alpha: 0.6)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.m),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                money.isPositive
+                    ? l.paidForYouAmount(
+                        from.name,
+                        to.name,
+                        format.format(money),
+                      )
+                    : l.paidForYou(from.name, to.name),
+                style: context.text.titleSmall,
+              ),
+              if (!state.isEditing && money.isPositive) ...[
+                // Received from the payer: their balance goes down; given
+                // to the payee: theirs goes up.
+                line(from.name, fromBefore, fromBefore - money),
+                line(to.name, toBefore, toBefore + money),
+              ],
+              if (state.account case final a?)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.xs),
+                  child: Text(
+                    l.throughUnchanged(a.name),
+                    style: context.text.bodySmall?.copyWith(color: c.inkMuted),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -1302,7 +1528,10 @@ class _AddMore extends StatelessWidget {
                 selected: state.isSplit,
                 onTap: () => _chooseSplitPeople(context, state),
               ),
-            if (!state.isEditing && !state.isSplit && !state.isCategorySplit)
+            if (!state.isEditing &&
+                !state.isSplit &&
+                !state.isCategorySplit &&
+                !state.isPeopleTransfer)
               _OptionTile(
                 key: const Key('repeatChip'),
                 top: Icon(AppIcons.recurring.regular),

@@ -60,7 +60,11 @@ class EntryTile extends StatelessWidget {
         : context.categoryName(view.category);
     final subtitle = [
       if (showDate) context.dayLabel(e.occurredAt.toLocal()),
-      if (udhaar)
+      if (view.pairedWith case final other?)
+        e.type == TransactionType.income
+            ? context.l10n.paidForMe(other)
+            : context.l10n.paidByForMe(other)
+      else if (udhaar)
         e.type == TransactionType.income
             ? context.l10n.iReceived
             : context.l10n.iGave,
