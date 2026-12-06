@@ -8,6 +8,20 @@ import 'app_icons.dart';
 import 'glass_nav_bar.dart';
 import 'pressable.dart';
 
+/// The system bars' icons for a [dark] or light page: icon brightness
+/// only. The app draws behind the bars (edge to edge); setting their
+/// colours (as `SystemUiOverlayStyle.dark` does for the navigation bar)
+/// calls window APIs Android 15 deprecates (DECISIONS #174).
+SystemUiOverlayStyle systemBarsFor({required bool dark}) =>
+    SystemUiOverlayStyle(
+      // iOS reads the bar's background; Android, its icons.
+      statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+      statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+      systemNavigationBarIconBrightness: dark
+          ? Brightness.light
+          : Brightness.dark,
+    );
+
 /// The layout every page uses: a large title that scrolls away with the
 /// content over the ambient background, and bottom padding that clears the
 /// floating glass nav bar when the page sits under it.
@@ -69,7 +83,7 @@ class PageScaffold extends StatelessWidget {
         ? list
         : RefreshIndicator(onRefresh: onRefresh!, child: list);
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      value: systemBarsFor(dark: dark),
       child: Scaffold(
         body: AmbientBackground(
           child: SafeArea(

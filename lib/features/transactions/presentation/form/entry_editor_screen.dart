@@ -26,6 +26,7 @@ import '../../../../core/widgets/pill_button.dart';
 import '../../../../core/widgets/pressable.dart';
 import '../../../../core/widgets/segmented_picker.dart';
 import '../../../../core/widgets/tinted_badge.dart';
+import '../../../../core/widgets/page_scaffold.dart';
 import '../../../accounts/domain/account.dart';
 import '../../../accounts/domain/account_type.dart';
 import '../../../accounts/presentation/account_badge.dart';
@@ -180,7 +181,7 @@ class _EditorState extends State<_Editor> {
     // Read above the Scaffold, which hides the keyboard from its body.
     final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      value: systemBarsFor(dark: dark),
       child: Scaffold(
         // A tap on any empty part of the screen puts the keyboard away;
         // fields do the same for taps on buttons and chips (onTapOutside).
