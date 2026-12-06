@@ -233,6 +233,135 @@ abstract final class AccountPresets {
     ),
   ];
 
+  /// Bangladesh.
+  static const List<AccountPreset> _bd = [
+    AccountPreset(
+      key: 'bkash',
+      name: 'bKash',
+      type: AccountType.wallet,
+      color: 0xFFE2136E,
+      monogram: 'bK',
+    ),
+    AccountPreset(
+      key: 'nagad',
+      name: 'Nagad',
+      type: AccountType.wallet,
+      color: 0xFFF15A22,
+      monogram: 'NG',
+    ),
+    AccountPreset(
+      key: 'rocket',
+      name: 'Rocket',
+      type: AccountType.wallet,
+      color: 0xFF8C3494,
+      monogram: 'RK',
+      aliases: ['DBBL Rocket'],
+    ),
+    AccountPreset(
+      key: 'upay',
+      name: 'Upay',
+      type: AccountType.wallet,
+      color: 0xFF0B4DA2,
+      monogram: 'UP',
+    ),
+    AccountPreset(
+      key: 'dbbl',
+      name: 'Dutch-Bangla Bank',
+      type: AccountType.bank,
+      color: 0xFF00843D,
+      monogram: 'DBB',
+      aliases: ['DBBL', 'Dutch Bangla Bank'],
+    ),
+    AccountPreset(
+      key: 'bracbank',
+      name: 'BRAC Bank',
+      type: AccountType.bank,
+      color: 0xFF1B3F8B,
+      monogram: 'BRC',
+      aliases: ['BRAC'],
+    ),
+    AccountPreset(
+      key: 'islamibd',
+      name: 'Islami Bank Bangladesh',
+      type: AccountType.bank,
+      color: 0xFF006A4E,
+      monogram: 'IBB',
+      aliases: ['IBBL', 'Islami Bank'],
+    ),
+    AccountPreset(
+      key: 'citybd',
+      name: 'City Bank',
+      type: AccountType.bank,
+      color: 0xFFD7182A,
+      monogram: 'CB',
+      aliases: ['The City Bank'],
+    ),
+  ];
+
+  /// Indonesia.
+  static const List<AccountPreset> _id = [
+    AccountPreset(
+      key: 'gopay',
+      name: 'GoPay',
+      type: AccountType.wallet,
+      color: 0xFF00AED6,
+      monogram: 'GO',
+    ),
+    AccountPreset(
+      key: 'ovo',
+      name: 'OVO',
+      type: AccountType.wallet,
+      color: 0xFF4C3494,
+      monogram: 'OVO',
+    ),
+    AccountPreset(
+      key: 'dana',
+      name: 'DANA',
+      type: AccountType.wallet,
+      color: 0xFF118EEA,
+      monogram: 'DA',
+    ),
+    AccountPreset(
+      key: 'shopeepay',
+      name: 'ShopeePay',
+      type: AccountType.wallet,
+      color: 0xFFEE4D2D,
+      monogram: 'SP',
+    ),
+    AccountPreset(
+      key: 'bca',
+      name: 'BCA',
+      type: AccountType.bank,
+      color: 0xFF0060AF,
+      monogram: 'BCA',
+      aliases: ['Bank Central Asia'],
+    ),
+    AccountPreset(
+      key: 'mandiri',
+      name: 'Bank Mandiri',
+      type: AccountType.bank,
+      color: 0xFF003D79,
+      monogram: 'MDR',
+      aliases: ['Mandiri'],
+    ),
+    AccountPreset(
+      key: 'bri',
+      name: 'BRI',
+      type: AccountType.bank,
+      color: 0xFF00529C,
+      monogram: 'BRI',
+      aliases: ['Bank Rakyat Indonesia'],
+    ),
+    AccountPreset(
+      key: 'bni',
+      name: 'BNI',
+      type: AccountType.bank,
+      color: 0xFFF26522,
+      monogram: 'BNI',
+      aliases: ['Bank Negara Indonesia'],
+    ),
+  ];
+
   /// United Arab Emirates.
   static const List<AccountPreset> _ae = [
     AccountPreset(
@@ -837,6 +966,8 @@ abstract final class AccountPresets {
   static const Map<String, List<AccountPreset>> _byCountry = {
     'PK': pakistan,
     'IN': _in,
+    'BD': _bd,
+    'ID': _id,
     'AE': _ae,
     'SA': _sa,
     'QA': _qa,

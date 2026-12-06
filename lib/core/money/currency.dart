@@ -32,6 +32,8 @@ class Currency {
     Currency('INR', '₹', 2),
     Currency('TRY', '₺', 2),
     Currency('MYR', 'RM', 2),
+    Currency('BDT', '৳', 2),
+    Currency('IDR', 'Rp', 2),
   ];
 
   static final Map<String, Currency> _byCode = {
@@ -51,6 +53,10 @@ class Currency {
     '€': 'EUR',
     '£': 'GBP',
     '₹': 'INR',
+    '৳': 'BDT',
+    'tk': 'BDT',
+    'tk.': 'BDT',
+    'rp': 'IDR',
     'dhs': 'AED',
     'د.إ': 'AED',
   };

@@ -16,6 +16,8 @@ void main() {
       expect(code(region: 'AE', offset: 240), 'AE');
       expect(code(region: 'PK', offset: 300), 'PK');
       expect(code(region: 'DE', offset: 120), 'EU', reason: 'euro area');
+      expect(code(region: 'BD', offset: 360), 'BD');
+      expect(code(region: 'ID', offset: 480), 'ID', reason: 'Bali, WITA');
     });
 
     test('an en_US default in Pakistan time is Pakistan', () {
@@ -24,6 +26,8 @@ void main() {
 
     test('no usable region: time zone, then currency, then Pakistan', () {
       expect(code(offset: 330), 'IN');
+      expect(code(offset: 360), 'BD');
+      expect(code(offset: 420), 'ID');
       expect(code(region: 'BR', offset: -180), 'US');
       expect(code(currency: 'SAR'), 'SA');
       expect(code(), 'PK');
@@ -47,6 +51,10 @@ void main() {
       expect(gb, isNot(contains('HBL')));
       expect(gb.sublist(gb.length - 3), ['PayPal', 'Wise', 'Payoneer']);
       expect(names('PK'), containsAll(['HBL', 'Easypaisa']));
+      expect(names('BD'), containsAll(['bKash', 'Nagad', 'BRAC Bank']));
+      expect(names('ID'), containsAll(['GoPay', 'DANA', 'BCA']));
+      expect(Countries.byCode('BD')!.currencyCode, 'BDT');
+      expect(Countries.byCode('ID')!.currencyCode, 'IDR');
       expect(names('ZZ'), ['Cash', 'PayPal', 'Wise', 'Payoneer']);
     });
 

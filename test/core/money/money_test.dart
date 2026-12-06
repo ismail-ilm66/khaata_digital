@@ -107,6 +107,9 @@ void main() {
       expect(Currency.fromSymbol(r'$'), usd);
       expect(Currency.fromSymbol('RMB')!.code, 'CNY');
       expect(Currency.fromSymbol('AED')!.code, 'AED');
+      expect(Currency.fromSymbol('৳')!.code, 'BDT');
+      expect(Currency.fromSymbol('Tk')!.code, 'BDT');
+      expect(Currency.fromSymbol('Rp')!.code, 'IDR');
       expect(Currency.fromSymbol('???'), isNull);
       expect(Currency.fromSymbol(''), isNull);
     });
