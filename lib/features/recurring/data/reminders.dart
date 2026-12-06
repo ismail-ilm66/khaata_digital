@@ -85,7 +85,9 @@ class LocalReminderScheduler implements ReminderScheduler {
     DateTime Function()? now,
     DateTime? Function(RecurringRule rule, DateTime now)? timeFor,
     DateTime? Function(PlannedPayment item, DateTime now)? toPayTimeFor,
-  }) : _now = now ?? DateTime.now,
+    @visibleForTesting Future<bool> Function()? ask,
+  }) : _ask = ask,
+       _now = now ?? DateTime.now,
        _timeFor = timeFor ?? reminderTimeFor,
        _toPayTimeFor = toPayTimeFor ?? toPayReminderTimeFor;
 
@@ -100,6 +102,15 @@ class LocalReminderScheduler implements ReminderScheduler {
   /// integration test swaps in "a few seconds from now".
   final DateTime? Function(RecurringRule rule, DateTime now) _timeFor;
   final DateTime? Function(PlannedPayment item, DateTime now) _toPayTimeFor;
+
+  /// The platform's permission dialog; tests stand in for it.
+  final Future<bool> Function()? _ask;
+
+  /// The request Android is showing now. A second one meanwhile (a switch
+  /// flipped twice, Home's one-time ask meeting the Repeat sheet's) waits
+  /// for the same answer: Android refuses two at once (Crashlytics,
+  /// "permissionRequestInProgress", DECISIONS #171).
+  Future<bool>? _asking;
 
   static const _channel = AndroidNotificationDetails(
     'bill_reminders',
@@ -157,7 +168,20 @@ class LocalReminderScheduler implements ReminderScheduler {
   Stream<ReminderTap> get opened => _taps.stream;
 
   @override
-  Future<bool> requestPermission() async {
+  Future<bool> requestPermission() =>
+      _asking ??= _request().whenComplete(() => _asking = null);
+
+  /// Never throws: a refusal from the platform reads as "not allowed".
+  Future<bool> _request() async {
+    try {
+      return await (_ask ?? _platformAsk)();
+    } on PlatformException catch (e) {
+      debugPrint('Kharcha: notification permission: ${e.code}');
+      return false;
+    }
+  }
+
+  Future<bool> _platformAsk() async {
     await init(_plugin);
     if (Platform.isAndroid) {
       return await _plugin
