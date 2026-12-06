@@ -148,7 +148,8 @@ class LocalReminderScheduler implements ReminderScheduler {
     }
     await plugin.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        // One colour: a full-colour icon shows as a blank disc.
+        android: AndroidInitializationSettings('@drawable/ic_notification'),
         iOS: DarwinInitializationSettings(
           requestAlertPermission: false,
           requestBadgePermission: false,
