@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart';
 import 'package:drift/isolate.dart';
 import 'package:drift/native.dart';
+import 'package:drift/remote.dart';
+import 'package:stream_channel/stream_channel.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:khaata_digital/core/db/app_database.dart';
 import 'package:khaata_digital/core/error/app_failure.dart';
@@ -106,6 +110,61 @@ void main() {
         ),
       ),
       throwsA(isA<DuplicateNameFailure>()),
+    );
+  });
+
+  // Crashlytics, 1.0.6 (12): the same crash for people. When the database
+  // was first opened by the background job's engine, the app connects
+  // across isolate groups and drift sends errors as text, not objects.
+  test('errors sent as text are understood too', () async {
+    final server = DriftServer(NativeDatabase.memory());
+    final channel = StreamChannelController<Object?>();
+    unawaited(server.serve(channel.foreign, serialize: true));
+    final text = AppDatabase(
+      await connectToRemoteAndInitialize(channel.local, serialize: true),
+    );
+    addTearDown(() async {
+      await text.close();
+      await server.shutdown();
+    });
+
+    final people = PeopleRepositoryImpl(
+      text,
+      TransactionsRepositoryImpl(text, testReceiptStore()),
+    );
+    await people.create('Sara');
+    await expectLater(
+      people.create('Sara'),
+      throwsA(isA<DuplicateNameFailure>()),
+    );
+    await expectLater(
+      AccountsRepositoryImpl(text).create(
+        AccountDraft(
+          name: 'Cash',
+          type: AccountType.cash,
+          currency: Currency.pkr,
+          openingBalance: Money.zero(Currency.pkr),
+        ),
+      ),
+      throwsA(isA<DuplicateNameFailure>()),
+    );
+
+    Object? error;
+    try {
+      await text.customStatement(
+        'INSERT INTO accounts (id, created_at, updated_at, sort_order, name, '
+        "type, currency_code) VALUES ('x', 0, 0, 9, 'Cash', 'cash', 'PKR')",
+      );
+    } catch (e) {
+      error = e;
+    }
+    final reason = ImportService.failureReason(error!);
+    expect(reason, startsWith('2067 '));
+    expect(reason, contains('accounts.name'));
+    expect(
+      reason,
+      isNot(contains("'Cash'")),
+      reason: "the user's data stays out",
     );
   });
 }

@@ -11,7 +11,7 @@ Future<T> guardUniqueName<T>(String name, Future<T> Function() op) async {
   try {
     return await op();
   } catch (e) {
-    if (sqliteCause(e)?.extendedResultCode == _uniqueViolation) {
+    if (sqliteCode(e) == _uniqueViolation) {
       throw DuplicateNameFailure(name.trim());
     }
     rethrow;
