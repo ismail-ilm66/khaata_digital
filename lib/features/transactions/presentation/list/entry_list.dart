@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/di/injection.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/context_x.dart';
@@ -11,6 +12,7 @@ import '../../../../core/widgets/tinted_badge.dart';
 import '../../../settings/presentation/cubit/preference_cubits.dart';
 import '../../domain/day_group.dart';
 import '../../domain/ledger_entry.dart';
+import '../../domain/transactions_repository.dart';
 import '../form/entry_editor_screen.dart';
 import '../widgets/day_header.dart';
 import '../widgets/entry_tile.dart';
@@ -197,12 +199,16 @@ class _SwipeableEntry extends StatelessWidget {
         );
       },
       onDismissed: (_) {
-        final bloc = context.read<TransactionListBloc>()..add(EntryDeleted(id));
+        context.read<TransactionListBloc>().add(EntryDeleted(id));
+        // Undo goes to the repository, not the bloc: the snackbar outlives
+        // this screen, and its bloc is closed once the user leaves
+        // (Crashlytics, "Cannot add new events after calling close").
+        final repo = getIt<TransactionsRepository>();
         showUndo(
           context,
           message: context.l10n.deleted,
           undoLabel: context.l10n.undo,
-          onUndo: () => bloc.add(const DeleteUndone()),
+          onUndo: () => repo.restore(id),
         );
       },
       child: EntryTile(

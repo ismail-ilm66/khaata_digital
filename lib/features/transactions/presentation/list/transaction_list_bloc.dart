@@ -35,10 +35,6 @@ final class EntryDeleted extends TransactionListEvent {
   final String id;
 }
 
-final class DeleteUndone extends TransactionListEvent {
-  const DeleteUndone();
-}
-
 /// Internal: (re)subscribes to the repository for the current query.
 final class _Subscribe extends TransactionListEvent {
   const _Subscribe();
@@ -50,14 +46,12 @@ class TransactionListState extends Equatable {
     this.days = const [],
     this.hasMore = false,
     this.loading = true,
-    this.lastDeletedId,
   });
 
   final EntryQuery query;
   final List<DayGroup> days;
   final bool hasMore;
   final bool loading;
-  final String? lastDeletedId;
 
   bool get isEmpty => !loading && days.isEmpty;
 
@@ -66,17 +60,15 @@ class TransactionListState extends Equatable {
     List<DayGroup>? days,
     bool? hasMore,
     bool? loading,
-    String? Function()? lastDeletedId,
   }) => TransactionListState(
     query: query ?? this.query,
     days: days ?? this.days,
     hasMore: hasMore ?? this.hasMore,
     loading: loading ?? this.loading,
-    lastDeletedId: lastDeletedId != null ? lastDeletedId() : this.lastDeletedId,
   );
 
   @override
-  List<Object?> get props => [query, days, hasMore, loading, lastDeletedId];
+  List<Object?> get props => [query, days, hasMore, loading];
 }
 
 /// The transactions list and search results (spec 4.1 BLoC map).
@@ -145,16 +137,9 @@ class TransactionListBloc
                     (group == null || v.entry.splitGroup != group))
                   v,
           ]),
-          lastDeletedId: () => e.id,
         ),
       );
       await _repo.delete(e.id);
-    });
-    on<DeleteUndone>((e, emit) async {
-      final id = state.lastDeletedId;
-      if (id == null) return;
-      await _repo.restore(id);
-      emit(state.copyWith(lastDeletedId: () => null));
     });
   }
 

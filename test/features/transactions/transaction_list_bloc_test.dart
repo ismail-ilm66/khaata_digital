@@ -86,7 +86,7 @@ void main() {
     expect((await settle()).days.single.entries.single.entry.note, 'chai');
   });
 
-  test('delete then undo', () async {
+  test('delete, then undo after the list has closed', () async {
     await save(100);
     bloc.add(const ListStarted());
     final id = (await settle()).days.single.entries.single.entry.id;
@@ -96,14 +96,14 @@ void main() {
     final next = bloc.stream.first;
     bloc.add(EntryDeleted(id));
     expect((await next).days, isEmpty);
-    var s = await settle();
-    expect(s.isEmpty, isTrue);
-    expect(s.lastDeletedId, id);
+    expect((await settle()).isEmpty, isTrue);
 
-    bloc.add(const DeleteUndone());
-    s = await settle();
-    expect(s.days.single.entries.single.entry.id, id);
-    expect(s.lastDeletedId, isNull);
+    // The Undo snackbar outlives the screen (Crashlytics, "Cannot add new
+    // events after calling close"): it restores through the repository.
+    await bloc.close();
+    await r.transactions.restore(id);
+    bloc = TransactionListBloc(r.transactions)..add(const ListStarted());
+    expect((await settle()).days.single.entries.single.entry.id, id);
   });
 
   test('loads more pages on request', () async {

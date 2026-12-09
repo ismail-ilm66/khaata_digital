@@ -30,6 +30,14 @@ class GoogleDriveStore implements CloudBackupStore {
   Future<void>? _init;
   GoogleSignInAccount? _account;
 
+  /// The Google sign-in or Drive consent screen showing now. A second one
+  /// meanwhile (the weekly backup meeting a tap in Backup) waits for the
+  /// same answer: google_sign_in_android before 7.2.15 answers two at once
+  /// to one caller twice and crashes (Crashlytics, "Reply already
+  /// submitted"); the fixed plugin needs Flutter 3.44.
+  Future<String>? _connecting;
+  Future<GoogleSignInClientAuthorization>? _authorizing;
+
   @override
   bool get available => Platform.isIOS
       ? _iosClientId.isNotEmpty
@@ -49,16 +57,23 @@ class GoogleDriveStore implements CloudBackupStore {
   }
 
   @override
-  Future<String> connect() async {
+  Future<String> connect() =>
+      _connecting ??= _connect().whenComplete(() => _connecting = null);
+
+  Future<String> _connect() async {
     await _ready();
     _account = await SystemScreens.show(
       () => _signIn.authenticate(scopeHint: _scopes),
     );
-    await SystemScreens.show(
-      () => _account!.authorizationClient.authorizeScopes(_scopes),
-    );
+    await _authorize(_account!.authorizationClient);
     return _account!.email;
   }
+
+  Future<GoogleSignInClientAuthorization> _authorize(
+    GoogleSignInAuthorizationClient client,
+  ) => _authorizing ??= SystemScreens.show(
+    () => client.authorizeScopes(_scopes),
+  ).whenComplete(() => _authorizing = null);
 
   @override
   Future<void> disconnect() async {
@@ -76,9 +91,7 @@ class GoogleDriveStore implements CloudBackupStore {
     final auth =
         await client.authorizationForScopes(_scopes) ??
         (interactive
-            ? await SystemScreens.show<GoogleSignInClientAuthorization>(
-                () => client.authorizeScopes(_scopes),
-              )
+            ? await _authorize(client)
             : throw StateError('Drive access needs the user'));
     return drive.DriveApi(auth.authClient(scopes: _scopes));
   }
