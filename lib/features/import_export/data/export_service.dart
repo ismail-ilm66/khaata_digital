@@ -1,3 +1,5 @@
+import 'dart:isolate';
+
 import 'package:injectable/injectable.dart';
 
 import '../../../core/money/currency.dart';
@@ -59,16 +61,19 @@ class ExportService implements Exporter {
     final views = page.items.reversed.toList();
     final activities = HkSheet.write(views.map(recordOf));
 
+    // Encoded off the UI isolate, which runs on Android's main thread: a
+    // large ledger would otherwise freeze the app (DECISIONS #177).
     final List<int> bytes;
     if (format == ExportFormat.csv) {
-      bytes = SpreadsheetCodec.encodeCsv(activities);
+      bytes = await Isolate.run(() => SpreadsheetCodec.encodeCsv(activities));
     } else {
       final overview = await _accounts.watchOverview().first;
-      bytes = SpreadsheetCodec.encodeXlsx([
+      final sheets = [
         (name: SpreadsheetCodec.activitiesSheet, rows: activities),
         (name: 'ACCOUNT', rows: _accountRows(overview)),
         (name: 'CATEGORY', rows: _categoryRows(views)),
-      ]);
+      ];
+      bytes = await Isolate.run(() => SpreadsheetCodec.encodeXlsx(sheets));
     }
     return ExportFile(
       name: _fileName(label, format),

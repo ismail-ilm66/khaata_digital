@@ -97,7 +97,7 @@ class BackupService {
       return BackupFile(
         fileName(manifest.createdAt.toLocal()),
         bytes,
-        BackupArchive.manifestOf(bytes),
+        await _inspect(bytes),
       );
     } finally {
       await tmp.delete(recursive: true);
