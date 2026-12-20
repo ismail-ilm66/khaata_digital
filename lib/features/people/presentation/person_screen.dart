@@ -25,6 +25,7 @@ import '../../transactions/presentation/form/entry_editor_screen.dart';
 import '../domain/person.dart';
 import 'person_badge.dart';
 import 'person_sheets.dart';
+import 'statement_sheet.dart';
 import 'write_off_sheet.dart';
 import '../../../core/widgets/watch.dart';
 
@@ -200,6 +201,16 @@ class _PersonView extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (lines.isNotEmpty) ...[
+            HeaderButton(
+              key: const Key('shareStatement'),
+              icon: AppIcons.share,
+              tooltip: l.shareReport,
+              onPressed: () =>
+                  showStatementSheet(context, person: person, lines: lines),
+            ),
+            const SizedBox(width: AppSpacing.s),
+          ],
           const BalanceEyeButton(buttonKey: Key('personEye')),
           PopupMenuButton<void>(
             icon: Icon(AppIcons.overflow, color: c.ink),

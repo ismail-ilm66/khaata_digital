@@ -20,6 +20,14 @@ import 'helpers/ui.dart';
 Finder _navLabel(String label) =>
     find.descendant(of: find.byType(GlassNavBar), matching: find.text(label));
 
+/// Settings → Language → [name] (each language is listed in its own
+/// script).
+Future<void> _pickLanguage(WidgetTester tester, String name) async {
+  await revealAndTap(tester, find.byKey(const Key('languageSelector')));
+  await tester.tap(find.text(name).last);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   setUp(setUpTestApp);
 
@@ -112,9 +120,7 @@ void main() {
     await tester.pumpAndSettle();
     await revealAndTap(tester, find.byKey(const Key('settingsTile')));
 
-    await reveal(tester, find.text('اردو'));
-    await tester.tap(find.text('اردو'));
-    await tester.pumpAndSettle();
+    await _pickLanguage(tester, 'اردو');
 
     expect(getIt<LocaleCubit>().state, LocaleCubit.urdu);
     expect(
@@ -130,9 +136,7 @@ void main() {
     expect(find.bySemanticsLabel('شامل کریں'), findsOneWidget);
 
     await revealAndTap(tester, find.byKey(const Key('settingsTile')));
-    await reveal(tester, find.text('English'));
-    await tester.tap(find.text('English'));
-    await tester.pumpAndSettle();
+    await _pickLanguage(tester, 'English');
     expect(
       Directionality.of(tester.element(find.byType(SettingsScreen))),
       TextDirection.ltr,
@@ -142,6 +146,31 @@ void main() {
     expect(_navLabel('Home'), findsOneWidget);
   });
 
+  testWidgets('Hindi, Nepali and Bengali localize the shell, left to right', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(_navLabel('More'));
+    await tester.pumpAndSettle();
+    await revealAndTap(tester, find.byKey(const Key('settingsTile')));
+    for (final (name, locale, more) in [
+      ('हिन्दी', LocaleCubit.hindi, 'और'),
+      ('नेपाली', LocaleCubit.nepali, 'थप'),
+      ('বাংলা', LocaleCubit.bengali, 'আরও'),
+    ]) {
+      await _pickLanguage(tester, name);
+      expect(getIt<LocaleCubit>().state, locale);
+      expect(
+        Directionality.of(tester.element(find.byType(SettingsScreen))),
+        TextDirection.ltr,
+      );
+      tester.element(find.byType(SettingsScreen)).pop();
+      await tester.pumpAndSettle();
+      expect(_navLabel(more), findsOneWidget, reason: name);
+      await revealAndTap(tester, find.byKey(const Key('settingsTile')));
+    }
+  });
+
   testWidgets('theme and language survive a restart', (tester) async {
     await pumpApp(tester);
     await tester.tap(_navLabel('More'));
@@ -149,9 +178,7 @@ void main() {
     await revealAndTap(tester, find.byKey(const Key('settingsTile')));
     await reveal(tester, find.text('Dark'));
     await tester.tap(find.text('Dark'));
-    await reveal(tester, find.text('اردو'));
-    await tester.tap(find.text('اردو'));
-    await tester.pumpAndSettle();
+    await _pickLanguage(tester, 'اردو');
 
     // Simulate a cold start against the same database.
     final db = getIt<AppDatabase>();

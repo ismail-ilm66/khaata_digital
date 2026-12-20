@@ -66,7 +66,11 @@ enum SettingKey {
   firstOpened('0'),
 
   /// Notification permission was asked after a first save. Device-only.
-  notificationsAsked('false');
+  notificationsAsked('false'),
+
+  /// The user's name on a person's shared statement (DECISIONS #178);
+  /// empty = "you".
+  reportName('');
 
   const SettingKey(this.defaultValue);
 
@@ -102,6 +106,7 @@ enum SettingKey {
     dailyReminderTime => 'daily_reminder_time',
     firstOpened => 'first_opened',
     notificationsAsked => 'notifications_asked',
+    reportName => 'report_name',
   };
 
   /// Settings that describe this phone, not the user's data: a restore

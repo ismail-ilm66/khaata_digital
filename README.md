@@ -24,7 +24,7 @@ Built with Flutter for Android and iOS. Package / bundle id:
   photos are optional.
 - **Split a bill** with people: your share is recorded as the expense and
   each person's share as udhaar, with every amount editable.
-- **Accounts:** cash, banks and wallets, with ready-made banks for 16
+- **Accounts:** cash, banks and wallets, with ready-made banks for 20
   countries, net worth and the option to hide balances.
 - **Budgets on your pay cycle:** a month that starts on any day, or on the
   last working day, overall or per category.

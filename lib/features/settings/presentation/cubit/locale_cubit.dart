@@ -12,7 +12,10 @@ class LocaleCubit extends SettingCubit<Locale> {
 
   static const Locale english = Locale('en');
   static const Locale urdu = Locale('ur');
-  static const List<Locale> supported = [english, urdu];
+  static const Locale hindi = Locale('hi');
+  static const Locale nepali = Locale('ne');
+  static const Locale bengali = Locale('bn');
+  static const List<Locale> supported = [english, urdu, hindi, nepali, bengali];
 
   @override
   Locale decode(String stored) => supported.firstWhere(

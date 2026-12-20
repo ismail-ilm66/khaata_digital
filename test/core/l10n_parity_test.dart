@@ -12,12 +12,14 @@ Set<String> _messageKeys(String path) {
 }
 
 void main() {
-  test('Urdu ARB has exactly the same message keys as English', () {
-    final en = _messageKeys('lib/core/l10n/arb/app_en.arb');
-    final ur = _messageKeys('lib/core/l10n/arb/app_ur.arb');
-    expect(ur.difference(en), isEmpty, reason: 'extra keys in ur');
-    expect(en.difference(ur), isEmpty, reason: 'missing keys in ur');
-  });
+  for (final code in ['ur', 'hi', 'ne', 'bn']) {
+    test('$code ARB has exactly the same message keys as English', () {
+      final en = _messageKeys('lib/core/l10n/arb/app_en.arb');
+      final other = _messageKeys('lib/core/l10n/arb/app_$code.arb');
+      expect(other.difference(en), isEmpty, reason: 'extra keys in $code');
+      expect(en.difference(other), isEmpty, reason: 'missing keys in $code');
+    });
+  }
 
   test('app supports exactly the locales LocaleCubit offers', () {
     expect(

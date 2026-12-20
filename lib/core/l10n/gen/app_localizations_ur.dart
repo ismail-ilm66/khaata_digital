@@ -2377,4 +2377,135 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get restart => 'دوبارہ شروع کریں';
+
+  @override
+  String get languageHindi => 'हिन्दी';
+
+  @override
+  String get languageNepali => 'नेपाली';
+
+  @override
+  String get languageBengali => 'বাংলা';
+
+  @override
+  String get shareReport => 'رپورٹ شیئر کریں';
+
+  @override
+  String shareReportHint(String name) {
+    return '$name کے ساتھ آپ کے حساب کی PDF';
+  }
+
+  @override
+  String get reportPeriod => 'مدت';
+
+  @override
+  String get reportThisWeek => 'یہ ہفتہ';
+
+  @override
+  String get reportThisMonth => 'یہ مہینہ';
+
+  @override
+  String get reportLastMonth => 'پچھلا مہینہ';
+
+  @override
+  String get reportLast3Months => 'پچھلے 3 مہینے';
+
+  @override
+  String get reportThisYear => 'یہ سال';
+
+  @override
+  String get reportFrom => 'سے';
+
+  @override
+  String get reportTo => 'تک';
+
+  @override
+  String get reportYourName => 'رپورٹ پر آپ کا نام (اختیاری)';
+
+  @override
+  String reportEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count اندراجات',
+      one: '1 اندراج',
+      zero: 'کوئی اندراج نہیں',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sharePdf => 'PDF شیئر کریں';
+
+  @override
+  String get pdfStatement => 'حساب کا گوشوارہ';
+
+  @override
+  String pdfMadeOn(String date) {
+    return '$date کو بنایا گیا';
+  }
+
+  @override
+  String pdfBetween(String me, String name) {
+    return '$me اور $name کے درمیان';
+  }
+
+  @override
+  String get pdfBroughtForward => 'پچھلا بقایا';
+
+  @override
+  String pdfGivenTo(String name) {
+    return '$name کو دیے';
+  }
+
+  @override
+  String pdfReceivedFrom(String name) {
+    return '$name سے ملے';
+  }
+
+  @override
+  String get pdfDetails => 'تفصیل';
+
+  @override
+  String get pdfGiven => 'دیے';
+
+  @override
+  String get pdfReceived => 'ملے';
+
+  @override
+  String get pdfBalance => 'بقایا';
+
+  @override
+  String pdfOwesYou(String name) {
+    return '$name نے آپ کے دینے ہیں';
+  }
+
+  @override
+  String pdfOwesMe(String name, String me) {
+    return '$name نے $me کے دینے ہیں';
+  }
+
+  @override
+  String pdfYouOwe(String name) {
+    return 'آپ نے $name کے دینے ہیں';
+  }
+
+  @override
+  String pdfMeOwes(String me, String name) {
+    return '$me نے $name کے دینے ہیں';
+  }
+
+  @override
+  String get pdfMadeWith => 'خرچہ ایپ سے بنی';
+
+  @override
+  String get pdfPitch => 'خرچ اور ادھار کی مفت ایپ۔ Google Play سے حاصل کریں۔';
+
+  @override
+  String get pdfScan => 'خرچہ حاصل کرنے کے لیے اسکین کریں';
+
+  @override
+  String pdfPage(int page, int total) {
+    return 'صفحہ $page از $total';
+  }
 }

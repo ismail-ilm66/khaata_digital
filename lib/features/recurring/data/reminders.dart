@@ -13,6 +13,7 @@ import 'package:timezone/timezone.dart' as tz;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/gen/app_localizations.dart';
+import '../../../core/l10n/latin_digits.dart';
 import '../../../core/money/money_format.dart';
 import '../../reminders/domain/nudges.dart';
 import '../../settings/domain/setting_key.dart';
@@ -343,6 +344,9 @@ abstract class ReminderModule {
   ) => LocalReminderScheduler(plugin, () => reminderStrings(settings));
 }
 
-/// Reminder strings in the user's chosen app language.
-Future<AppLocalizations> reminderStrings(SettingsRepository settings) async =>
-    lookupAppLocalizations(Locale(await settings.read(SettingKey.locale)));
+/// Reminder strings in the user's chosen app language (dates in 0–9, also
+/// in the background isolate).
+Future<AppLocalizations> reminderStrings(SettingsRepository settings) async {
+  useLatinDigits();
+  return lookupAppLocalizations(Locale(await settings.read(SettingKey.locale)));
+}

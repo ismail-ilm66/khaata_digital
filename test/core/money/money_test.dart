@@ -100,6 +100,11 @@ void main() {
       final unknown = Currency.of('xyz');
       expect(unknown.symbol, 'XYZ');
       expect(unknown.decimals, 2);
+      expect(
+        Currency.of('IQD').decimals,
+        2,
+        reason: 'IQD stored before it was known used the 2-decimal fallback',
+      );
     });
 
     test('resolves informal symbols', () {
@@ -110,6 +115,11 @@ void main() {
       expect(Currency.fromSymbol('৳')!.code, 'BDT');
       expect(Currency.fromSymbol('Tk')!.code, 'BDT');
       expect(Currency.fromSymbol('Rp')!.code, 'IDR');
+      expect(Currency.fromSymbol('रु')!.code, 'NPR');
+      expect(Currency.fromSymbol('NRs')!.code, 'NPR');
+      expect(Currency.fromSymbol('Rs'), pkr, reason: 'Rs stays rupee of PK');
+      expect(Currency.fromSymbol('د.ع')!.code, 'IQD');
+      expect(Currency.fromSymbol('IQD')!.code, 'IQD');
       expect(Currency.fromSymbol('???'), isNull);
       expect(Currency.fromSymbol(''), isNull);
     });

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'core/app_refresh.dart';
 import 'core/db/app_database.dart';
 import 'core/di/injection.dart';
+import 'core/l10n/latin_digits.dart';
 import 'features/backup/data/auto_backup.dart';
 import 'features/backup/presentation/backup_health.dart';
 import 'features/security/presentation/lock_cubit.dart';
@@ -12,6 +13,7 @@ import 'features/onboarding/data/app_start.dart';
 /// load persisted settings and catch up recurring entries before the first
 /// frame.
 Future<void> bootstrap() async {
+  useLatinDigits();
   final healthy = await getIt<AppDatabase>().checkIntegrity();
   if (!healthy) {
     // Home shows a restore prompt; never silently keep writing to a

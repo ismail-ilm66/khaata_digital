@@ -1,8 +1,4 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../../core/telemetry/telemetry.dart';
 import '../../../core/di/injection.dart';
@@ -16,7 +12,6 @@ import '../../../core/widgets/section.dart';
 import '../../../core/widgets/segmented_picker.dart';
 import '../../transactions/domain/entry_query.dart';
 import '../domain/exporter.dart';
-import '../../../core/lifecycle/system_screens.dart';
 
 /// Export to Excel / CSV in Hysab Kytab's layout, then share or save.
 /// With [view], offers "This view" (its filters and period) or everything.
@@ -69,16 +64,10 @@ class _ExportSheetState extends State<_ExportSheet> {
   }
 
   Future<void> _share(ExportFile file) async {
-    final dir = await getTemporaryDirectory();
-    final path = p.join(dir.path, file.name);
-    await File(path).writeAsBytes(file.bytes, flush: true);
-    await SystemScreens.show(
-      () => SharePlus.instance.share(
-        ShareParams(
-          files: [XFile(path, mimeType: file.mime)],
-          subject: file.name,
-        ),
-      ),
+    await getIt<FileGateway>().share(
+      name: file.name,
+      bytes: file.bytes,
+      mime: file.mime,
     );
     if (mounted) Navigator.pop(context);
   }

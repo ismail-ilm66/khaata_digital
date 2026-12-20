@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/dates/budget_cycle.dart';
+import '../../../core/l10n/gen/app_localizations.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/money/currency.dart';
 import '../../../core/region/country.dart';
@@ -180,22 +181,33 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    SettingTile(
-                      icon: AppIcons.language.filled,
-                      title: l10n.settingsLanguage,
-                      control: BlocBuilder<LocaleCubit, Locale>(
-                        builder: (context, locale) => SegmentedPicker<Locale>(
-                          key: const Key('languageSelector'),
-                          value: locale,
-                          onChanged: context.read<LocaleCubit>().set,
-                          options: [
-                            PickerOption(
-                              LocaleCubit.english,
-                              l10n.languageEnglish,
-                            ),
-                            PickerOption(LocaleCubit.urdu, l10n.languageUrdu),
-                          ],
+                    BlocBuilder<LocaleCubit, Locale>(
+                      builder: (context, locale) => SettingTile(
+                        key: const Key('languageSelector'),
+                        icon: AppIcons.language.filled,
+                        title: l10n.settingsLanguage,
+                        trailing: Text(
+                          _languageName(l10n, locale),
+                          style: context.text.titleSmall,
                         ),
+                        onTap: () async {
+                          final chosen = await pickOne<Locale>(
+                            context,
+                            searchable: false,
+                            title: l10n.settingsLanguage,
+                            selected: locale,
+                            items: [
+                              for (final x in LocaleCubit.supported)
+                                PickItem(
+                                  value: x,
+                                  title: _languageName(l10n, x),
+                                ),
+                            ],
+                          );
+                          if (chosen != null && context.mounted) {
+                            await context.read<LocaleCubit>().set(chosen);
+                          }
+                        },
                       ),
                     ),
                     BlocBuilder<HapticsCubit, bool>(
@@ -221,3 +233,13 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 }
+
+/// Each language in its own script.
+String _languageName(AppLocalizations l, Locale locale) =>
+    switch (locale.languageCode) {
+      'ur' => l.languageUrdu,
+      'hi' => l.languageHindi,
+      'ne' => l.languageNepali,
+      'bn' => l.languageBengali,
+      _ => l.languageEnglish,
+    };

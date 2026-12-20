@@ -5,7 +5,10 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
+import 'app_localizations_bn.dart';
 import 'app_localizations_en.dart';
+import 'app_localizations_hi.dart';
+import 'app_localizations_ne.dart';
 import 'app_localizations_ur.dart';
 
 // ignore_for_file: type=lint
@@ -94,7 +97,10 @@ abstract class AppLocalizations {
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
+    Locale('bn'),
     Locale('en'),
+    Locale('hi'),
+    Locale('ne'),
     Locale('ur'),
   ];
 
@@ -4063,6 +4069,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restart'**
   String get restart;
+
+  /// No description provided for @languageHindi.
+  ///
+  /// In en, this message translates to:
+  /// **'हिन्दी'**
+  String get languageHindi;
+
+  /// No description provided for @languageNepali.
+  ///
+  /// In en, this message translates to:
+  /// **'नेपाली'**
+  String get languageNepali;
+
+  /// No description provided for @languageBengali.
+  ///
+  /// In en, this message translates to:
+  /// **'বাংলা'**
+  String get languageBengali;
+
+  /// No description provided for @shareReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Share report'**
+  String get shareReport;
+
+  /// No description provided for @shareReportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A PDF statement of everything with {name}'**
+  String shareReportHint(String name);
+
+  /// No description provided for @reportPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get reportPeriod;
+
+  /// No description provided for @reportThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get reportThisWeek;
+
+  /// No description provided for @reportThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get reportThisMonth;
+
+  /// No description provided for @reportLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get reportLastMonth;
+
+  /// No description provided for @reportLast3Months.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 3 months'**
+  String get reportLast3Months;
+
+  /// No description provided for @reportThisYear.
+  ///
+  /// In en, this message translates to:
+  /// **'This year'**
+  String get reportThisYear;
+
+  /// No description provided for @reportFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get reportFrom;
+
+  /// No description provided for @reportTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get reportTo;
+
+  /// No description provided for @reportYourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name on the report (optional)'**
+  String get reportYourName;
+
+  /// No description provided for @reportEntries.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No entries} =1{1 entry} other{{count} entries}}'**
+  String reportEntries(int count);
+
+  /// No description provided for @sharePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Share PDF'**
+  String get sharePdf;
+
+  /// No description provided for @pdfStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement'**
+  String get pdfStatement;
+
+  /// No description provided for @pdfMadeOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Made on {date}'**
+  String pdfMadeOn(String date);
+
+  /// No description provided for @pdfBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'Between {me} and {name}'**
+  String pdfBetween(String me, String name);
+
+  /// No description provided for @pdfBroughtForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Brought forward'**
+  String get pdfBroughtForward;
+
+  /// No description provided for @pdfGivenTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Given to {name}'**
+  String pdfGivenTo(String name);
+
+  /// No description provided for @pdfReceivedFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Received from {name}'**
+  String pdfReceivedFrom(String name);
+
+  /// No description provided for @pdfDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get pdfDetails;
+
+  /// No description provided for @pdfGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Given'**
+  String get pdfGiven;
+
+  /// No description provided for @pdfReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get pdfReceived;
+
+  /// No description provided for @pdfBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance'**
+  String get pdfBalance;
+
+  /// No description provided for @pdfOwesYou.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} owes you'**
+  String pdfOwesYou(String name);
+
+  /// No description provided for @pdfOwesMe.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} owes {me}'**
+  String pdfOwesMe(String name, String me);
+
+  /// No description provided for @pdfYouOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {name}'**
+  String pdfYouOwe(String name);
+
+  /// No description provided for @pdfMeOwes.
+  ///
+  /// In en, this message translates to:
+  /// **'{me} owes {name}'**
+  String pdfMeOwes(String me, String name);
+
+  /// No description provided for @pdfMadeWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Made with Kharcha'**
+  String get pdfMadeWith;
+
+  /// No description provided for @pdfPitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Free expense and loan tracker. Get it on Google Play.'**
+  String get pdfPitch;
+
+  /// No description provided for @pdfScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan to get Kharcha'**
+  String get pdfScan;
+
+  /// No description provided for @pdfPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {total}'**
+  String pdfPage(int page, int total);
 }
 
 class _AppLocalizationsDelegate
@@ -4076,7 +4286,7 @@ class _AppLocalizationsDelegate
 
   @override
   bool isSupported(Locale locale) =>
-      <String>['en', 'ur'].contains(locale.languageCode);
+      <String>['bn', 'en', 'hi', 'ne', 'ur'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -4085,8 +4295,14 @@ class _AppLocalizationsDelegate
 AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
+    case 'bn':
+      return AppLocalizationsBn();
     case 'en':
       return AppLocalizationsEn();
+    case 'hi':
+      return AppLocalizationsHi();
+    case 'ne':
+      return AppLocalizationsNe();
     case 'ur':
       return AppLocalizationsUr();
   }

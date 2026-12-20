@@ -18,6 +18,8 @@ void main() {
       expect(code(region: 'DE', offset: 120), 'EU', reason: 'euro area');
       expect(code(region: 'BD', offset: 360), 'BD');
       expect(code(region: 'ID', offset: 480), 'ID', reason: 'Bali, WITA');
+      expect(code(region: 'NP', offset: 345), 'NP');
+      expect(code(region: 'IQ', offset: 180), 'IQ', reason: 'not Saudi');
     });
 
     test('an en_US default in Pakistan time is Pakistan', () {
@@ -28,6 +30,7 @@ void main() {
       expect(code(offset: 330), 'IN');
       expect(code(offset: 360), 'BD');
       expect(code(offset: 420), 'ID');
+      expect(code(offset: 345), 'NP');
       expect(code(region: 'BR', offset: -180), 'US');
       expect(code(currency: 'SAR'), 'SA');
       expect(code(), 'PK');
@@ -55,6 +58,13 @@ void main() {
       expect(names('ID'), containsAll(['GoPay', 'DANA', 'BCA']));
       expect(Countries.byCode('BD')!.currencyCode, 'BDT');
       expect(Countries.byCode('ID')!.currencyCode, 'IDR');
+      expect(names('NP'), containsAll(['eSewa', 'Khalti', 'Nabil Bank']));
+      expect(
+        names('IQ'),
+        containsAll(['Zain Cash', 'Qi Card', 'Rafidain Bank']),
+      );
+      expect(Countries.byCode('NP')!.currencyCode, 'NPR');
+      expect(Countries.byCode('IQ')!.currencyCode, 'IQD');
       expect(names('ZZ'), ['Cash', 'PayPal', 'Wise', 'Payoneer']);
     });
 

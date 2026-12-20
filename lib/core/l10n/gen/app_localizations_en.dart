@@ -2385,4 +2385,136 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restart => 'Restart';
+
+  @override
+  String get languageHindi => 'हिन्दी';
+
+  @override
+  String get languageNepali => 'नेपाली';
+
+  @override
+  String get languageBengali => 'বাংলা';
+
+  @override
+  String get shareReport => 'Share report';
+
+  @override
+  String shareReportHint(String name) {
+    return 'A PDF statement of everything with $name';
+  }
+
+  @override
+  String get reportPeriod => 'Period';
+
+  @override
+  String get reportThisWeek => 'This week';
+
+  @override
+  String get reportThisMonth => 'This month';
+
+  @override
+  String get reportLastMonth => 'Last month';
+
+  @override
+  String get reportLast3Months => 'Last 3 months';
+
+  @override
+  String get reportThisYear => 'This year';
+
+  @override
+  String get reportFrom => 'From';
+
+  @override
+  String get reportTo => 'To';
+
+  @override
+  String get reportYourName => 'Your name on the report (optional)';
+
+  @override
+  String reportEntries(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries',
+      one: '1 entry',
+      zero: 'No entries',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sharePdf => 'Share PDF';
+
+  @override
+  String get pdfStatement => 'Statement';
+
+  @override
+  String pdfMadeOn(String date) {
+    return 'Made on $date';
+  }
+
+  @override
+  String pdfBetween(String me, String name) {
+    return 'Between $me and $name';
+  }
+
+  @override
+  String get pdfBroughtForward => 'Brought forward';
+
+  @override
+  String pdfGivenTo(String name) {
+    return 'Given to $name';
+  }
+
+  @override
+  String pdfReceivedFrom(String name) {
+    return 'Received from $name';
+  }
+
+  @override
+  String get pdfDetails => 'Details';
+
+  @override
+  String get pdfGiven => 'Given';
+
+  @override
+  String get pdfReceived => 'Received';
+
+  @override
+  String get pdfBalance => 'Balance';
+
+  @override
+  String pdfOwesYou(String name) {
+    return '$name owes you';
+  }
+
+  @override
+  String pdfOwesMe(String name, String me) {
+    return '$name owes $me';
+  }
+
+  @override
+  String pdfYouOwe(String name) {
+    return 'You owe $name';
+  }
+
+  @override
+  String pdfMeOwes(String me, String name) {
+    return '$me owes $name';
+  }
+
+  @override
+  String get pdfMadeWith => 'Made with Kharcha';
+
+  @override
+  String get pdfPitch =>
+      'Free expense and loan tracker. Get it on Google Play.';
+
+  @override
+  String get pdfScan => 'Scan to get Kharcha';
+
+  @override
+  String pdfPage(int page, int total) {
+    return 'Page $page of $total';
+  }
 }
