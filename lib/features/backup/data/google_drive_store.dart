@@ -10,6 +10,7 @@ import '../domain/backup.dart';
 import '../domain/cloud_backup_store.dart';
 import '../../../core/lifecycle/system_screens.dart';
 import '../../../core/config/app_config.dart';
+import 'google_sign_in_ready.dart';
 
 /// Google Drive backups with the narrow `drive.file` scope: Kharcha can
 /// only see files it created, in a "Kharcha Backups" folder the user can
@@ -27,7 +28,6 @@ class GoogleDriveStore implements CloudBackupStore {
   static const _folderMime = 'application/vnd.google-apps.folder';
 
   final _signIn = GoogleSignIn.instance;
-  Future<void>? _init;
   GoogleSignInAccount? _account;
 
   /// The Google sign-in or Drive consent screen showing now. A second one
@@ -43,10 +43,7 @@ class GoogleDriveStore implements CloudBackupStore {
       ? _iosClientId.isNotEmpty
       : Platform.isAndroid && _serverClientId.isNotEmpty;
 
-  Future<void> _ready() => _init ??= _signIn.initialize(
-    clientId: Platform.isIOS ? _iosClientId : null,
-    serverClientId: _serverClientId.isEmpty ? null : _serverClientId,
-  );
+  Future<void> _ready() => googleSignInReady();
 
   @override
   Future<String?> signedInAccount() async {

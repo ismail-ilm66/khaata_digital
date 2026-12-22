@@ -57,9 +57,8 @@ void main() {
       ..add(const FormStarted(type: TransactionType.transfer));
     await bloc.stream.firstWhere((s) => s.status == FormStatus.ready);
     bloc
-      ..add(const BetweenPeopleChanged(true))
-      ..add(PersonChanged(from))
-      ..add(ToPersonChanged(to))
+      ..add(TransferEndChanged((id: from, isPerson: true)))
+      ..add(TransferEndChanged((id: to, isPerson: true), to: true))
       ..add(AccountChanged(cash))
       ..add(AmountTyped(amount));
     await pumpEventQueue();
@@ -151,12 +150,11 @@ void main() {
       b.add(const FormStarted(type: TransactionType.transfer));
       await b.stream.firstWhere((s) => s.status == FormStatus.ready);
       b
-        ..add(const BetweenPeopleChanged(true))
-        ..add(PersonChanged(ali))
-        ..add(ToPersonChanged(bilal))
-        ..add(const PeopleSwapped());
+        ..add(TransferEndChanged((id: ali, isPerson: true)))
+        ..add(TransferEndChanged((id: bilal, isPerson: true), to: true))
+        ..add(const TransferSwapped());
     },
-    skip: 5,
+    skip: 4,
     verify: (b) {
       expect(b.state.personId, bilal);
       expect(b.state.toPersonId, ali);
@@ -167,7 +165,7 @@ void main() {
     setUpAll(() => WidgetController.hitTestWarningShouldBeFatal = true);
     tearDownAll(() => WidgetController.hitTestWarningShouldBeFatal = false);
 
-    testWidgets('Transfer → Between people: pick both, see the effect, save', (
+    testWidgets('Transfer from one person to another: see the effect, save', (
       t,
     ) async {
       final db = await t.runAsync(setUpTestApp);
@@ -187,27 +185,26 @@ void main() {
       await t.tap(find.text('Transfer'));
       await t.pumpAndSettle();
       await t.enterText(find.byKey(const Key('amountField')), '700');
-      await t.tap(find.text('Between people'));
       await t.pumpAndSettle();
-      expect(find.byKey(const Key('repeatChip')), findsNothing);
 
-      for (final (card, name) in [
-        ('payerCard', 'Ali'),
-        ('payeeCard', 'Bilal'),
+      for (final (end, name) in [
+        ('transferFrom', 'Ali'),
+        ('transferTo', 'Bilal'),
       ]) {
-        await revealAndTap(t, find.byKey(Key(card)));
+        await revealAndTap(t, find.byKey(Key(end)));
         await t.pumpAndSettle();
         await t.tap(find.text(name).last);
         await t.pumpAndSettle();
       }
+      expect(find.byKey(const Key('repeatChip')), findsNothing);
       await revealAndTap(t, find.byKey(const Key('account-Cash')));
       await t.pumpAndSettle();
-      await reveal(t, find.byKey(const Key('peopleEffect')));
+      await reveal(t, find.byKey(const Key('transferEffect')));
       // Amounts keep "Rs" and the figure together with a no-break space.
       final effect = [
         for (final w in t.widgetList<Text>(
           find.descendant(
-            of: find.byKey(const Key('peopleEffect')),
+            of: find.byKey(const Key('transferEffect')),
             matching: find.byType(Text),
           ),
         ))

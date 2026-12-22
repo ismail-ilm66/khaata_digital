@@ -18,6 +18,7 @@ import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/page_scaffold.dart';
 import '../../../core/widgets/surface_card.dart';
 import '../../../core/widgets/tinted_badge.dart';
+import '../../people/presentation/people_screen.dart';
 import '../../settings/presentation/cubit/preference_cubits.dart';
 import '../domain/account.dart';
 import '../domain/account_presets.dart';
@@ -50,6 +51,9 @@ Future<void> addAccount(BuildContext context) async {
     builder: (context) => const _PresetGrid(),
   );
   if (choice == null || !context.mounted) return;
+  // Someone you lend to or borrow from (an email: people were accounts in
+  // Hysab Kytab, so they're looked for here).
+  if (choice == _PresetGrid.person) return PeopleScreen.addPerson(context);
   await context.push(
     Routes.accountForm,
     extra: AccountFormArgs(
@@ -344,6 +348,15 @@ class _PresetGrid extends StatelessWidget {
     monogram: '',
   );
 
+  /// Sentinel for "Person": adds a person instead of an account.
+  static const person = AccountPreset(
+    key: '_person',
+    name: '',
+    type: AccountType.cash,
+    color: 0,
+    monogram: '',
+  );
+
   @override
   Widget build(BuildContext context) {
     Widget cell({
@@ -395,6 +408,12 @@ class _PresetGrid extends StatelessWidget {
             label: p.name,
             onTap: () => Navigator.pop(context, p),
           ),
+        cell(
+          key: const Key('preset-person'),
+          badge: TintedBadge(icon: AppIcons.people.filled, size: 52),
+          label: context.l10n.person,
+          onTap: () => Navigator.pop(context, person),
+        ),
         cell(
           key: const Key('preset-custom'),
           badge: const TintedBadge(icon: AppIcons.plus, size: 52),

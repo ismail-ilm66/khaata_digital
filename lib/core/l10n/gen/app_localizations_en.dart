@@ -473,9 +473,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allCategories => 'All';
 
   @override
-  String get swapAccounts => 'Swap accounts';
-
-  @override
   String tagCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2292,16 +2289,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get convertFailed => 'Couldn\'t move it. Nothing was changed.';
 
   @override
-  String get betweenAccounts => 'Between accounts';
-
-  @override
   String get betweenPeople => 'Between people';
 
   @override
-  String get whoPaid => 'Who paid';
+  String get transferChoose => 'Account or person';
 
   @override
-  String get paidTo => 'Paid to';
+  String transferOwesYou(String amount) {
+    return 'Owes you $amount';
+  }
+
+  @override
+  String transferYouOwe(String amount) {
+    return 'You owe $amount';
+  }
+
+  @override
+  String transferLoanReceived(String person, String amount, String account) {
+    return 'Saved as a loan: $person paid you $amount into $account';
+  }
+
+  @override
+  String transferLoanGiven(String person, String amount, String account) {
+    return 'Saved as a loan: you gave $person $amount from $account';
+  }
 
   @override
   String get swap => 'Swap';
@@ -2516,5 +2527,74 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String pdfPage(int page, int total) {
     return 'Page $page of $total';
+  }
+
+  @override
+  String shareAccountHint(String name) {
+    return 'A PDF statement of $name';
+  }
+
+  @override
+  String get pdfAccountStatement => 'Account statement';
+
+  @override
+  String get pdfMoneyIn => 'Money in';
+
+  @override
+  String get pdfMoneyOut => 'Money out';
+
+  @override
+  String get pdfClosingBalance => 'Closing balance';
+
+  @override
+  String reportBalance(String amount) {
+    return 'Balance $amount';
+  }
+
+  @override
+  String get sendFeedback => 'Send feedback';
+
+  @override
+  String get sendFeedbackHint => 'Ideas, problems, requests';
+
+  @override
+  String get feedbackIntro =>
+      'Ideas, problems, anything. We read every message.';
+
+  @override
+  String get feedbackIdea => 'Idea';
+
+  @override
+  String get feedbackProblem => 'Problem';
+
+  @override
+  String get feedbackMessageHint => 'What would make Kharcha better?';
+
+  @override
+  String get feedbackContact =>
+      'Email or WhatsApp, if you\'d like a reply (optional)';
+
+  @override
+  String get feedbackWhatsSent =>
+      'Sent with the app version and your phone\'s system version, nothing else.';
+
+  @override
+  String get feedbackSend => 'Send';
+
+  @override
+  String get feedbackEmail => 'Email us instead';
+
+  @override
+  String get feedbackThanks => 'Thanks! We read every message.';
+
+  @override
+  String get feedbackQueued => 'Saved. It will send when you\'re online.';
+
+  @override
+  String get feedbackFailed => 'Couldn\'t send it. Try again, or email us.';
+
+  @override
+  String feedbackSubject(String kind) {
+    return 'Kharcha feedback: $kind';
   }
 }

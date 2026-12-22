@@ -1,9 +1,13 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:khaata_digital/core/dates/date_range.dart';
 import 'package:khaata_digital/core/money/currency.dart';
 import 'package:khaata_digital/core/money/money.dart';
 import 'package:khaata_digital/features/people/data/people_repository_impl.dart';
 import 'package:khaata_digital/features/people/domain/person_statement.dart';
+import 'package:khaata_digital/core/l10n/gen/app_localizations.dart';
+import 'package:khaata_digital/core/pdf/statement_document.dart';
 import 'package:khaata_digital/features/people/presentation/statement_pdf.dart';
 
 import '../../helpers/test_repos.dart';
@@ -12,6 +16,7 @@ Money rs(int r) => Money.major(r, Currency.pkr);
 
 /// A person's statement for the shared PDF (DECISIONS #178).
 void main() {
+  setUpAll(initializeDateFormatting);
   late TestRepos r;
   late PeopleRepositoryImpl repo;
   late String cash;
@@ -86,12 +91,19 @@ void main() {
       await r.ledger.expense(cash, 100, personId: ahmed, at: at(10, 5));
     }
     final st = await statement(range: octToDec);
-    final pages = paginate(st);
+    final pages = paginate(
+      personDocument(
+        st,
+        l: lookupAppLocalizations(const Locale('en')),
+        me: '',
+        today: DateTime(2026, 12, 21),
+      ),
+    );
     expect(pages.length, greaterThan(2));
     expect(pages.first.first, isTrue);
     expect(pages.skip(1).every((p) => !p.first), isTrue);
     expect(
-      [for (final p in pages) ...p.rows],
+      [for (final p in pages) ...p.lines],
       [for (var i = 0; i < st.sections.single.rows.length; i++) i],
     );
   });

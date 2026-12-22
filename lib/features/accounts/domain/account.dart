@@ -146,7 +146,7 @@ class AccountStatement extends Equatable {
   final Map<String, Money> after;
 
   /// Each entry's effect (− out, + in) and when it happened, oldest first.
-  final List<({DateTime at, int delta})> moves;
+  final List<({String id, DateTime at, int delta})> moves;
 
   /// Money into the account within [range]: income, transfers in, loans
   /// received, upward adjustments.
@@ -154,6 +154,32 @@ class AccountStatement extends Equatable {
 
   /// Money out of the account within [range], as a positive amount.
   Money moneyOut(DateRange range) => -_sum(range, (d) => d < 0);
+
+  /// The account over [range] (null = all time) for its statement
+  /// (DECISIONS #181): the balance before it, then each entry in it,
+  /// oldest first, with its effect and the balance after.
+  ({
+    Money opening,
+    List<({String id, DateTime at, Money delta, Money after})> lines,
+  })
+  over(DateRange? range) {
+    var opening = account.openingBalance;
+    final lines = <({String id, DateTime at, Money delta, Money after})>[];
+    for (final m in moves) {
+      final at = m.at.toLocal();
+      if (range != null && at.isBefore(range.start)) {
+        opening = after[m.id]!;
+      } else if (range == null || at.isBefore(range.end)) {
+        lines.add((
+          id: m.id,
+          at: m.at,
+          delta: Money(m.delta, account.currency),
+          after: after[m.id]!,
+        ));
+      }
+    }
+    return (opening: opening, lines: lines);
+  }
 
   Money _sum(DateRange range, bool Function(int) take) => Money(
     moves

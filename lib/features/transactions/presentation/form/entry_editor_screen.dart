@@ -205,6 +205,7 @@ class _EditorState extends State<_Editor> {
                         'type': s.isUdhaar ? 'udhaar' : s.type.name,
                         if (s.isCategorySplit) 'split': 'categories',
                         if (s.isPeopleTransfer) 'between': 'people',
+                        if (s.transferLoan != null) 'between': 'person_account',
                         if (widget.fromReminder && s.editingId == null)
                           'via': 'reminder',
                       },
@@ -243,13 +244,9 @@ class _EditorState extends State<_Editor> {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
                               _AmountHero(state: s, typing: typing),
-                              if (s.isTransfer) ...[
-                                _TransferKind(state: s),
-                                if (s.betweenPeople)
-                                  _PeopleTransfer(state: s)
-                                else
-                                  _TransferAccounts(state: s),
-                              ] else
+                              if (s.isTransfer)
+                                _TransferEnds(state: s)
+                              else
                                 _AccountStrip(
                                   key: const Key('accountStrip'),
                                   label: s.type == TransactionType.income
@@ -764,7 +761,7 @@ class _CategoryLineRowState extends State<_CategoryLineRow> {
 }
 
 /// Every account as a one-tap chip in a sideways-scrolling row, the chosen
-/// one scrolled into view. An optional [label] / [trailing] sit above.
+/// one scrolled into view, under an optional [label].
 class _AccountStrip extends StatefulWidget {
   const _AccountStrip({
     super.key,
@@ -772,14 +769,12 @@ class _AccountStrip extends StatefulWidget {
     required this.selectedId,
     required this.onSelected,
     this.label,
-    this.trailing,
   });
 
   final List<Account> accounts;
   final String? selectedId;
   final ValueChanged<String> onSelected;
   final String? label;
-  final Widget? trailing;
 
   @override
   State<_AccountStrip> createState() => _AccountStripState();
@@ -821,8 +816,7 @@ class _AccountStripState extends State<_AccountStrip> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.label != null)
-          _FieldLabel(widget.label!, trailing: widget.trailing),
+        if (widget.label != null) _FieldLabel(widget.label!),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
@@ -852,109 +846,53 @@ class _AccountStripState extends State<_AccountStrip> {
   }
 }
 
-/// Transfers: a From row and a To row of account chips, with swap.
-class _TransferAccounts extends StatelessWidget {
-  const _TransferAccounts({required this.state});
+/// Transfers (DECISIONS #180): From and To, each an account or a person,
+/// with Swap. An account and a person make a loan; two people go through
+/// an account (#167). What saving does is spelt out under them.
+class _TransferEnds extends StatelessWidget {
+  const _TransferEnds({required this.state});
 
   final TransactionFormState state;
 
-  @override
-  Widget build(BuildContext context) {
+  /// One picker for either end: accounts with their balances, then people
+  /// with where the user stands, then Add person.
+  Future<void> _choose(BuildContext context, {required bool to}) async {
     final bloc = context.read<TransactionFormBloc>();
     final l = context.l10n;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _AccountStrip(
-          key: const Key('fromAccount'),
-          label: l.fromAccount,
-          accounts: state.accountsByUse,
-          selectedId: state.accountId,
-          onSelected: (id) => bloc.add(AccountChanged(id)),
-        ),
-        const SizedBox(height: AppSpacing.m),
-        _AccountStrip(
-          key: const Key('toAccount'),
-          label: l.toAccount,
-          accounts: [
-            for (final a in state.accountsByUse)
-              if (a.id != state.accountId) a,
-          ],
-          selectedId: state.toAccountId,
-          onSelected: (id) => bloc.add(ToAccountChanged(id)),
-          trailing: TextButton.icon(
-            key: const Key('swapAccounts'),
-            style: TextButton.styleFrom(
-              visualDensity: VisualDensity.compact,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            onPressed: () {
-              Haptics.selection();
-              bloc.add(const AccountsSwapped());
-            },
-            icon: const Icon(AppIcons.transfer, size: 16),
-            label: Text(l.swapAccounts),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Transfers: between the user's accounts, or between two people.
-class _TransferKind extends StatelessWidget {
-  const _TransferKind({required this.state});
-
-  final TransactionFormState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    // A stored transfer stays what it is; only a new one can switch.
-    if (state.isEditing) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.l,
-        0,
-        AppSpacing.l,
-        AppSpacing.m,
-      ),
-      child: SegmentedPicker<bool>(
-        key: const Key('transferKind'),
-        value: state.betweenPeople,
-        onChanged: (on) =>
-            context.read<TransactionFormBloc>().add(BetweenPeopleChanged(on)),
-        options: [
-          PickerOption(false, l.betweenAccounts),
-          PickerOption(true, l.betweenPeople),
-        ],
-      ),
-    );
-  }
-}
-
-/// "Ali paid Bilal for me" (DECISIONS #167): who paid, who got it, the
-/// account it's recorded through (unchanged by it), and what happens to
-/// both balances.
-class _PeopleTransfer extends StatelessWidget {
-  const _PeopleTransfer({required this.state});
-
-  final TransactionFormState state;
-
-  Future<void> _choose(BuildContext context, {required bool payer}) async {
-    final bloc = context.read<TransactionFormBloc>();
-    final l = context.l10n;
-    const addNew = '_add';
-    final other = payer ? state.toPersonId : state.personId;
-    final picked = await pickOne<String>(
+    final masked = context.read<HideBalanceCubit>().state.masked;
+    const addNew = (id: '_add', isPerson: true);
+    final current = to ? state.toEnd : state.fromEnd;
+    final other = to ? state.fromEnd : state.toEnd;
+    // An edit keeps what it is: accounts stay accounts, people people.
+    final accounts = !state.isEditing || current?.isPerson == false;
+    final people = !state.isEditing || current?.isPerson == true;
+    final picked = await pickOne<TransferEnd>(
       context,
-      title: payer ? l.whoPaid : l.paidTo,
-      selected: payer ? state.personId : state.toPersonId,
-      searchable: state.people.length > 1,
+      title: to ? l.toAccount : l.fromAccount,
+      selected: current,
       items: [
-        _addPersonItem(addNew, l.addPerson),
-        for (final p in state.people)
-          if (p.id != other) _personItem(p),
+        if (accounts)
+          for (final a in state.accountsByUse)
+            if (other != (id: a.id, isPerson: false))
+              PickItem(
+                value: (id: a.id, isPerson: false),
+                title: a.name,
+                subtitle: _amountText(state.accountBalance(a), masked),
+                leading: AccountBadge.of(a, size: 36),
+                group: l.accounts,
+              ),
+        if (people) ...[
+          for (final p in state.people)
+            if (other != (id: p.id, isPerson: true))
+              PickItem(
+                value: (id: p.id, isPerson: true),
+                title: p.name,
+                subtitle: _standing(context, state.standingWith(p.id), masked),
+                leading: PersonBadge(p.name, size: 36),
+                group: l.people,
+              ),
+          _addPersonItem(addNew, l.addPerson, group: l.people),
+        ],
       ],
     );
     if (picked == null || !context.mounted) return;
@@ -963,82 +901,119 @@ class _PeopleTransfer extends StatelessWidget {
       added = await addPerson(context);
       if (added == null) return;
     }
-    final id = added?.id ?? picked;
-    if (payer) {
-      bloc.add(added == null ? PersonChanged(id) : PersonAdded(added));
-    } else {
-      bloc.add(ToPersonChanged(id, added: added));
-    }
+    bloc.add(
+      TransferEndChanged(
+        added == null ? picked : (id: added.id, isPerson: true),
+        to: to,
+        added: added,
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final bloc = context.read<TransactionFormBloc>();
-    final from = state.person;
-    final to = state.toPerson;
+    final from = state.fromEnd;
+    final to = state.toEnd;
+    Widget pill(Key key, TransferEnd? end, {required bool isTo}) {
+      final account = end == null || end.isPerson
+          ? null
+          : state.accounts.where((a) => a.id == end.id).firstOrNull;
+      final person = end == null || !end.isPerson
+          ? null
+          : state.people.where((p) => p.id == end.id).firstOrNull;
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: PillButton(
+            key: key,
+            label: account?.name ?? person?.name ?? l.transferChoose,
+            leading: account != null
+                ? AccountBadge.of(account, size: 20)
+                : person != null
+                ? PersonBadge(person.name, size: 20)
+                : null,
+            selected: end != null,
+            showChevron: true,
+            onTap: () => _choose(context, to: isTo),
+          ),
+        ),
+      );
+    }
+
+    final explained =
+        from != null &&
+        to != null &&
+        from != to &&
+        (state.isPeopleTransfer ||
+            (state.transferLoan != null && state.money.isPositive));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.l),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _PickCard(
-                key: const Key('payerCard'),
-                label: l.whoPaid,
-                title: from?.name ?? l.choosePerson,
-                leading: from == null ? null : PersonBadge(from.name, size: 26),
-                onTap: () => _choose(context, payer: true),
-              ),
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: TextButton.icon(
-                  key: const Key('swapPeople'),
-                  style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                  ),
-                  onPressed: from == null && to == null
-                      ? null
-                      : () {
-                          Haptics.selection();
-                          bloc.add(const PeopleSwapped());
-                        },
-                  icon: const Icon(AppIcons.transfer, size: 16),
-                  label: Text(l.swap),
-                ),
-              ),
-              _PickCard(
-                key: const Key('payeeCard'),
-                label: l.paidTo,
-                title: to?.name ?? l.choosePerson,
-                leading: to == null ? null : PersonBadge(to.name, size: 26),
-                onTap: () => _choose(context, payer: false),
-              ),
-            ],
+        _FieldLabel(l.fromAccount),
+        pill(const Key('transferFrom'), from, isTo: false),
+        const SizedBox(height: AppSpacing.m),
+        _FieldLabel(
+          l.toAccount,
+          trailing: TextButton.icon(
+            key: const Key('swapEnds'),
+            style: TextButton.styleFrom(
+              visualDensity: VisualDensity.compact,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            onPressed: from == null && to == null
+                ? null
+                : () {
+                    Haptics.selection();
+                    bloc.add(const TransferSwapped());
+                  },
+            icon: const Icon(AppIcons.transfer, size: 16),
+            label: Text(l.swap),
           ),
         ),
-        const SizedBox(height: AppSpacing.m),
-        _AccountStrip(
-          key: const Key('throughAccount'),
-          label: l.recordedThrough,
-          accounts: state.accountsByUse,
-          selectedId: state.accountId,
-          onSelected: (id) => bloc.add(AccountChanged(id)),
-        ),
-        if (from != null && to != null && from.id != to.id)
-          _PeopleEffect(state: state),
+        pill(const Key('transferTo'), to, isTo: true),
+        if (state.isPeopleTransfer) ...[
+          const SizedBox(height: AppSpacing.m),
+          _AccountStrip(
+            key: const Key('throughAccount'),
+            label: l.recordedThrough,
+            accounts: state.accountsByUse,
+            selectedId: state.accountId,
+            onSelected: (id) => bloc.add(AccountChanged(id)),
+          ),
+        ],
+        if (explained) _TransferEffect(state: state),
       ],
     );
   }
 }
 
-/// What saving does: "Ali paid Bilal Rs 5,000 for you", each balance
-/// before → after (new transfers only; an edit's "before" already holds
-/// it), and that the account doesn't move.
-class _PeopleEffect extends StatelessWidget {
-  const _PeopleEffect({required this.state});
+/// [m] formatted, or dots while balances are hidden.
+String _amountText(Money m, bool masked) =>
+    masked ? '•••' : const MoneyFormat().format(m);
+
+/// Where the user stands with someone: "Owes you Rs 3,000", "You owe
+/// Rs 1,200", "Settled".
+String _standing(BuildContext context, Money m, bool masked) {
+  final l = context.l10n;
+  final amount = _amountText(m.abs(), masked);
+  return m.isZero
+      ? l.settled
+      : m.isPositive
+      ? l.transferOwesYou(amount)
+      : l.transferYouOwe(amount);
+}
+
+/// What saving a transfer with a person does, before → after (new ones
+/// only; an edit's "before" already holds it). With an account it's a
+/// loan: "Saved as a loan: Ahmed paid you Rs 2,000 into Cash", the
+/// person's balance and the account's. Between two people: "Ali paid
+/// Bilal Rs 5,000 for you", both balances, and that the account doesn't
+/// move.
+class _TransferEffect extends StatelessWidget {
+  const _TransferEffect({required this.state});
 
   final TransactionFormState state;
 
@@ -1056,17 +1031,61 @@ class _PeopleEffect extends StatelessWidget {
         : m.isPositive
         ? l.owesYouAmount(format.format(m))
         : l.youOweAmount(format.format(m.abs()));
-    Widget line(String name, Money before, Money after) => Padding(
+    Widget line(String name, String before, String after) => Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xs),
-      child: Text(
-        '$name: ${describe(before)} → ${describe(after)}',
-        style: context.text.bodySmall,
-      ),
+      child: Text('$name: $before → $after', style: context.text.bodySmall),
     );
-    final from = state.person!;
-    final to = state.toPerson!;
-    final fromBefore = state.balanceOf(from.id, money.currency);
-    final toBefore = state.balanceOf(to.id, money.currency);
+    Widget person(Person p, Money change) {
+      final before = state.balanceOf(p.id, money.currency);
+      return line(p.name, describe(before), describe(before + change));
+    }
+
+    final account = state.account;
+    final loan = state.transferLoan;
+    final String title;
+    final List<Widget> lines;
+    if (loan == null) {
+      final from = state.person!;
+      final to = state.toPerson!;
+      title = money.isPositive
+          ? l.paidForYouAmount(from.name, to.name, format.format(money))
+          : l.paidForYou(from.name, to.name);
+      lines = [
+        if (!state.isEditing && money.isPositive) ...[
+          // Received from the payer: their balance goes down; given to
+          // the payee: theirs goes up.
+          person(from, -money),
+          person(to, money),
+        ],
+        if (account != null)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpacing.xs),
+            child: Text(
+              l.throughUnchanged(account.name),
+              style: context.text.bodySmall?.copyWith(color: c.inkMuted),
+            ),
+          ),
+      ];
+    } else {
+      final p = (state.person ?? state.toPerson)!;
+      final a = account!;
+      // Given: they owe the user more and the account has less; received:
+      // the other way round.
+      final change = loan == UdhaarDirection.gave ? money : -money;
+      final before = state.accountBalance(a);
+      final amount = format.format(money);
+      title = loan == UdhaarDirection.gave
+          ? l.transferLoanGiven(p.name, amount, a.name)
+          : l.transferLoanReceived(p.name, amount, a.name);
+      lines = [
+        person(p, change),
+        line(
+          a.name,
+          _amountText(before, masked),
+          _amountText(before - change, masked),
+        ),
+      ];
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.l,
@@ -1075,7 +1094,7 @@ class _PeopleEffect extends StatelessWidget {
         0,
       ),
       child: DecoratedBox(
-        key: const Key('peopleEffect'),
+        key: const Key('transferEffect'),
         decoration: BoxDecoration(
           color: c.surface,
           borderRadius: BorderRadius.circular(AppRadii.m),
@@ -1086,30 +1105,8 @@ class _PeopleEffect extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                money.isPositive
-                    ? l.paidForYouAmount(
-                        from.name,
-                        to.name,
-                        format.format(money),
-                      )
-                    : l.paidForYou(from.name, to.name),
-                style: context.text.titleSmall,
-              ),
-              if (!state.isEditing && money.isPositive) ...[
-                // Received from the payer: their balance goes down; given
-                // to the payee: theirs goes up.
-                line(from.name, fromBefore, fromBefore - money),
-                line(to.name, toBefore, toBefore + money),
-              ],
-              if (state.account case final a?)
-                Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.xs),
-                  child: Text(
-                    l.throughUnchanged(a.name),
-                    style: context.text.bodySmall?.copyWith(color: c.inkMuted),
-                  ),
-                ),
+              Text(title, style: context.text.titleSmall),
+              ...lines,
             ],
           ),
         ),
@@ -1719,14 +1716,16 @@ PickItem<String> _personItem(Person p) => PickItem(
   leading: PersonBadge(p.name, size: 36),
 );
 
-/// "Add person", kept in view above the people in a picker.
-PickItem<String> _addPersonItem(String value, String title) => PickItem(
-  value: value,
-  title: title,
-  leading: const TintedBadge(icon: AppIcons.plus, size: 36),
-  trailing: const SizedBox.shrink(),
-  pinned: true,
-);
+/// "Add person", kept in view whatever is searched in a picker.
+PickItem<T> _addPersonItem<T>(T value, String title, {String? group}) =>
+    PickItem(
+      value: value,
+      title: title,
+      leading: const TintedBadge(icon: AppIcons.plus, size: 36),
+      trailing: const SizedBox.shrink(),
+      pinned: true,
+      group: group,
+    );
 
 /// Who a bill is split with. "Add person" creates one, ticks them and
 /// reopens the list, so several can be added in one go.

@@ -472,9 +472,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get allCategories => 'सभी';
 
   @override
-  String get swapAccounts => 'अकाउंट बदलें';
-
-  @override
   String tagCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2290,16 +2287,30 @@ class AppLocalizationsHi extends AppLocalizations {
   String get convertFailed => 'ले जाया नहीं जा सका। कुछ नहीं बदला।';
 
   @override
-  String get betweenAccounts => 'अकाउंट के बीच';
-
-  @override
   String get betweenPeople => 'लोगों के बीच';
 
   @override
-  String get whoPaid => 'किसने दिए';
+  String get transferChoose => 'अकाउंट या व्यक्ति';
 
   @override
-  String get paidTo => 'किसको दिए';
+  String transferOwesYou(String amount) {
+    return 'आपको $amount मिलने हैं';
+  }
+
+  @override
+  String transferYouOwe(String amount) {
+    return 'आपको $amount देने हैं';
+  }
+
+  @override
+  String transferLoanReceived(String person, String amount, String account) {
+    return 'उधार के रूप में सेव: $person ने आपको $amount $account में दिए';
+  }
+
+  @override
+  String transferLoanGiven(String person, String amount, String account) {
+    return 'उधार के रूप में सेव: आपने $person को $amount $account से दिए';
+  }
 
   @override
   String get swap => 'बदलें';
@@ -2514,5 +2525,74 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String pdfPage(int page, int total) {
     return 'पेज $page / $total';
+  }
+
+  @override
+  String shareAccountHint(String name) {
+    return '$name के हिसाब की PDF';
+  }
+
+  @override
+  String get pdfAccountStatement => 'अकाउंट का ब्योरा';
+
+  @override
+  String get pdfMoneyIn => 'आया पैसा';
+
+  @override
+  String get pdfMoneyOut => 'गया पैसा';
+
+  @override
+  String get pdfClosingBalance => 'अंतिम बैलेंस';
+
+  @override
+  String reportBalance(String amount) {
+    return 'बैलेंस $amount';
+  }
+
+  @override
+  String get sendFeedback => 'फ़ीडबैक भेजें';
+
+  @override
+  String get sendFeedbackHint => 'सुझाव, समस्याएँ, फ़रमाइशें';
+
+  @override
+  String get feedbackIntro => 'सुझाव, समस्याएँ, कुछ भी। हम हर संदेश पढ़ते हैं।';
+
+  @override
+  String get feedbackIdea => 'सुझाव';
+
+  @override
+  String get feedbackProblem => 'समस्या';
+
+  @override
+  String get feedbackMessageHint => 'खर्चा को और बेहतर क्या बनाएगा?';
+
+  @override
+  String get feedbackContact =>
+      'ईमेल या WhatsApp, अगर आप जवाब चाहते हैं (वैकल्पिक)';
+
+  @override
+  String get feedbackWhatsSent =>
+      'ऐप वर्ज़न और फ़ोन के सिस्टम वर्ज़न के साथ भेजा जाता है, और कुछ नहीं।';
+
+  @override
+  String get feedbackSend => 'भेजें';
+
+  @override
+  String get feedbackEmail => 'इसके बजाय ईमेल करें';
+
+  @override
+  String get feedbackThanks => 'धन्यवाद! हम हर संदेश पढ़ते हैं।';
+
+  @override
+  String get feedbackQueued => 'सेव हो गया। इंटरनेट आने पर भेज दिया जाएगा।';
+
+  @override
+  String get feedbackFailed =>
+      'भेजा नहीं जा सका। फिर कोशिश करें, या ईमेल करें।';
+
+  @override
+  String feedbackSubject(String kind) {
+    return 'Kharcha feedback: $kind';
   }
 }

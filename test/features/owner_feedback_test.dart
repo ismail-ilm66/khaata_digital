@@ -17,6 +17,7 @@ import 'package:khaata_digital/core/widgets/glass_nav_bar.dart';
 import 'package:khaata_digital/features/accounts/presentation/accounts_screen.dart';
 import 'package:khaata_digital/features/budgets/domain/budget.dart';
 import 'package:khaata_digital/features/budgets/presentation/budgets_screen.dart';
+import 'package:khaata_digital/features/people/domain/person.dart';
 import 'package:khaata_digital/features/people/presentation/people_screen.dart';
 import 'package:khaata_digital/features/security/domain/device_auth.dart';
 import 'package:khaata_digital/features/security/presentation/lock_cubit.dart';
@@ -417,6 +418,32 @@ void main() {
     expect(
       await t.runAsync(() => db.settingsDao.read(SettingKey.country)),
       'AE',
+    );
+  });
+
+  testWidgets('Add account offers a person too (email: people were '
+      'accounts in Hysab Kytab)', (t) async {
+    await start(t);
+    unawaited(t.element(find.byType(GlassNavBar)).push(Routes.accounts));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('addAccount')));
+    await t.pumpAndSettle();
+    await revealAndTap(t, find.byKey(const Key('preset-person')));
+    await t.enterText(find.byKey(const Key('personNameField')), 'Bilal');
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('personSave')));
+    await t.pumpAndSettle();
+    // A person, not an account, and their page opens.
+    expect(find.text('Bilal'), findsWidgets);
+    final o = await t.runAsync(
+      () => getIt<PeopleRepository>().watchOverview().first,
+    );
+    expect(o!.people.single.person.name, 'Bilal');
+    expect(
+      (await t.runAsync(
+        () => db.accountsDao.balances(),
+      ))!.map((b) => b.account.name),
+      isNot(contains('Bilal')),
     );
   });
 }

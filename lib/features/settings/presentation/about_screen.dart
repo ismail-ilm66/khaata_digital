@@ -1,18 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/di/injection.dart';
-import '../../../core/lifecycle/system_screens.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/context_x.dart';
 import '../../../core/widgets/app_icons.dart';
-import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/headline_card.dart';
 import '../../../core/widgets/page_scaffold.dart';
 import '../../../core/widgets/section.dart';
 import '../../../core/widgets/surface_card.dart';
 import '../../../core/widgets/watch.dart';
+import '../../feedback/presentation/email_us.dart';
 import '../data/diagnostics.dart';
 import '../domain/changelog.dart';
 import 'package:go_router/go_router.dart';
@@ -22,35 +19,6 @@ import '../../../core/router/routes.dart';
 /// prefilled diagnostics email, and the "No ads, ever" promise.
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
-
-  Future<void> _contact(BuildContext context) async {
-    final l = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
-    final report = await getIt<Diagnostics>().report();
-    final to = Diagnostics.supportEmail;
-    if (to.isNotEmpty) {
-      final mail = Uri(
-        scheme: 'mailto',
-        path: to,
-        query: _query({
-          'subject': l.supportSubject,
-          'body': '\n\n---\n$report',
-        }),
-      );
-      try {
-        if (await SystemScreens.show(() => launchUrl(mail))) return;
-      } catch (_) {
-        // No mail app: fall through to copying.
-      }
-    }
-    await Clipboard.setData(ClipboardData(text: report));
-    messenger.toast(l.diagnosticsCopied);
-  }
-
-  /// mailto wants %20, not "+", for spaces.
-  static String _query(Map<String, String> params) => params.entries
-      .map((e) => '${e.key}=${Uri.encodeComponent(e.value)}')
-      .join('&');
 
   @override
   Widget build(BuildContext context) {
@@ -62,14 +30,17 @@ class AboutScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
           sliver: SliverList.list(
             children: [
-              Watch<String>(
-                () => Stream.fromFuture(getIt<Diagnostics>().appVersion()),
-                builder: (context, version) => HeadlineCard(
-                  key: const Key('aboutHeadline'),
-                  icon: AppIcons.shield,
-                  title: 'Kharcha',
-                  subtitle: version == null ? null : l.version(version),
-                  footer: Text(l.noAds, style: context.text.bodyMedium),
+              _SevenTaps(
+                onUnlocked: () => context.push(Routes.feedbackInbox),
+                child: Watch<String>(
+                  () => Stream.fromFuture(getIt<Diagnostics>().appVersion()),
+                  builder: (context, version) => HeadlineCard(
+                    key: const Key('aboutHeadline'),
+                    icon: AppIcons.shield,
+                    title: 'Kharcha',
+                    subtitle: version == null ? null : l.version(version),
+                    footer: Text(l.noAds, style: context.text.bodyMedium),
+                  ),
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),
@@ -84,7 +55,7 @@ class AboutScreen extends StatelessWidget {
                     subtitle: Diagnostics.supportEmail.isEmpty
                         ? l.copyDiagnosticsHint
                         : l.contactUsHint,
-                    onTap: () => _contact(context),
+                    onTap: () => emailUs(context, subject: l.supportSubject),
                   ),
                   SettingTile(
                     key: const Key('privacyTile'),
@@ -138,4 +109,37 @@ class AboutScreen extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Seven quick taps on [child] open the team's feedback inbox (DECISIONS
+/// #184). Anyone can find it; only the admins in firestore.rules can read.
+class _SevenTaps extends StatefulWidget {
+  const _SevenTaps({required this.child, required this.onUnlocked});
+
+  final Widget child;
+  final VoidCallback onUnlocked;
+
+  @override
+  State<_SevenTaps> createState() => _SevenTapsState();
+}
+
+class _SevenTapsState extends State<_SevenTaps> {
+  int _taps = 0;
+  DateTime _last = DateTime(0);
+
+  void _tap() {
+    final now = DateTime.now();
+    _taps = now.difference(_last) < const Duration(seconds: 1) ? _taps + 1 : 1;
+    _last = now;
+    if (_taps < 7) return;
+    _taps = 0;
+    widget.onUnlocked();
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: _tap,
+    child: widget.child,
+  );
 }

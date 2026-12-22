@@ -58,6 +58,8 @@ void main() {
     const telemetry = [
       'lib/core/telemetry/',
       'lib/core/update/',
+      // Send feedback and the team's inbox (#182, #184).
+      'lib/features/feedback/data/',
       'lib/main.dart',
       'lib/firebase_options.dart',
     ];

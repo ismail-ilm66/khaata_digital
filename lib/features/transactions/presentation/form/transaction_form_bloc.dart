@@ -181,29 +181,18 @@ final class ReceiptRemoved extends TransactionFormEvent {
   final String? path;
 }
 
-/// Transfers: swap the source and destination accounts.
-final class AccountsSwapped extends TransactionFormEvent {
-  const AccountsSwapped();
+/// Transfers: From and To change places, whatever each is.
+final class TransferSwapped extends TransactionFormEvent {
+  const TransferSwapped();
 }
 
-/// Transfer between accounts (false) or between people (true): "Ali paid
-/// Bilal for me" (DECISIONS #167).
-final class BetweenPeopleChanged extends TransactionFormEvent {
-  const BetweenPeopleChanged(this.on);
-  final bool on;
-}
-
-/// Between people: who received the money ([PersonChanged] picks who
-/// paid). [added] is a person just created from the picker.
-final class ToPersonChanged extends TransactionFormEvent {
-  const ToPersonChanged(this.personId, {this.added});
-  final String personId;
+/// Transfers (DECISIONS #180): From (or, with [to], To) becomes [end], an
+/// account or a person. [added] is a person just created from the picker.
+final class TransferEndChanged extends TransactionFormEvent {
+  const TransferEndChanged(this.end, {this.to = false, this.added});
+  final TransferEnd end;
+  final bool to;
   final Person? added;
-}
-
-/// Between people: swap who paid and who received.
-final class PeopleSwapped extends TransactionFormEvent {
-  const PeopleSwapped();
 }
 
 /// A split bill also needs its [shares], confirmed by the user.
@@ -217,6 +206,9 @@ final class FormSubmitted extends TransactionFormEvent {
 enum AmountTarget { amount, toAmount }
 
 enum FormStatus { loading, ready, saving, saved, failed }
+
+/// One end of a transfer: an account or a person, by id.
+typedef TransferEnd = ({String id, bool isPerson});
 
 class TransactionFormState extends Equatable {
   const TransactionFormState({
@@ -251,10 +243,10 @@ class TransactionFormState extends Equatable {
     this.lines = const [],
     this.splitGroup,
     this.firstLineAuto = true,
-    this.betweenPeople = false,
     this.toPersonId,
     this.pairIds,
     this.balances = const {},
+    this.accountBalances = const {},
   });
 
   final FormStatus status;
@@ -322,10 +314,8 @@ class TransactionFormState extends Equatable {
   /// The first line follows what the others leave until it's typed into.
   final bool firstLineAuto;
 
-  /// A transfer between people (DECISIONS #167): [personId] paid
-  /// [toPersonId] for the user. Saved as two loans through [accountId]
-  /// that cancel out there: received from the payer, given to the payee.
-  final bool betweenPeople;
+  /// A transfer's To when it's a person; [personId] is its From when
+  /// that's a person (see [fromEnd]).
   final String? toPersonId;
 
   /// Editing one: the stored entries of each side.
@@ -335,11 +325,61 @@ class TransactionFormState extends Equatable {
   /// transfer between people will change it to is shown before saving.
   final Map<String, Map<Currency, Money>> balances;
 
+  /// Each account's balance now, by account id: shown in the transfer
+  /// picker and before → after for a loan.
+  final Map<String, Money> accountBalances;
+
   /// [personId]'s balance in [currency] (+ they owe the user).
   Money balanceOf(String id, Currency currency) =>
       balances[id]?[currency] ?? Money.zero(currency);
 
-  bool get isPeopleTransfer => isTransfer && betweenPeople;
+  /// Where the user stands with person [id], for the transfer picker: in
+  /// this entry's currency, else their first.
+  Money standingWith(String id) =>
+      balances[id]?[currency] ??
+      balances[id]?.values.firstOrNull ??
+      Money.zero(currency);
+
+  /// From and To of a transfer: accounts, people, or one of each
+  /// (DECISIONS #180), kept in the fields of what it saves as. People are
+  /// [personId] (From) and [toPersonId] (To). [accountId] is From when
+  /// From is an account, else the one account of a loan (To), or the
+  /// account two people go through; [toAccountId] is To only between two
+  /// accounts.
+  TransferEnd? get fromEnd => personId != null
+      ? (id: personId!, isPerson: true)
+      : accountId == null
+      ? null
+      : (id: accountId!, isPerson: false);
+
+  TransferEnd? get toEnd => toPersonId != null
+      ? (id: toPersonId!, isPerson: true)
+      : switch (personId != null ? accountId : toAccountId) {
+          final id? => (id: id, isPerson: false),
+          null => null,
+        };
+
+  /// A transfer between people (DECISIONS #167): [personId] paid
+  /// [toPersonId] for the user. Saved as two loans through [accountId]
+  /// that cancel out there: received from the payer, given to the payee.
+  bool get isPeopleTransfer =>
+      isTransfer && personId != null && toPersonId != null;
+
+  /// A transfer between an account and a person is a loan (DECISIONS
+  /// #180): given when the money goes to them, received when it comes
+  /// from them; exactly what Loan mode saves.
+  UdhaarDirection? get transferLoan => !isTransfer || isPeopleTransfer
+      ? null
+      : toPersonId != null
+      ? UdhaarDirection.gave
+      : personId != null
+      ? UdhaarDirection.received
+      : null;
+
+  /// The account's balance now ([accountBalances]), in its currency.
+  Money accountBalance(Account a) =>
+      accountBalances[a.id] ?? Money.zero(a.currency);
+
   Person? get toPerson => people.where((p) => p.id == toPersonId).firstOrNull;
 
   bool get isCategorySplit => lines.isNotEmpty;
@@ -450,14 +490,19 @@ class TransactionFormState extends Equatable {
   /// What's missing before saving, checked when Save is tapped (the
   /// amount instead keeps Save disabled until it's typed).
   EntryProblem? get missing {
-    if (account == null) return EntryProblem.accountRequired;
-    if (isPeopleTransfer) {
-      return personId == null || toPersonId == null
-          ? EntryProblem.personRequired
-          : personId == toPersonId
-          ? EntryProblem.samePerson
-          : null;
+    if (isTransfer) {
+      final (from, to) = (fromEnd, toEnd);
+      if (from == null) return EntryProblem.accountRequired;
+      if (to == null) return EntryProblem.destinationRequired;
+      if (from == to) {
+        return from.isPerson
+            ? EntryProblem.samePerson
+            : EntryProblem.sameAccount;
+      }
+      // Two people still need the account it's recorded through.
+      return account == null ? EntryProblem.accountRequired : null;
     }
+    if (account == null) return EntryProblem.accountRequired;
     if (isUdhaar && personId == null) return EntryProblem.personRequired;
     if (isCategorySplit) {
       if (lines.any((l) => l.categoryId == null)) {
@@ -477,23 +522,30 @@ class TransactionFormState extends Equatable {
       money.isPositive &&
       (!isCategorySplit || linesAddUp);
 
-  EntryDraft toDraft() => EntryDraft(
-    type: type,
-    amount: money,
-    accountId: accountId,
-    toAccountId: isTransfer ? toAccountId : null,
-    toAmount: crossCurrency ? toMoney : null,
-    fxRateMicros: crossCurrency ? rateMicros : null,
-    categoryId: isTransfer || isUdhaar ? null : categoryId,
-    personId: isUdhaar ? personId : null,
-    place: place,
-    occurredAt: occurredAt.toUtc(),
-    note: note.trim(),
-    tags: tags,
-    events: events,
-    keptAttachments: keptAttachments,
-    newReceiptPaths: newReceiptPaths,
-  );
+  EntryDraft toDraft() {
+    final loan = transferLoan;
+    return EntryDraft(
+      type: loan?.type ?? type,
+      amount: money,
+      accountId: accountId,
+      toAccountId: isTransfer && loan == null ? toAccountId : null,
+      toAmount: crossCurrency ? toMoney : null,
+      fxRateMicros: crossCurrency ? rateMicros : null,
+      categoryId: isTransfer || isUdhaar ? null : categoryId,
+      personId: isUdhaar
+          ? personId
+          : loan == null
+          ? null
+          : personId ?? toPersonId,
+      place: place,
+      occurredAt: occurredAt.toUtc(),
+      note: note.trim(),
+      tags: tags,
+      events: events,
+      keptAttachments: keptAttachments,
+      newReceiptPaths: newReceiptPaths,
+    );
+  }
 
   TransactionFormState copyWith({
     FormStatus? status,
@@ -501,7 +553,7 @@ class TransactionFormState extends Equatable {
     TransactionType? type,
     AmountBuffer? amount,
     AmountBuffer? toAmount,
-    String? accountId,
+    String? Function()? accountId,
     String? Function()? toAccountId,
     String? Function()? categoryId,
     String? Function()? personId,
@@ -525,7 +577,6 @@ class TransactionFormState extends Equatable {
     List<CategoryLine>? lines,
     String? Function()? splitGroup,
     bool? firstLineAuto,
-    bool? betweenPeople,
     String? Function()? toPersonId,
   }) => TransactionFormState(
     status: status ?? this.status,
@@ -533,7 +584,7 @@ class TransactionFormState extends Equatable {
     type: type ?? this.type,
     amount: amount ?? this.amount,
     toAmount: toAmount ?? this.toAmount,
-    accountId: accountId ?? this.accountId,
+    accountId: accountId != null ? accountId() : this.accountId,
     toAccountId: toAccountId != null ? toAccountId() : this.toAccountId,
     categoryId: categoryId != null ? categoryId() : this.categoryId,
     personId: personId != null ? personId() : this.personId,
@@ -559,10 +610,10 @@ class TransactionFormState extends Equatable {
     lines: lines ?? this.lines,
     splitGroup: splitGroup != null ? splitGroup() : this.splitGroup,
     firstLineAuto: firstLineAuto ?? this.firstLineAuto,
-    betweenPeople: betweenPeople ?? this.betweenPeople,
     toPersonId: toPersonId != null ? toPersonId() : this.toPersonId,
     pairIds: pairIds,
     balances: balances,
+    accountBalances: accountBalances,
   );
 
   @override
@@ -598,10 +649,10 @@ class TransactionFormState extends Equatable {
     lines,
     splitGroup,
     firstLineAuto,
-    betweenPeople,
     toPersonId,
     pairIds,
     balances,
+    accountBalances,
   ];
 }
 
@@ -626,9 +677,8 @@ class TransactionFormBloc
     on<AmountTyped>(_onAmount);
     on<AccountChanged>(_onAccount);
     on<ToAccountChanged>(
-      (e, emit) => emit(
-        state.copyWith(toAccountId: () => e.accountId, problem: () => null),
-      ),
+      (e, emit) =>
+          emit(_withEnds(state.fromEnd, (id: e.accountId, isPerson: false))),
     );
     on<CategoryTapped>(
       (e, emit) => emit(
@@ -648,7 +698,7 @@ class TransactionFormBloc
       ),
     );
     on<ReceiptRemoved>(_onReceiptRemoved);
-    on<AccountsSwapped>(_onSwap);
+    on<TransferSwapped>(_onSwap);
     on<UdhaarChosen>(_onUdhaar);
     on<UdhaarDirectionChanged>(
       (e, emit) =>
@@ -742,35 +792,11 @@ class TransactionFormBloc
       (e, emit) =>
           emit(state.copyWith(repeat: () => e.frequency, remind: e.remind)),
     );
-    on<BetweenPeopleChanged>(
+    on<TransferEndChanged>(
       (e, emit) => emit(
-        state.copyWith(
-          betweenPeople: e.on,
-          personId: () => null,
-          toPersonId: () => null,
-          // Goes through one account: the one in From, kept if chosen.
-          toAccountId: () => e.on ? null : state.toAccountId,
-          toAmount: const AmountBuffer(),
-          repeat: () => null,
-          problem: () => null,
-        ),
-      ),
-    );
-    on<ToPersonChanged>(
-      (e, emit) => emit(
-        state.copyWith(
-          toPersonId: () => e.personId,
-          people: e.added == null ? null : [...state.people, e.added!],
-          problem: () => null,
-        ),
-      ),
-    );
-    on<PeopleSwapped>(
-      (e, emit) => emit(
-        state.copyWith(
-          personId: () => state.toPersonId,
-          toPersonId: () => state.personId,
-        ),
+        e.to
+            ? _withEnds(state.fromEnd, e.end, added: e.added)
+            : _withEnds(e.end, state.toEnd, added: e.added),
       ),
     );
     on<FormSubmitted>(_onSubmit);
@@ -799,17 +825,18 @@ class TransactionFormBloc
     FormStarted e,
     Emitter<TransactionFormState> emit,
   ) async {
-    final accounts = [
-      for (final s in (await _accounts.watchOverview().first).accounts)
-        s.account,
-    ];
     final categories = await _categories.all();
     final frequent = await _transactions.frequentCategoryIds(limit: 200);
     final frequentAccounts = await _transactions.frequentAccountIds();
     final home = Currency.of(await _settings.read(SettingKey.currencyCode));
+    final accountSummaries = (await _accounts.watchOverview().first).accounts;
     final overview = (await _people.watchOverview().first).people;
     final people = [for (final p in overview) p.person];
     final balances = {for (final p in overview) p.person.id: p.balance};
+    final accounts = [for (final s in accountSummaries) s.account];
+    final accountBalances = {
+      for (final s in accountSummaries) s.account.id: s.balance,
+    };
 
     if (e.editId case final id?) {
       var entry = await _transactions.byId(id);
@@ -877,7 +904,7 @@ class TransactionFormBloc
           splitGroup: group,
           firstLineAuto: false,
           balances: balances,
-          betweenPeople: pair,
+          accountBalances: accountBalances,
           toPersonId: pair ? gave.personId : null,
           pairIds: pair ? (from: received.id, to: gave.id) : null,
           lines: split
@@ -906,6 +933,7 @@ class TransactionFormBloc
       homeCurrency: home,
       people: people,
       balances: balances,
+      accountBalances: accountBalances,
     );
     if (e.udhaar != null || e.personId != null) {
       final direction = e.udhaar ?? UdhaarDirection.gave;
@@ -958,7 +986,6 @@ class TransactionFormBloc
       state.copyWith(
         isUdhaar: false,
         personId: () => null,
-        betweenPeople: false,
         toPersonId: () => null,
         splitWith: [],
         // A transfer has no categories; another kind needs its own.
@@ -975,7 +1002,6 @@ class TransactionFormBloc
   void _onUdhaar(UdhaarChosen e, Emitter<TransactionFormState> emit) => emit(
     state.copyWith(
       isUdhaar: true,
-      betweenPeople: false,
       toPersonId: () => null,
       type: TransactionType.expense,
       splitWith: [],
@@ -1023,38 +1049,77 @@ class TransactionFormBloc
     }
   }
 
+  /// The typed amount, or none if it has more decimals than [account]'s
+  /// currency allows.
+  AmountBuffer _amountFor(Account account) =>
+      Money.parse(
+            state.amount.text.isEmpty ? '0' : state.amount.text,
+            account.currency,
+          ) ==
+          null
+      ? const AmountBuffer()
+      : state.amount;
+
   void _onAccount(AccountChanged e, Emitter<TransactionFormState> emit) {
-    final account = state.accounts.firstWhere((a) => a.id == e.accountId);
-    // Re-validate the typed text against the new currency's decimals.
-    final retyped = Money.parse(
-      state.amount.text.isEmpty ? '0' : state.amount.text,
-      account.currency,
-    );
+    final s = state;
+    // A transfer's From, unless it's the account two people go through.
+    if (s.isTransfer && !s.isPeopleTransfer) {
+      final end = (id: e.accountId, isPerson: false);
+      // Picking the destination as the source swaps the two.
+      emit(_withEnds(end, s.toEnd == end ? s.fromEnd : s.toEnd));
+      return;
+    }
+    final account = s.accounts.firstWhere((a) => a.id == e.accountId);
     emit(
-      state.copyWith(
-        accountId: e.accountId,
-        amount: retyped == null ? const AmountBuffer() : state.amount,
-        // Picking the destination as the source swaps the two.
-        toAccountId: state.toAccountId == e.accountId
-            ? () => state.accountId
-            : null,
+      s.copyWith(
+        accountId: () => e.accountId,
+        amount: _amountFor(account),
         problem: () => null,
       ),
     );
   }
 
-  void _onSwap(AccountsSwapped e, Emitter<TransactionFormState> emit) {
-    final to = state.toAccountId;
-    if (to == null) return;
+  /// A transfer from [from] to [to] (DECISIONS #180), each an account, a
+  /// person, or not chosen yet, written into the fields of what it saves
+  /// as (see [TransactionFormState.fromEnd]).
+  TransactionFormState _withEnds(
+    TransferEnd? from,
+    TransferEnd? to, {
+    Person? added,
+  }) {
+    final s = state;
+    String? accountOf(TransferEnd? end) =>
+        end == null || end.isPerson ? null : end.id;
+    final fromPerson = from?.isPerson ?? false;
+    final toPerson = to?.isPerson ?? false;
+    final twoPeople = fromPerson && toPerson;
+    // Two people go through the account chosen last, if any.
+    final accountId = twoPeople
+        ? s.accountId
+        : accountOf(fromPerson ? to : from);
+    final account = s.accounts.where((a) => a.id == accountId).firstOrNull;
+    return s.copyWith(
+      people: added == null ? null : [...s.people, added],
+      personId: () => fromPerson ? from!.id : null,
+      toPersonId: () => toPerson ? to!.id : null,
+      accountId: () => accountId,
+      toAccountId: () => fromPerson ? null : accountOf(to),
+      amount: account == null ? null : _amountFor(account),
+      // Two loans can't repeat as one rule.
+      repeat: twoPeople ? () => null : null,
+      problem: () => null,
+    );
+  }
+
+  void _onSwap(TransferSwapped e, Emitter<TransactionFormState> emit) {
+    final s = state;
+    if (s.fromEnd == null && s.toEnd == null) return;
     // The typed amount only survives if it's still in the right currency.
-    final keep = !state.crossCurrency;
+    final keep = !s.crossCurrency;
     emit(
-      state.copyWith(
-        accountId: to,
-        toAccountId: () => state.accountId,
+      _withEnds(s.toEnd, s.fromEnd).copyWith(
         amount: keep ? null : const AmountBuffer(),
         toAmount: const AmountBuffer(),
-        problem: () => null,
       ),
     );
   }
@@ -1160,7 +1225,10 @@ class TransactionFormBloc
         );
       }
       if (state.repeat case final frequency?
-          when !state.isEditing && !state.isSplit && !state.isCategorySplit) {
+          when !state.isEditing &&
+              !state.isSplit &&
+              !state.isCategorySplit &&
+              !state.isPeopleTransfer) {
         await _recurring.create(draft, frequency, remind: state.remind);
         try {
           await _reminders.sync(await _recurring.active());

@@ -25,11 +25,12 @@ import '../domain/account.dart';
 import 'account_badge.dart';
 import 'account_form_cubit.dart';
 import 'account_form_screen.dart';
+import 'account_report.dart';
 
 /// One account's statement (DECISIONS #166): its balance and this month's
 /// money in and out, then its entries, newest first, each with the
-/// balance after it, sorted and filtered like the Transactions tab. The
-/// pencil edits the account.
+/// balance after it, sorted and filtered like the Transactions tab. Share
+/// sends its statement as a PDF (#181); the pencil edits the account.
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key, required this.id});
 
@@ -79,6 +80,15 @@ class _AccountView extends StatelessWidget {
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (statement.moves.isNotEmpty || !a.openingBalance.isZero) ...[
+              HeaderButton(
+                key: const Key('shareAccount'),
+                icon: AppIcons.share,
+                tooltip: l.shareReport,
+                onPressed: () => showAccountReportSheet(context, statement),
+              ),
+              const SizedBox(width: AppSpacing.s),
+            ],
             const BalanceEyeButton(buttonKey: Key('accountEye')),
             const SizedBox(width: AppSpacing.s),
             HeaderButton(

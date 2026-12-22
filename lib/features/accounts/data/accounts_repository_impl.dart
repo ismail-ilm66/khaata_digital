@@ -67,7 +67,9 @@ class AccountsRepositoryImpl implements AccountsRepository {
           account: a,
           balance: lines.isEmpty ? a.openingBalance : money(lines.last.balance),
           after: {for (final l in lines) l.id: money(l.balance)},
-          moves: [for (final l in lines) (at: l.occurredAt, delta: l.delta)],
+          moves: [
+            for (final l in lines) (id: l.id, at: l.occurredAt, delta: l.delta),
+          ],
         );
       });
 

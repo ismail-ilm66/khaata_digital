@@ -105,6 +105,7 @@ void main() {
     Routes.categories: () => null,
     Routes.about: () => null,
     Routes.privacy: () => null,
+    Routes.feedbackInbox: () => null,
     Routes.welcome: () => null,
   };
 

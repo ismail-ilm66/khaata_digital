@@ -65,6 +65,7 @@ class PickItem<T> {
     this.leading,
     this.trailing,
     this.pinned = false,
+    this.group,
   });
 
   final T value;
@@ -75,6 +76,10 @@ class PickItem<T> {
 
   /// Stays in the list whatever is searched (e.g. "Add person").
   final bool pinned;
+
+  /// A heading over each run of items in the same group ("Accounts",
+  /// "People"); none when null.
+  final String? group;
 }
 
 /// Lists at least this long get a search field.
@@ -202,7 +207,12 @@ class _SearchableListState<T> extends State<_SearchableList<T>> {
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: EdgeInsets.only(bottom: widget.bottomPadding),
             children: [
-              for (final item in shown) widget.row(item),
+              for (final (i, item) in shown.indexed) ...[
+                if (item.group case final group?
+                    when i == 0 || shown[i - 1].group != group)
+                  _GroupHeading(group),
+                widget.row(item),
+              ],
               if (nothing) const _NoMatches(),
             ],
           ),
@@ -210,6 +220,27 @@ class _SearchableListState<T> extends State<_SearchableList<T>> {
       ],
     );
   }
+}
+
+/// The small heading over a group of items in a pick sheet.
+class _GroupHeading extends StatelessWidget {
+  const _GroupHeading(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      AppSpacing.xl,
+      AppSpacing.s,
+      AppSpacing.xl,
+      AppSpacing.xs,
+    ),
+    child: Text(
+      text,
+      style: context.text.labelMedium!.copyWith(color: context.colors.inkMuted),
+    ),
+  );
 }
 
 /// A sheet with checkable [items]; returns the chosen set, or null if

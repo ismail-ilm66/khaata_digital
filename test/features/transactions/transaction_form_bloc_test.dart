@@ -254,7 +254,7 @@ void main() {
       await send(ToAccountChanged(bank));
       await keys('300');
       final before = bloc.state;
-      final s = await send(const AccountsSwapped());
+      final s = await send(const TransferSwapped());
       expect(s.accountId, before.toAccountId);
       expect(s.toAccountId, before.accountId);
       expect(s.amount.text, '300');

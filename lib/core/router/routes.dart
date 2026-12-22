@@ -35,6 +35,10 @@ abstract final class Routes {
   static const settings = '/settings';
   static const privacy = '/privacy';
 
+  /// The team's feedback inbox (DECISIONS #184); About → tap the version
+  /// seven times.
+  static const feedbackInbox = '/feedback-inbox';
+
   static String entry(String id) => '/entry/$id';
   static String account(String id) => '/account/$id';
   static String toPerson(String accountId) => '/to-person/$accountId';

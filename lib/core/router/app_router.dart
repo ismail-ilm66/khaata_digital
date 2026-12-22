@@ -10,6 +10,7 @@ import '../../features/backup/presentation/restore_screen.dart';
 import '../../features/budgets/presentation/budgets_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/import_export/presentation/import_screen.dart';
+import '../../features/feedback/presentation/feedback_inbox_screen.dart';
 import '../../features/people/presentation/people_screen.dart';
 import '../../features/people/presentation/person_screen.dart';
 import '../../features/recurring/presentation/recurring_screen.dart';
@@ -145,6 +146,10 @@ GoRouter createRouter({String initialLocation = Routes.home}) {
       GoRoute(
         path: Routes.about,
         builder: (context, state) => const AboutScreen(),
+      ),
+      GoRoute(
+        path: Routes.feedbackInbox,
+        builder: (context, state) => const FeedbackInboxScreen(),
       ),
       GoRoute(
         path: Routes.settings,

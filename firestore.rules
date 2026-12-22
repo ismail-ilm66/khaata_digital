@@ -1,0 +1,41 @@
+rules_version = '2';
+
+// Send feedback (DECISIONS #182): anyone may add a well-formed message.
+// Only the admins below, signed in with Google (#184), may read it, mark
+// it done or delete it. Everything else is closed.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /feedback/{id} {
+      allow create: if isFeedback(request.resource.data);
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done'])
+        && request.resource.data.done is bool;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // The team's Google accounts; Google must have verified the email.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['ilm68265@gmail.com'];
+    }
+
+    function isFeedback(d) {
+      return d.keys().hasOnly(['kind', 'text', 'contact', 'appVersion',
+                               'system', 'language', 'country', 'createdAt'])
+        && d.keys().hasAll(['kind', 'text', 'createdAt'])
+        && d.kind in ['idea', 'problem', 'other']
+        && d.text is string && d.text.size() > 0 && d.text.size() <= 2000
+        && d.get('contact', '') is string && d.get('contact', '').size() <= 100
+        && d.get('appVersion', '') is string && d.get('appVersion', '').size() <= 40
+        && d.get('system', '') is string && d.get('system', '').size() <= 200
+        && d.get('language', '') is string && d.get('language', '').size() <= 10
+        && d.get('country', '') is string && d.get('country', '').size() <= 10
+        && d.createdAt == request.time;
+    }
+  }
+}

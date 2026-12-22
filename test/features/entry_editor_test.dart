@@ -211,27 +211,29 @@ void main() {
     expect(saved.note, 'Chai with Ali');
   });
 
-  testWidgets('transfers pick From and To from chips; picking To as From '
+  testWidgets('transfers pick From and To from one picker each; Swap '
       'swaps them', (t) async {
     await openAdd(t);
     await t.tap(find.text('Transfer'));
     await t.pumpAndSettle();
     await t.enterText(amount(), '1000');
-    Finder chip(String strip, String name) => find.descendant(
-      of: find.byKey(Key(strip)),
-      matching: find.byKey(Key('account-$name')),
-    );
-    await t.tap(chip('fromAccount', 'Cash'));
+    FocusManager.instance.primaryFocus?.unfocus();
     await t.pumpAndSettle();
-    await t.tap(chip('toAccount', 'Meezan Bank'));
-    await t.pumpAndSettle();
-    // Now choose Meezan Bank as the source: the two swap.
-    await t.tap(
-      find.descendant(
-        of: find.byKey(const Key('fromAccount')),
-        matching: find.byKey(const Key('account-Meezan Bank')),
-      ),
-    );
+    Future<void> pick(String end, String name) async {
+      await t.tap(find.byKey(Key(end)));
+      await t.pumpAndSettle();
+      await t.tap(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text(name),
+        ),
+      );
+      await t.pumpAndSettle();
+    }
+
+    await pick('transferFrom', 'Cash');
+    await pick('transferTo', 'Meezan Bank');
+    await t.tap(find.byKey(const Key('swapEnds')));
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('saveEntry')));
     await t.pumpAndSettle();

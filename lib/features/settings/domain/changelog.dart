@@ -3,6 +3,25 @@
 /// language for everything else.
 const List<({String version, String date, List<String> notes})> changelog = [
   (
+    version: '1.0.11',
+    date: '2026-12',
+    notes: [
+      'Share an account\'s statement as a PDF, for any period.',
+      'Transfer money between a person and an account, or between people, from Transfer.',
+      'Add a person straight from Add account.',
+      'Send feedback from More: ideas, problems, anything. The privacy policy now covers it.',
+    ],
+  ),
+  (
+    version: '1.0.10',
+    date: '2026-12',
+    notes: [
+      'Share a person\'s hisab as a PDF: pick a period, add your name, send it on WhatsApp.',
+      'Hindi, Nepali and Bengali.',
+      'Banks and wallets for Nepal and Iraq.',
+    ],
+  ),
+  (
     version: '1.0.1',
     date: '2026-10',
     notes: [

@@ -183,10 +183,22 @@ void main() {
     await t.pumpAndSettle();
     await t.enterText(find.byKey(const Key('amountField')), '300');
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('account-Cash')).first);
+    FocusManager.instance.primaryFocus?.unfocus();
     await t.pumpAndSettle();
-    await t.tap(find.byKey(const Key('account-Meezan Bank')).last);
-    await t.pumpAndSettle();
+    for (final (end, name) in [
+      ('transferFrom', 'Cash'),
+      ('transferTo', 'Meezan Bank'),
+    ]) {
+      await t.tap(find.byKey(Key(end)));
+      await t.pumpAndSettle();
+      await t.tap(
+        find.descendant(
+          of: find.byType(BottomSheet),
+          matching: find.text(name),
+        ),
+      );
+      await t.pumpAndSettle();
+    }
     await t.tap(find.byKey(const Key('saveEntry')));
     await t.pumpAndSettle();
 

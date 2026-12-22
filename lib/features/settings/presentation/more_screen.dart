@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:share_plus/share_plus.dart';
 
+import '../../feedback/presentation/feedback_sheet.dart';
 import '../../../core/dates/calendar_day.dart';
 import '../../../core/lifecycle/system_screens.dart';
 import '../../../core/telemetry/telemetry.dart';
@@ -126,6 +127,13 @@ class MoreScreen extends StatelessWidget {
                     icon: AppIcons.guide,
                     title: l10n.howToUse,
                     onTap: () => replayHomeTour(context),
+                  ),
+                  SettingTile(
+                    key: const Key('feedbackTile'),
+                    icon: AppIcons.feedback,
+                    title: l10n.sendFeedback,
+                    subtitle: l10n.sendFeedbackHint,
+                    onTap: () => showFeedbackSheet(context),
                   ),
                   SettingTile(
                     key: const Key('shareTile'),

@@ -968,12 +968,6 @@ abstract class AppLocalizations {
   /// **'All'**
   String get allCategories;
 
-  /// No description provided for @swapAccounts.
-  ///
-  /// In en, this message translates to:
-  /// **'Swap accounts'**
-  String get swapAccounts;
-
   /// No description provided for @tagCount.
   ///
   /// In en, this message translates to:
@@ -3926,29 +3920,41 @@ abstract class AppLocalizations {
   /// **'Couldn\'t move it. Nothing was changed.'**
   String get convertFailed;
 
-  /// No description provided for @betweenAccounts.
-  ///
-  /// In en, this message translates to:
-  /// **'Between accounts'**
-  String get betweenAccounts;
-
   /// No description provided for @betweenPeople.
   ///
   /// In en, this message translates to:
   /// **'Between people'**
   String get betweenPeople;
 
-  /// No description provided for @whoPaid.
+  /// No description provided for @transferChoose.
   ///
   /// In en, this message translates to:
-  /// **'Who paid'**
-  String get whoPaid;
+  /// **'Account or person'**
+  String get transferChoose;
 
-  /// No description provided for @paidTo.
+  /// No description provided for @transferOwesYou.
   ///
   /// In en, this message translates to:
-  /// **'Paid to'**
-  String get paidTo;
+  /// **'Owes you {amount}'**
+  String transferOwesYou(String amount);
+
+  /// No description provided for @transferYouOwe.
+  ///
+  /// In en, this message translates to:
+  /// **'You owe {amount}'**
+  String transferYouOwe(String amount);
+
+  /// No description provided for @transferLoanReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as a loan: {person} paid you {amount} into {account}'**
+  String transferLoanReceived(String person, String amount, String account);
+
+  /// No description provided for @transferLoanGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved as a loan: you gave {person} {amount} from {account}'**
+  String transferLoanGiven(String person, String amount, String account);
 
   /// No description provided for @swap.
   ///
@@ -4273,6 +4279,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Page {page} of {total}'**
   String pdfPage(int page, int total);
+
+  /// No description provided for @shareAccountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A PDF statement of {name}'**
+  String shareAccountHint(String name);
+
+  /// No description provided for @pdfAccountStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Account statement'**
+  String get pdfAccountStatement;
+
+  /// No description provided for @pdfMoneyIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Money in'**
+  String get pdfMoneyIn;
+
+  /// No description provided for @pdfMoneyOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Money out'**
+  String get pdfMoneyOut;
+
+  /// No description provided for @pdfClosingBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing balance'**
+  String get pdfClosingBalance;
+
+  /// No description provided for @reportBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance {amount}'**
+  String reportBalance(String amount);
+
+  /// No description provided for @sendFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get sendFeedback;
+
+  /// No description provided for @sendFeedbackHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ideas, problems, requests'**
+  String get sendFeedbackHint;
+
+  /// No description provided for @feedbackIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Ideas, problems, anything. We read every message.'**
+  String get feedbackIntro;
+
+  /// No description provided for @feedbackIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'Idea'**
+  String get feedbackIdea;
+
+  /// No description provided for @feedbackProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Problem'**
+  String get feedbackProblem;
+
+  /// No description provided for @feedbackMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What would make Kharcha better?'**
+  String get feedbackMessageHint;
+
+  /// No description provided for @feedbackContact.
+  ///
+  /// In en, this message translates to:
+  /// **'Email or WhatsApp, if you\'d like a reply (optional)'**
+  String get feedbackContact;
+
+  /// No description provided for @feedbackWhatsSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent with the app version and your phone\'s system version, nothing else.'**
+  String get feedbackWhatsSent;
+
+  /// No description provided for @feedbackSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get feedbackSend;
+
+  /// No description provided for @feedbackEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email us instead'**
+  String get feedbackEmail;
+
+  /// No description provided for @feedbackThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks! We read every message.'**
+  String get feedbackThanks;
+
+  /// No description provided for @feedbackQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved. It will send when you\'re online.'**
+  String get feedbackQueued;
+
+  /// No description provided for @feedbackFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send it. Try again, or email us.'**
+  String get feedbackFailed;
+
+  /// No description provided for @feedbackSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Kharcha feedback: {kind}'**
+  String feedbackSubject(String kind);
 }
 
 class _AppLocalizationsDelegate

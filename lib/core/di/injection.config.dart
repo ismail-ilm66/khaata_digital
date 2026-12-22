@@ -53,6 +53,11 @@ import 'package:khaata_digital/features/categories/presentation/categories_cubit
     as _i276;
 import 'package:khaata_digital/features/convert/data/account_person_converter.dart'
     as _i395;
+import 'package:khaata_digital/features/feedback/data/firebase_inbox.dart'
+    as _i420;
+import 'package:khaata_digital/features/feedback/data/firestore_feedback.dart'
+    as _i357;
+import 'package:khaata_digital/features/feedback/domain/feedback.dart' as _i127;
 import 'package:khaata_digital/features/home/presentation/home_cubit.dart'
     as _i24;
 import 'package:khaata_digital/features/import_export/data/export_service.dart'
@@ -140,6 +145,14 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i943.SilentTelemetry(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i127.FeedbackInbox>(
+      () => _i420.MemoryFeedbackInbox(),
+      registerFor: {_test},
+    );
+    gh.lazySingleton<_i127.FeedbackSender>(
+      () => _i357.RecordingFeedback(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i948.AppUpdate>(
       () => _i948.NoAppUpdate(),
       registerFor: {_test},
@@ -208,8 +221,16 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i318.ReportsRepository>(
       () => _i423.ReportsRepositoryImpl(gh<_i577.AppDatabase>()),
     );
+    gh.lazySingleton<_i127.FeedbackInbox>(
+      () => _i420.FirebaseFeedbackInbox(),
+      registerFor: {_prod},
+    );
     gh.factory<_i610.TransactionListBloc>(
       () => _i610.TransactionListBloc(gh<_i208.TransactionsRepository>()),
+    );
+    gh.lazySingleton<_i127.FeedbackSender>(
+      () => _i357.FirestoreFeedback(),
+      registerFor: {_prod},
     );
     gh.lazySingleton<_i756.Diagnostics>(
       () => _i756.Diagnostics(

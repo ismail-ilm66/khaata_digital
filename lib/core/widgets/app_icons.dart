@@ -76,6 +76,11 @@ abstract final class AppIcons {
   static const IconData calendar = PhosphorIconsRegular.calendarBlank;
   static const IconData clock = PhosphorIconsRegular.clock;
   static const IconData note = PhosphorIconsRegular.notePencil;
+  static const IconData feedback = PhosphorIconsRegular.chatCircleText;
+  static const IconData idea = PhosphorIconsRegular.lightbulb;
+  static const IconData bug = PhosphorIconsRegular.bug;
+  static const IconData chat = PhosphorIconsRegular.chatCircle;
+  static const IconData signOut = PhosphorIconsRegular.signOut;
   static const IconData camera = PhosphorIconsRegular.camera;
   static const IconData gallery = PhosphorIconsRegular.images;
   static const IconData receipt = PhosphorIconsRegular.receipt;
