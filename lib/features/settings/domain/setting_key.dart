@@ -74,7 +74,7 @@ enum SettingKey {
 
   /// Net worth counts loans both ways: what people owe you, less what you
   /// owe them (DECISIONS #185).
-  netWorthLoans('true');
+  netWorthLoans('false');
 
   const SettingKey(this.defaultValue);
 

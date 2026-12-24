@@ -9,7 +9,7 @@ const List<({String version, String date, List<String> notes})> changelog = [
       'Share an account\'s statement as a PDF, for any period.',
       'Transfer money between a person and an account, or between people, from Transfer.',
       'Add a person straight from Add account.',
-      'Net worth now counts what people owe you and what you owe them. Turn it off under the total on Accounts.',
+      'Net worth can count what people owe you and what you owe them: turn on Include loans under the total on Accounts.',
       'Swipe the green card on Home to see how last month closed, and the months before.',
       'Home shows every account and its balance at a glance, no scrolling.',
       'Erase all data, under Backup & data, to start fresh before importing again.',

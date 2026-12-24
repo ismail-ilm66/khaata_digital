@@ -45,7 +45,7 @@ void main() {
     expect(even.addedTo({Currency.pkr: rs(0)}), {Currency.pkr: rs(0)});
   });
 
-  testWidgets('Home counts loans; the switch on Accounts leaves them out', (
+  testWidgets('loans are left out until the switch on Accounts adds them', (
     t,
   ) async {
     final db = await setUpTestApp();
@@ -63,7 +63,7 @@ void main() {
 
     Money netWorth() =>
         t.widget<AmountText>(find.byKey(const Key('netWorth'))).money;
-    expect(netWorth(), rs(13800));
+    expect(netWorth(), rs(10000), reason: 'off by default');
 
     await t.tap(find.byKey(const Key('homeNetWorth')));
     await t.pumpAndSettle();
@@ -74,14 +74,14 @@ void main() {
     await t.ensureVisible(toggle);
     await t.tap(toggle);
     await t.pumpAndSettle();
-    expect(getIt<NetWorthLoansCubit>().state, isFalse);
+    expect(getIt<NetWorthLoansCubit>().state, isTrue);
     expect(
       await getIt<SettingsRepository>().read(SettingKey.netWorthLoans),
-      'false',
+      'true',
     );
 
     Navigator.of(t.element(find.byKey(const Key('netWorthLoans')))).pop();
     await t.pumpAndSettle();
-    expect(netWorth(), rs(10000));
+    expect(netWorth(), rs(13800));
   });
 }

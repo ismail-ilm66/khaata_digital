@@ -152,10 +152,11 @@ class AccountsByUseCubit extends SettingCubit<bool> {
 @lazySingleton
 class NetWorthLoansCubit extends SettingCubit<bool> {
   NetWorthLoansCubit(SettingsRepository r)
-    : super(r, SettingKey.netWorthLoans, true);
+    : super(r, SettingKey.netWorthLoans, false);
 
+  /// Off unless turned on (owner, before release: #185).
   @override
-  bool decode(String stored) => stored != 'false';
+  bool decode(String stored) => stored == 'true';
 
   @override
   String encode(bool value) => '$value';
