@@ -782,6 +782,18 @@ abstract class AppLocalizations {
   /// **'Net worth'**
   String get netWorth;
 
+  /// No description provided for @netWorthLoans.
+  ///
+  /// In en, this message translates to:
+  /// **'Include loans'**
+  String get netWorthLoans;
+
+  /// No description provided for @netWorthLoansHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What people owe you, minus what you owe them'**
+  String get netWorthLoansHint;
+
   /// No description provided for @custom.
   ///
   /// In en, this message translates to:
@@ -1795,6 +1807,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your full history as Excel or CSV'**
   String get exportAllSubtitle;
+
+  /// No description provided for @eraseAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase all data'**
+  String get eraseAll;
+
+  /// No description provided for @eraseAllHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start fresh, for example before importing again'**
+  String get eraseAllHint;
+
+  /// No description provided for @eraseAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase all data?'**
+  String get eraseAllTitle;
+
+  /// No description provided for @eraseAllMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Every entry, account, person, budget and receipt on this phone is deleted and Kharcha starts fresh. Your settings stay. Back up first if you might want it back.'**
+  String get eraseAllMessage;
+
+  /// No description provided for @eraseAllConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase everything'**
+  String get eraseAllConfirm;
+
+  /// No description provided for @eraseAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything was erased'**
+  String get eraseAllDone;
 
   /// No description provided for @ofTotal.
   ///
@@ -3536,6 +3584,12 @@ abstract class AppLocalizations {
   /// **'On Google Play'**
   String get rateAppHint;
 
+  /// No description provided for @moreApps.
+  ///
+  /// In en, this message translates to:
+  /// **'More apps from us'**
+  String get moreApps;
+
   /// No description provided for @ratingTitle.
   ///
   /// In en, this message translates to:
@@ -3619,6 +3673,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} over this month'**
   String overThisMonth(String amount);
+
+  /// No description provided for @openedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened at {amount}'**
+  String openedAt(String amount);
+
+  /// No description provided for @backToThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to this month'**
+  String get backToThisMonth;
 
   /// No description provided for @toPayDue.
   ///
@@ -4304,11 +4370,11 @@ abstract class AppLocalizations {
   /// **'Money out'**
   String get pdfMoneyOut;
 
-  /// No description provided for @pdfClosingBalance.
+  /// No description provided for @closingBalance.
   ///
   /// In en, this message translates to:
   /// **'Closing balance'**
-  String get pdfClosingBalance;
+  String get closingBalance;
 
   /// No description provided for @reportBalance.
   ///

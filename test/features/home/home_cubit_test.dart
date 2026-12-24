@@ -23,15 +23,58 @@ void main() {
     await r.close();
   });
 
-  Future<void> save(TransactionType type, int rupees, DateTime local) =>
-      r.transactions.save(
-        EntryDraft(
-          type: type,
-          amount: Money.major(rupees, Currency.pkr),
-          accountId: cash,
-          occurredAt: local.toUtc(),
-        ),
-      );
+  Future<void> save(
+    TransactionType type,
+    int rupees,
+    DateTime local, {
+    String? personId,
+  }) => r.transactions.save(
+    EntryDraft(
+      type: type,
+      amount: Money.major(rupees, Currency.pkr),
+      accountId: cash,
+      occurredAt: local.toUtc(),
+      personId: personId,
+    ),
+  );
+
+  Money rs(int r) => Money.major(r, Currency.pkr);
+
+  test('a past month shows how net worth opened and closed (#186)', () async {
+    await save(TransactionType.income, 10000, DateTime(2026, 9, 5, 12));
+    await save(TransactionType.expense, 700, DateTime(2026, 9, 10, 12));
+    final ali = await r.people.create('Ali');
+    // Lent on the 20th: out of cash, owed back.
+    await save(
+      TransactionType.expense,
+      500,
+      DateTime(2026, 9, 20, 12),
+      personId: ali,
+    );
+    await save(TransactionType.expense, 300, DateTime(2026, 10, 2, 12));
+    final home = r.homeCubit(cycle)..start(now: () => DateTime(2026, 10, 6));
+    await pumpEventQueue();
+    expect(home.state.past, isNull);
+    expect(home.state.history(cycle.state), (available: 1, back: 0));
+
+    home.step(-1);
+    await pumpEventQueue();
+    final past = home.state.past!;
+    expect(past.id, const CycleId(2026, 9));
+    expect(past.opened.net(loans: true), {Currency.pkr: rs(0)});
+    expect(past.closed.net(loans: true), {Currency.pkr: rs(9300)});
+    expect(past.closed.net(loans: false), {Currency.pkr: rs(8800)});
+
+    home.step(-1);
+    await pumpEventQueue();
+    expect(home.state.cycle, const CycleId(2026, 9), reason: 'no entries');
+
+    home.showCurrent();
+    await pumpEventQueue();
+    expect(home.state.isCurrent, isTrue);
+    expect(home.state.past, isNull);
+    await home.close();
+  });
 
   test(
     'this-cycle totals follow the month-start setting (salary on the 25th)',

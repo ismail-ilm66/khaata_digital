@@ -147,7 +147,7 @@ StatementDocument accountDocument(
           StatementTile(l.pdfMoneyIn, moneyIn),
           StatementTile(l.pdfMoneyOut, moneyOut),
           StatementTile(
-            l.pdfClosingBalance,
+            l.closingBalance,
             closing,
             negative: closing.isNegative,
           ),

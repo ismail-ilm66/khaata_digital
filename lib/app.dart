@@ -144,6 +144,7 @@ class _KharchaAppState extends State<KharchaApp> {
         BlocProvider.value(value: getIt<CurrencyCubit>()),
         BlocProvider.value(value: getIt<CountryCubit>()),
         BlocProvider.value(value: getIt<AccountsByUseCubit>()),
+        BlocProvider.value(value: getIt<NetWorthLoansCubit>()),
       ],
       child: Builder(
         builder: (context) {

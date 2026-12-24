@@ -45,15 +45,17 @@ class PeopleRepositoryImpl implements PeopleRepository {
   static const int _ledgerLimit = 1 << 20;
 
   @override
-  Stream<PeopleOverview> watchOverview() => _db.peopleDao.watchBalances().map(
-    (rows) => PeopleOverview.of([
-      for (final r in rows)
-        PersonSummary(r.person.toDomain(), {
-          for (final e in r.byCurrency.entries)
-            Currency.of(e.key): Money(e.value, Currency.of(e.key)),
-        }),
-    ]),
-  );
+  Stream<PeopleOverview> watchOverview({DateTime? before}) => _db.peopleDao
+      .watchBalances(before: before)
+      .map(
+        (rows) => PeopleOverview.of([
+          for (final r in rows)
+            PersonSummary(r.person.toDomain(), {
+              for (final e in r.byCurrency.entries)
+                Currency.of(e.key): Money(e.value, Currency.of(e.key)),
+            }),
+        ]),
+      );
 
   @override
   Stream<Person?> watchPerson(String id) =>

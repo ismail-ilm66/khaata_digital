@@ -1,6 +1,6 @@
 # Kharcha privacy policy
 
-Effective 22 December 2026.
+Effective 24 December 2026.
 
 Kharcha is a personal expense tracker. It is built so that your financial records stay with you.
 
@@ -45,12 +45,14 @@ Only when you choose to:
 - **Contact us.** If you email us from the app, the email includes a short technical report: the app version, whether the database passed its health check, the date of your last backup, your phone's operating system version and the random identifier used for usage reports. It contains no amounts, names or notes, and you can read it before sending.
 - **Send feedback.** If you send us a message from **More → Send feedback**, it is stored in Google Firebase (Cloud Firestore) with: the kind of message (idea, problem or other), what you wrote, the email or WhatsApp number you add if you'd like a reply, the app version, your phone's operating system version, the app's language and the country you chose in Kharcha. It isn't linked to the random identifier for usage reports. Only we can read it. Don't include amounts or other people's details unless you want us to see them. To have a message deleted, ask us using **Contact us**.
 
+- **Import problems.** If a file you import can't be read in full, Kharcha sends us a short report so we can support that file: what went wrong and at which step, the file type, its sheet and column names, how many rows it had and how many were read or skipped, the app version, your phone's operating system version, the app's language and your country setting. It never includes your entries, amounts, names, notes or the file itself. It is stored in Google Firebase (Cloud Firestore) and only we can read it.
+
 ## Permissions
 
 - **Camera and photos:** only when you attach a receipt.
 - **Notifications:** only for bill reminders you turn on.
 - **Fingerprint or face:** only if you turn them on for app lock.
-- **Internet:** for Google Drive backup, usage and crash reports, feedback you send, and checking that your version is still supported.
+- **Internet:** for Google Drive backup, usage and crash reports, feedback you send, import problem reports, listing our other apps on More, and checking that your version is still supported.
 - **Files:** only through the system's own file picker, when you import, export, back up or restore.
 
 ## Deleting your data

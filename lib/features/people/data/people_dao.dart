@@ -24,7 +24,8 @@ class PersonBalance {
 class PeopleDao extends DatabaseAccessor<AppDatabase> with _$PeopleDaoMixin {
   PeopleDao(super.attachedDatabase);
 
-  Selectable<({QueryRow row, PersonRow person})> _balances() {
+  Selectable<({QueryRow row, PersonRow person})> _balances(DateTime? before) {
+    final when = LedgerSql.before(before);
     return customSelect(
       '''
 SELECT p.*, d.currency AS currency, SUM(d.delta) AS net
@@ -33,11 +34,11 @@ LEFT JOIN (
   SELECT t.person_id, t.currency_code AS currency,
     ${LedgerSql.personDelta} AS delta
   FROM transactions t
-  WHERE t.person_id IS NOT NULL AND ${LedgerSql.live}
+  WHERE t.person_id IS NOT NULL AND ${LedgerSql.live}$when
   UNION ALL
   SELECT w.person_id, w.currency_code, ${LedgerSql.writeOffDelta}
   FROM write_offs w
-  WHERE w.deleted_at IS NULL
+  WHERE w.deleted_at IS NULL${LedgerSql.before(before, alias: 'w')}
   UNION ALL
   SELECT o.id, o.opening_currency, o.opening_balance_minor
   FROM people o
@@ -51,12 +52,13 @@ ORDER BY p.name COLLATE NOCASE
     ).map((row) => (row: row, person: people.map(row.data)));
   }
 
-  /// Active people with their net balance per currency.
+  /// Active people with their net balance per currency, now or just
+  /// [before] a moment (#186).
   Future<List<PersonBalance>> balances() async =>
-      _group(await _balances().get());
+      _group(await _balances(null).get());
 
-  Stream<List<PersonBalance>> watchBalances() =>
-      _balances().watch().map(_group);
+  Stream<List<PersonBalance>> watchBalances({DateTime? before}) =>
+      _balances(before).watch().map(_group);
 
   // The query yields one row per (person, currency); fold them per person.
   static List<PersonBalance> _group(

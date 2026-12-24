@@ -374,6 +374,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get netWorth => 'Net worth';
 
   @override
+  String get netWorthLoans => 'Include loans';
+
+  @override
+  String get netWorthLoansHint =>
+      'What people owe you, minus what you owe them';
+
+  @override
   String get custom => 'Custom';
 
   @override
@@ -951,6 +958,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get exportAllSubtitle => 'Your full history as Excel or CSV';
+
+  @override
+  String get eraseAll => 'Erase all data';
+
+  @override
+  String get eraseAllHint => 'Start fresh, for example before importing again';
+
+  @override
+  String get eraseAllTitle => 'Erase all data?';
+
+  @override
+  String get eraseAllMessage =>
+      'Every entry, account, person, budget and receipt on this phone is deleted and Kharcha starts fresh. Your settings stay. Back up first if you might want it back.';
+
+  @override
+  String get eraseAllConfirm => 'Erase everything';
+
+  @override
+  String get eraseAllDone => 'Everything was erased';
 
   @override
   String ofTotal(int percent) {
@@ -1993,6 +2019,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rateAppHint => 'On Google Play';
 
   @override
+  String get moreApps => 'More apps from us';
+
+  @override
   String get ratingTitle => 'Rate Kharcha on Google Play?';
 
   @override
@@ -2040,6 +2069,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String overThisMonth(String amount) {
     return '$amount over this month';
   }
+
+  @override
+  String openedAt(String amount) {
+    return 'Opened at $amount';
+  }
+
+  @override
+  String get backToThisMonth => 'Back to this month';
 
   @override
   String toPayDue(String title, String date) {
@@ -2544,7 +2581,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pdfMoneyOut => 'Money out';
 
   @override
-  String get pdfClosingBalance => 'Closing balance';
+  String get closingBalance => 'Closing balance';
 
   @override
   String reportBalance(String amount) {

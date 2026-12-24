@@ -39,14 +39,15 @@ class AccountsDao extends DatabaseAccessor<AppDatabase>
     with _$AccountsDaoMixin {
   AccountsDao(super.attachedDatabase);
 
-  Selectable<AccountBalance> _balances() {
+  Selectable<AccountBalance> _balances(DateTime? before) {
+    final when = LedgerSql.before(before);
     return customSelect(
       '''
 SELECT a.*, a.opening_balance_minor
   + COALESCE((SELECT SUM(${LedgerSql.sourceDelta}) FROM transactions t
-              WHERE t.account_id = a.id AND ${LedgerSql.live}), 0)
+              WHERE t.account_id = a.id AND ${LedgerSql.live}$when), 0)
   + COALESCE((SELECT SUM(${LedgerSql.destinationCredit}) FROM transactions t
-              WHERE t.to_account_id = a.id AND ${LedgerSql.live}), 0)
+              WHERE t.to_account_id = a.id AND ${LedgerSql.live}$when), 0)
   AS balance_minor
 FROM accounts a
 WHERE a.deleted_at IS NULL
@@ -61,9 +62,11 @@ ORDER BY a.sort_order, a.name
     );
   }
 
-  /// Active accounts in user order with their current balances.
-  Future<List<AccountBalance>> balances() => _balances().get();
-  Stream<List<AccountBalance>> watchBalances() => _balances().watch();
+  /// Active accounts in user order with their current balances, or their
+  /// balances just [before] a moment (a month's closing balance, #186).
+  Future<List<AccountBalance>> balances() => _balances(null).get();
+  Stream<List<AccountBalance>> watchBalances({DateTime? before}) =>
+      _balances(before).watch();
 
   SimpleSelectStatement<$AccountsTable, AccountRow> _archived() =>
       select(accounts)

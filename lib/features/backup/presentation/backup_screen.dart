@@ -8,6 +8,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../core/app_refresh.dart';
 import '../../../core/telemetry/telemetry.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/files/file_gateway.dart';
@@ -21,6 +22,7 @@ import '../../../core/widgets/headline_card.dart';
 import '../../../core/widgets/page_scaffold.dart';
 import '../../../core/widgets/section.dart';
 import '../../../core/widgets/surface_card.dart';
+import '../../../core/widgets/tinted_badge.dart';
 import '../data/backup_service.dart';
 import '../domain/backup.dart';
 import '../domain/cloud_backup_store.dart';
@@ -62,6 +64,25 @@ class _BackupViewState extends State<_BackupView> {
       'to': to.name,
       'encrypted': passphrase == null ? 'no' : 'yes',
     });
+  }
+
+  /// Starts over (#188): asks, erases, then reloads what depends on data
+  /// (reminders, defaults).
+  Future<void> _eraseAll() async {
+    final l = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final sure = await confirmSheet(
+      context,
+      title: l.eraseAllTitle,
+      message: l.eraseAllMessage,
+      confirmLabel: l.eraseAllConfirm,
+    );
+    if (!sure) return;
+    await getIt<BackupService>().eraseAll();
+    await getIt<AppRefresh>().all();
+    getIt<Telemetry>().event('data_erased');
+    unawaited(Haptics.success());
+    messenger.toast(l.eraseAllDone);
   }
 
   void _openRestore(PickedFile file) =>
@@ -298,6 +319,17 @@ class _BackupViewState extends State<_BackupView> {
                           title: l.exportEverything,
                           subtitle: l.exportAllSubtitle,
                           onTap: () => showExportSheet(context),
+                        ),
+                        SettingTile(
+                          key: const Key('eraseAllTile'),
+                          leading: TintedBadge(
+                            icon: AppIcons.delete,
+                            color: context.colors.danger,
+                            size: 32,
+                          ),
+                          title: l.eraseAll,
+                          subtitle: l.eraseAllHint,
+                          onTap: _eraseAll,
                         ),
                       ],
                     ),

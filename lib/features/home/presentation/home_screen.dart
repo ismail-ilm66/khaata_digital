@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/app_refresh.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/feedback/haptics.dart';
+import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_tokens.dart';
@@ -120,7 +123,10 @@ class _HomeView extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
             sliver: SliverList.list(
               children: [
-                _SummaryCard(state: s, masked: masked),
+                _MonthSwipe(
+                  state: s,
+                  child: _SummaryCard(state: s, masked: masked),
+                ),
                 const SizedBox(height: AppSpacing.l),
                 const QuickActions(),
                 const SizedBox(height: AppSpacing.xl),
@@ -131,7 +137,7 @@ class _HomeView extends StatelessWidget {
                   child: OrderedAccounts(
                     accounts: s.overview!.accounts,
                     builder: (context, accounts) =>
-                        _AccountsCarousel(accounts: accounts, masked: masked),
+                        _AccountsGrid(accounts: accounts, masked: masked),
                   ),
                 ),
                 NeedsAttention(state: s, masked: masked),
@@ -216,7 +222,13 @@ class _SummaryCard extends StatelessWidget {
     final spent = state.totals!.expenseIn(currency);
     final budgets = state.budgets!;
     final overall = budgets.overall;
-    final net = state.overview!.netWorth;
+    final loans = context.watch<NetWorthLoansCubit>().state;
+    // A past month shows how it closed (#186), once that's loaded.
+    final past = state.isCurrent ? null : state.past;
+    final net = state.isCurrent
+        ? WorthAt(state.overview!, state.people!).net(loans: loans)
+        : past?.closed.net(loans: loans) ?? const <Currency, Money>{};
+    final opened = past?.opened.net(loans: loans);
     final others = [
       for (final e in net.entries)
         if (e.key != currency) e.value,
@@ -264,17 +276,25 @@ class _SummaryCard extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(l.netWorth, style: muted),
+                            Text(
+                              state.isCurrent ? l.netWorth : l.closingBalance,
+                              style: muted,
+                            ),
                             const SizedBox(height: AppSpacing.xs),
                             FittedBox(
                               fit: BoxFit.scaleDown,
                               alignment: AlignmentDirectional.centerStart,
-                              child: AmountText(
-                                net[currency] ?? Money.zero(currency),
-                                key: const Key('netWorth'),
-                                masked: masked,
-                                animated: true,
-                                style: context.text.headlineLarge,
+                              child: Opacity(
+                                opacity: state.isCurrent || past != null
+                                    ? 1
+                                    : 0,
+                                child: AmountText(
+                                  net[currency] ?? Money.zero(currency),
+                                  key: const Key('netWorth'),
+                                  masked: masked,
+                                  animated: true,
+                                  style: context.text.headlineLarge,
+                                ),
                               ),
                             ),
                             for (final m in others)
@@ -282,6 +302,16 @@ class _SummaryCard extends StatelessWidget {
                                 m,
                                 masked: masked,
                                 style: context.text.bodySmall,
+                              ),
+                            if (opened != null)
+                              Text(
+                                l.openedAt(
+                                  _money(
+                                    opened[currency] ?? Money.zero(currency),
+                                  ),
+                                ),
+                                key: const Key('openedAt'),
+                                style: muted,
                               ),
                           ],
                         ),
@@ -334,7 +364,8 @@ class _SummaryCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(height: AppSpacing.m),
+              if (overall != null || state.isCurrent)
+                const SizedBox(height: AppSpacing.m),
               if (overall != null)
                 _Figure(
                   key: const Key('homeBudgets'),
@@ -371,7 +402,8 @@ class _SummaryCard extends StatelessWidget {
                     ],
                   ),
                 )
-              else
+              // A finished month without a budget gets no "Set a budget".
+              else if (state.isCurrent)
                 Row(
                   children: [
                     Expanded(
@@ -411,6 +443,84 @@ class _SummaryCard extends StatelessWidget {
   }
 }
 
+/// Swiping the summary card goes back a month at a time to see how each
+/// closed (#186; Hysab Kytab users' habit): towards the start edge for
+/// older, the other way for newer, never past this month or before the
+/// oldest entry. Dots under it say there's more; this month is the last.
+class _MonthSwipe extends StatelessWidget {
+  const _MonthSwipe({required this.state, required this.child});
+
+  final HomeState state;
+  final Widget child;
+
+  static const int _maxDots = 5;
+
+  @override
+  Widget build(BuildContext context) {
+    final h = state.history(context.watch<BudgetCycleCubit>().state);
+    if (h.available == 0) return child;
+    final home = context.read<HomeCubit>();
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final dots = math.min(h.available + 1, _maxDots);
+    final on = dots - 1 - math.min(h.back, dots - 1);
+    final c = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        GestureDetector(
+          key: const Key('monthSwipe'),
+          onHorizontalDragEnd: (d) {
+            final v = d.primaryVelocity ?? 0;
+            if (v.abs() < 200) return;
+            Haptics.selection();
+            // Older months lie towards the start edge.
+            home.step((v > 0) != rtl ? -1 : 1);
+          },
+          // No cross-fade: the card holds the tour's target; the amounts
+          // roll to the new month instead.
+          child: child,
+        ),
+        SizedBox(
+          height: 32,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (var i = 0; i < dots; i++)
+                    AnimatedContainer(
+                      duration: AppMotion.fast,
+                      margin: const EdgeInsets.symmetric(horizontal: 2.5),
+                      width: i == on ? 16 : 6,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: i == on ? c.brand : c.line,
+                        borderRadius: BorderRadius.circular(3),
+                      ),
+                    ),
+                ],
+              ),
+              if (!state.isCurrent)
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton(
+                    key: const Key('backToThisMonth'),
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    onPressed: home.showCurrent,
+                    child: Text(context.l10n.backToThisMonth),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 /// A figure on the summary card that opens what's behind it.
 class _Figure extends StatelessWidget {
   const _Figure({super.key, required this.onTap, required this.child});
@@ -429,20 +539,19 @@ class _Figure extends StatelessWidget {
   );
 }
 
-/// The accounts as compact chips (badge, name, balance), most-used first,
-/// with "Add account" at the end.
-class _AccountsCarousel extends StatelessWidget {
-  const _AccountsCarousel({required this.accounts, required this.masked});
+/// Every account at a glance (#187; a Play review: "in a rush, which
+/// account can I pay from?"): two columns of tiles, badge then name and
+/// balance, in the user's order, with Add account last.
+class _AccountsGrid extends StatelessWidget {
+  const _AccountsGrid({required this.accounts, required this.masked});
 
   final List<AccountSummary> accounts;
   final bool masked;
 
-  static const double _height = 72;
-
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    Widget chip({
+    Widget tile({
       required Widget badge,
       required Widget label,
       required VoidCallback onTap,
@@ -461,19 +570,15 @@ class _AccountsCarousel extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsetsDirectional.fromSTEB(
               AppSpacing.m,
+              AppSpacing.m,
               AppSpacing.s,
-              AppSpacing.l,
-              AppSpacing.s,
+              AppSpacing.m,
             ),
             child: Row(
-              mainAxisSize: MainAxisSize.min,
               children: [
                 badge,
-                const SizedBox(width: AppSpacing.m),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 120),
-                  child: label,
-                ),
+                const SizedBox(width: AppSpacing.s),
+                Expanded(child: label),
               ],
             ),
           ),
@@ -481,56 +586,66 @@ class _AccountsCarousel extends StatelessWidget {
       ),
     );
 
-    return SizedBox(
-      height: _height,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        clipBehavior: Clip.none,
-        itemCount: accounts.length + 1,
-        separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.s),
-        itemBuilder: (context, i) {
-          if (i == accounts.length) {
-            return chip(
-              key: const Key('homeAddAccount'),
-              onTap: () => addAccount(context),
-              badge: TintedBadge(icon: AppIcons.plus, size: 40),
-              label: Text(
-                context.l10n.addAccount,
-                style: context.text.labelMedium,
-                maxLines: 2,
+    final tiles = [
+      for (final s in accounts)
+        tile(
+          key: Key('homeAccount-${s.account.id}'),
+          onTap: () => context.push(Routes.account(s.account.id)),
+          badge: AccountBadge.of(s.account, size: 36),
+          label: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                s.account.name,
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
+                style: context.text.bodySmall,
               ),
-            );
-          }
-          final s = accounts[i];
-          return chip(
-            key: Key('homeAccount-${s.account.id}'),
-            onTap: () => context.push(Routes.account(s.account.id)),
-            badge: AccountBadge.of(s.account, size: 40),
-            label: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  s.account.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.text.bodySmall,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: AmountText(
+                  s.balance,
+                  masked: masked,
+                  style: context.text.titleSmall,
                 ),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: AmountText(
-                    s.balance,
-                    masked: masked,
-                    style: context.text.titleSmall,
-                  ),
+              ),
+            ],
+          ),
+        ),
+      tile(
+        key: const Key('homeAddAccount'),
+        onTap: () => addAccount(context),
+        badge: TintedBadge(icon: AppIcons.plus, size: 36),
+        label: Text(
+          context.l10n.addAccount,
+          style: context.text.labelMedium,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    ];
+    return Column(
+      children: [
+        for (var i = 0; i < tiles.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: AppSpacing.s),
+          // Both tiles of a row share its height.
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: tiles[i]),
+                const SizedBox(width: AppSpacing.s),
+                Expanded(
+                  child: i + 1 < tiles.length
+                      ? tiles[i + 1]
+                      : const SizedBox.shrink(),
                 ),
               ],
             ),
-          );
-        },
-      ),
+          ),
+        ],
+      ],
     );
   }
 }

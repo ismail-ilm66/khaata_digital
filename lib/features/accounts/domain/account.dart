@@ -193,7 +193,8 @@ class AccountStatement extends Equatable {
 }
 
 abstract interface class AccountsRepository {
-  Stream<AccountsOverview> watchOverview();
+  /// Balances now, or as they stood just [before] a moment (#186).
+  Stream<AccountsOverview> watchOverview({DateTime? before});
 
   /// Null once the account is gone.
   Stream<AccountStatement?> watchStatement(String id);

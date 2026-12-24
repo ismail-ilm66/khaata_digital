@@ -146,3 +146,17 @@ class AccountsByUseCubit extends SettingCubit<bool> {
   @override
   String encode(bool value) => '$value';
 }
+
+/// Whether net worth counts loans (DECISIONS #185): on by default; the
+/// switch is under the total on the Accounts screen.
+@lazySingleton
+class NetWorthLoansCubit extends SettingCubit<bool> {
+  NetWorthLoansCubit(SettingsRepository r)
+    : super(r, SettingKey.netWorthLoans, true);
+
+  @override
+  bool decode(String stored) => stored != 'false';
+
+  @override
+  String encode(bool value) => '$value';
+}

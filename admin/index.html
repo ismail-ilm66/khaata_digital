@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Kharcha admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* The team's inbox: Send feedback (DECISIONS #182, #184) and import
+     issues (#189).
+     firestore.rules decides who can read; this page only shows. */
+  :root {
+    --bg: #f4f6f5; --surface: #ffffff; --ink: #121a16; --muted: #5f6b65;
+    --line: #e3e8e5; --brand: #14915a; --brand-soft: #e3f2ea;
+    --danger: #c4372f; --danger-soft: #fbe9e7; --idea: #b7791f; --idea-soft: #fbf1df;
+    --other: #3b6fb6; --other-soft: #e6eefa;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1311; --surface: #181d1a; --ink: #e9efeb; --muted: #95a29b;
+      --line: #27302b; --brand: #4cc38a; --brand-soft: #1c3127;
+      --danger: #ef7b72; --danger-soft: #3a2220; --idea: #e3b35c; --idea-soft: #362c1a;
+      --other: #82a9e6; --other-soft: #1e2a3d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Manrope, system-ui, sans-serif; }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .logo { width: 38px; height: 38px; border-radius: 11px; background: var(--brand); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 19px; flex: none; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -.3px; }
+  .who { font-size: 13px; color: var(--muted); }
+  header .grow { flex: 1; min-width: 0; }
+  button { font: inherit; cursor: pointer; border: 0; border-radius: 999px; padding: 8px 14px; font-weight: 600; }
+  .primary { background: var(--brand); color: #fff; }
+  .ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+  .ghost:hover { color: var(--ink); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; }
+  .center { text-align: center; padding: 48px 24px; }
+  .center p { color: var(--muted); max-width: 420px; margin: 8px auto 20px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat { padding: 14px 16px; }
+  .stat b { display: block; font-size: 24px; letter-spacing: -.5px; }
+  .stat span { font-size: 13px; color: var(--muted); }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .seg { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+  .seg button { background: transparent; color: var(--muted); padding: 6px 12px; }
+  .seg button.on { background: var(--brand-soft); color: var(--brand); }
+  input[type=search] { flex: 1; min-width: 160px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; outline: none; }
+  input[type=search]:focus { border-color: var(--brand); }
+  .msg { padding: 16px 18px; margin-bottom: 10px; }
+  .msg.done { opacity: .62; }
+  .top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .kind { font-weight: 700; font-size: 12px; border-radius: 999px; padding: 3px 9px; }
+  .kind.idea { background: var(--idea-soft); color: var(--idea); }
+  .kind.problem { background: var(--danger-soft); color: var(--danger); }
+  .kind.other { background: var(--other-soft); color: var(--other); }
+  .state { font-weight: 700; font-size: 12px; border-radius: 999px; padding: 3px 9px; background: var(--brand-soft); color: var(--brand); }
+  .text { white-space: pre-wrap; word-break: break-word; margin: 10px 0; font-size: 15.5px; }
+  .meta { font-size: 12.5px; color: var(--muted); }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+  .actions .spacer { flex: 1; }
+  .contact { text-decoration: none; color: var(--brand); font-weight: 600; font-size: 14px; border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; }
+  .danger { background: transparent; color: var(--danger); }
+  .empty { padding: 40px 16px; text-align: center; color: var(--muted); }
+  .err { color: var(--danger); font-size: 14px; margin-top: 12px; }
+  .hidden { display: none !important; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+  .tabs button { background: transparent; color: var(--muted); font-size: 16px; padding: 8px 14px; }
+  .tabs button.on { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+  .tabs .badge { display: inline-block; min-width: 20px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--brand); color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
+  .facts { font-size: 14px; margin: 10px 0 6px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .chip { font-size: 12.5px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 2px 8px; }
+  .label { font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .4px; margin-top: 10px; }
+  .appRow { display: flex; gap: 14px; align-items: flex-start; }
+  .appIcon { width: 52px; height: 52px; border-radius: 14px; flex: none; object-fit: cover; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; font-weight: 800; font-size: 20px; }
+  .appRow .grow { flex: 1; min-width: 0; }
+  .appRow h3 { margin: 0; font-size: 16px; }
+  .sub { color: var(--muted); font-size: 14px; }
+  .links { font-size: 12.5px; color: var(--muted); margin-top: 6px; word-break: break-all; }
+  .links a { color: var(--brand); }
+  form.edit { padding: 18px; margin-bottom: 10px; display: grid; gap: 12px; }
+  form.edit label { display: grid; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  form.edit input[type=text], form.edit input[type=url], form.edit input[type=number] { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; outline: none; }
+  form.edit input:focus { border-color: var(--brand); }
+  form.edit .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  form.edit details { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  form.edit summary { cursor: pointer; font-weight: 700; font-size: 14px; }
+  form.edit .hint { font-size: 12px; font-weight: 500; }
+  form.edit .check { display: flex; gap: 8px; align-items: center; color: var(--ink); }
+  .addBar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
+  .addBar p { margin: 0; color: var(--muted); font-size: 14px; }
+  @media (max-width: 520px) { form.edit .two { grid-template-columns: 1fr; } }
+  code.reason { display: block; font: 12.5px/1.5 ui-monospace, Menlo, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-top: 6px; word-break: break-word; }
+  @media (max-width: 520px) { .stats { grid-template-columns: repeat(3, 1fr); } .stat b { font-size: 20px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">K</div>
+    <div class="grow">
+      <h1>Kharcha admin</h1>
+      <div class="who" id="who">Kharcha team</div>
+    </div>
+    <button class="ghost hidden" id="signOut">Sign out</button>
+  </header>
+
+  <section class="card center hidden" id="signedOut">
+    <h2>For Kharcha's team</h2>
+    <p>Sign in with a Google account that's allowed to read feedback.</p>
+    <button class="primary" id="signIn">Sign in with Google</button>
+    <div class="err" id="signInError"></div>
+  </section>
+
+  <section class="card center hidden" id="notAdmin">
+    <h2>This account can't read feedback</h2>
+    <p id="notAdminText"></p>
+    <button class="primary" id="switchAccount">Use another account</button>
+  </section>
+
+  <section class="hidden" id="inbox">
+    <div class="tabs" id="tabs">
+      <button data-v="feedback" class="on">Feedback<span class="badge hidden" id="badge-feedback"></span></button>
+      <button data-v="importIssues">Import issues<span class="badge hidden" id="badge-importIssues"></span></button>
+      <button data-v="apps">Our apps</button>
+    </div>
+    <div class="addBar hidden" id="appsBar">
+      <p>Shown on Kharcha's More tab, in this order. Changes appear in the app straight away.</p>
+      <button class="primary" id="addApp">Add app</button>
+    </div>
+    <div class="stats" id="stats">
+      <div class="card stat"><b id="nPending">–</b><span>Pending</span></div>
+      <div class="card stat"><b id="nDone">–</b><span>Done</span></div>
+      <div class="card stat"><b id="nAll">–</b><span>All</span></div>
+    </div>
+    <div class="bar" id="filters">
+      <div class="seg" id="stateFilter">
+        <button data-v="pending" class="on">Pending</button>
+        <button data-v="done">Done</button>
+        <button data-v="all">All</button>
+      </div>
+      <div class="seg" id="kindFilter">
+        <button data-v="all" class="on">All</button>
+        <button data-v="idea">Ideas</button>
+        <button data-v="problem">Problems</button>
+        <button data-v="other">Other</button>
+      </div>
+      <div class="seg hidden" id="problemFilter">
+        <button data-v="all" class="on">All</button>
+        <button data-v="failed">Failed</button>
+        <button data-v="unreadable">Unreadable</button>
+        <button data-v="empty">Nothing read</button>
+        <button data-v="partial">Rows skipped</button>
+      </div>
+      <input type="search" id="search" placeholder="Search">
+    </div>
+    <div id="list"></div>
+  </section>
+</div>
+
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+  import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut }
+    from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+  import { getFirestore, collection, query, orderBy, limit, onSnapshot, doc, updateDoc, deleteDoc, addDoc, setDoc }
+    from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+
+  // A web app's config is public by design; the rules guard the data.
+  const app = initializeApp({
+    apiKey: 'AIzaSyC1-g7xaM5jtNNxfdjm9MUBeNzHYDaXMj4',
+    authDomain: 'kharcha-app-82fd3.firebaseapp.com',
+    projectId: 'kharcha-app-82fd3',
+    storageBucket: 'kharcha-app-82fd3.firebasestorage.app',
+    messagingSenderId: '923780552418',
+    appId: '1:923780552418:web:0f3195d336c47a764cb0bb',
+  });
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const $ = (id) => document.getElementById(id);
+
+  // Feedback (#182) and import issues (#189), both live.
+  const data = { feedback: [], importIssues: [], apps: [] };
+  let editing = null; // an app's id, 'new', or null
+  let tab = 'feedback';
+  let stops = [];
+  const filter = { state: 'pending', kind: 'all', problem: 'all', text: '' };
+
+  function show(section) {
+    for (const id of ['signedOut', 'notAdmin', 'inbox']) $(id).classList.toggle('hidden', id !== section);
+  }
+
+  async function signIn() {
+    $('signInError').textContent = '';
+    try {
+      await signInWithPopup(auth, new GoogleAuthProvider());
+    } catch (e) {
+      if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') {
+        $('signInError').textContent = `Couldn't sign in: ${e.code || e.message}`;
+      }
+    }
+  }
+  $('signIn').onclick = signIn;
+  $('signOut').onclick = () => signOut(auth);
+  $('switchAccount').onclick = async () => { await signOut(auth); signIn(); };
+
+  onAuthStateChanged(auth, (user) => {
+    for (const stop of stops) stop();
+    stops = [];
+    $('signOut').classList.toggle('hidden', !user);
+    $('who').textContent = user ? user.email : 'Kharcha team';
+    if (!user) { for (const k of Object.keys(data)) data[k] = []; show('signedOut'); return; }
+    // Newest first, live: new ones appear without reloading. Apps are
+    // sorted here, so one without an order still shows.
+    stops = Object.keys(data).map((name) => onSnapshot(
+      name === 'apps' ? collection(db, name)
+        : query(collection(db, name), orderBy('createdAt', 'desc'), limit(1000)),
+      (snap) => {
+        data[name] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        show('inbox');
+        render();
+      },
+      (e) => {
+        if (e.code === 'permission-denied') {
+          $('notAdminText').textContent = `${user.email} isn't one of the admins in firestore.rules.`;
+          show('notAdmin');
+        } else {
+          $('list').innerHTML = `<div class="card empty">${escape(e.message)}</div>`;
+          show('inbox');
+        }
+      }));
+  });
+
+  $('tabs').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button');
+    if (!b) return;
+    tab = b.dataset.v;
+    for (const x of $('tabs').children) x.classList.toggle('on', x === b);
+    $('kindFilter').classList.toggle('hidden', tab !== 'feedback');
+    $('problemFilter').classList.toggle('hidden', tab !== 'importIssues');
+    for (const id of ['stats', 'filters']) $(id).classList.toggle('hidden', tab === 'apps');
+    $('appsBar').classList.toggle('hidden', tab !== 'apps');
+    editing = null;
+    render();
+  });
+
+  function segment(id, key) {
+    $(id).addEventListener('click', (ev) => {
+      const b = ev.target.closest('button');
+      if (!b) return;
+      filter[key] = b.dataset.v;
+      for (const x of $(id).children) x.classList.toggle('on', x === b);
+      render();
+    });
+  }
+  segment('stateFilter', 'state');
+  segment('kindFilter', 'kind');
+  segment('problemFilter', 'problem');
+  $('search').addEventListener('input', (e) => { filter.text = e.target.value.trim().toLowerCase(); render(); });
+
+  function escape(s) {
+    return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function when(ts) {
+    if (!ts) return 'Just now';
+    const d = ts.toDate();
+    const mins = Math.round((Date.now() - d) / 60000);
+    const ago = mins < 1 ? 'just now' : mins < 60 ? `${mins} min ago`
+      : mins < 1440 ? `${Math.round(mins / 60)} h ago` : `${Math.round(mins / 1440)} d ago`;
+    return `${d.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} · ${ago}`;
+  }
+
+  /// Email opens a reply; anything else is taken as a WhatsApp number
+  /// (a Pakistani 03… number gets 92), as in the app's inbox.
+  function replyLink(m) {
+    const c = (m.contact || '').trim();
+    if (!c) return '';
+    if (c.includes('@')) {
+      return `<a class="contact" href="mailto:${encodeURIComponent(c)}?subject=${encodeURIComponent('Re: your Kharcha feedback')}">✉ ${escape(c)}</a>`;
+    }
+    let digits = c.replace(/\D/g, '');
+    if (digits.startsWith('00')) digits = digits.slice(2);
+    if (digits.startsWith('0') && m.country === 'PK') digits = '92' + digits.slice(1);
+    return `<a class="contact" target="_blank" rel="noopener" href="https://wa.me/${digits}">WhatsApp ${escape(c)}</a>`;
+  }
+
+  const kindName = { idea: 'Idea', problem: 'Problem', other: 'Other' };
+
+  const problemName = {
+    failed: ['Failed', 'problem'], unreadable: ['Unreadable', 'problem'],
+    empty: ['Nothing read', 'idea'], partial: ['Rows skipped', 'other'],
+  };
+  const formatName = { hysabKytab: 'Hysab Kitab / Kharcha', mapped: 'Other CSV (column mapper)' };
+  const stepName = { read: 'reading', map: 'matching columns', backup: 'safety backup', import: 'saving' };
+
+  function actions(m) {
+    return `
+        <div class="actions">
+          ${tab === 'feedback' ? replyLink(m) : ''}
+          <span class="spacer"></span>
+          <button class="ghost" data-act="toggle" data-id="${m.id}">${m.done ? 'Mark pending' : 'Mark done'}</button>
+          <button class="danger" data-act="delete" data-id="${m.id}">Delete</button>
+        </div>`;
+  }
+
+  function meta(m) {
+    return `<div class="meta">${[m.appVersion, m.system, m.language, m.country].filter(Boolean).map(escape).join(' · ')}</div>`;
+  }
+
+  function feedbackCard(m) {
+    return `
+      <article class="card msg ${m.done ? 'done' : ''}">
+        <div class="top">
+          <span class="kind ${escape(m.kind)}">${kindName[m.kind] || 'Other'}</span>
+          ${m.done ? '<span class="state">Done</span>' : ''}
+          <span>${when(m.createdAt)}</span>
+        </div>
+        <div class="text">${escape(m.text)}</div>
+        ${meta(m)}${actions(m)}
+      </article>`;
+  }
+
+  function issueCard(m) {
+    const [name, tone] = problemName[m.problem] || [m.problem, 'other'];
+    const n = (x) => Number(x || 0).toLocaleString();
+    const facts = [
+      `${n(m.rows)} rows`,
+      m.headerRow >= 0 ? `column names on row ${m.headerRow + 1}` : 'no column names found',
+      `${n(m.records)} read`,
+      m.unreadable ? `${n(m.unreadable)} unreadable` : '',
+      m.unpaired ? `${n(m.unpaired)} unpaired transfers` : '',
+    ].filter(Boolean).join(' · ');
+    const chips = (xs) => `<div class="chips">${xs.map((x) => `<span class="chip">${escape(x || '·')}</span>`).join('')}</div>`;
+    return `
+      <article class="card msg ${m.done ? 'done' : ''}">
+        <div class="top">
+          <span class="kind ${tone}">${name}</span>
+          ${m.done ? '<span class="state">Done</span>' : ''}
+          <span>${when(m.createdAt)}</span>
+        </div>
+        <div class="facts"><b>${escape(formatName[m.format] || 'Not recognised')}</b>
+          · .${escape(m.extension || '?')} · while ${escape(stepName[m.step] || m.step)}<br>${facts}</div>
+        ${m.header?.length ? `<div class="label">Columns</div>${chips(m.header)}` : ''}
+        ${m.sheets?.length ? `<div class="label">Sheets</div>${chips(m.sheets)}` : ''}
+        ${m.reason ? `<div class="label">Reason</div><code class="reason">${escape(m.reason)}</code>` : ''}
+        ${meta(m)}${actions(m)}
+      </article>`;
+  }
+
+  function searchable(m) {
+    return tab === 'feedback'
+      ? `${m.text} ${m.contact}`
+      : `${(m.header || []).join(' ')} ${(m.sheets || []).join(' ')} ${m.reason} ${m.appVersion} ${m.extension}`;
+  }
+
+  const LANGS = [['ur', 'Urdu'], ['hi', 'Hindi'], ['ne', 'Nepali'], ['bn', 'Bengali']];
+  const text = (m, k, lang = 'en') => (typeof m?.[k] === 'string' ? (lang === 'en' ? m[k] : '') : m?.[k]?.[lang]) || '';
+
+  function appIcon(a, size = '') {
+    const letter = escape((text(a, 'name') || '?').charAt(0).toUpperCase());
+    return a.icon
+      ? `<img class="appIcon" src="${escape(a.icon)}" alt="" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;appIcon&quot;>${letter}</div>'">`
+      : `<div class="appIcon">${letter}</div>`;
+  }
+
+  function appCard(a) {
+    const others = LANGS.filter(([l]) => text(a, 'name', l)).map(([, n]) => n);
+    return `
+      <article class="card msg ${a.visible === false ? 'done' : ''}">
+        <div class="appRow">
+          ${appIcon(a)}
+          <div class="grow">
+            <div class="top"><span class="chip">#${Number(a.order || 0)}</span>
+              ${a.visible === false ? '<span class="kind other">Hidden</span>' : '<span class="state">Shown</span>'}
+              ${others.length ? `<span>Also in ${others.join(', ')}</span>` : ''}</div>
+            <h3>${escape(text(a, 'name'))}</h3>
+            <div class="sub">${escape(text(a, 'tagline'))}</div>
+            <div class="links">
+              ${a.android ? `Google Play: <a href="${escape(a.android)}" target="_blank" rel="noopener">${escape(a.android)}</a><br>` : 'No Google Play link: not shown on Android<br>'}
+              ${a.ios ? `App Store: <a href="${escape(a.ios)}" target="_blank" rel="noopener">${escape(a.ios)}</a>` : 'No App Store link: not shown on iPhone'}
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <span class="spacer"></span>
+          <button class="ghost" data-act="visible" data-id="${a.id}">${a.visible === false ? 'Show' : 'Hide'}</button>
+          <button class="ghost" data-act="edit" data-id="${a.id}">Edit</button>
+          <button class="danger" data-act="delete" data-id="${a.id}">Delete</button>
+        </div>
+      </article>`;
+  }
+
+  function appForm(a) {
+    const v = (k, l) => escape(text(a, k, l));
+    return `
+      <form class="card edit" id="appForm" data-for="${a ? a.id : 'new'}">
+        <div class="two">
+          <label>Name<input type="text" name="name_en" required maxlength="40" value="${v('name')}"></label>
+          <label>One line about it<input type="text" name="tagline_en" maxlength="60" value="${v('tagline')}"></label>
+        </div>
+        <details ${LANGS.some(([l]) => text(a, 'name', l)) ? 'open' : ''}>
+          <summary>Other languages <span class="hint">(empty ones show the English)</span></summary>
+          ${LANGS.map(([l, n]) => `
+          <div class="two" style="margin-top:10px">
+            <label>${n} name<input type="text" name="name_${l}" maxlength="40" value="${v('name', l)}" dir="auto"></label>
+            <label>${n} line<input type="text" name="tagline_${l}" maxlength="60" value="${v('tagline', l)}" dir="auto"></label>
+          </div>`).join('')}
+        </details>
+        <label>Icon address <span class="hint">On the app's Play page, right-click the icon → Copy image address. Square, 96 px or more.</span>
+          <input type="url" name="icon" maxlength="500" value="${escape(a?.icon || '')}" placeholder="https://play-lh.googleusercontent.com/…"></label>
+        <label>Google Play link<input type="url" name="android" maxlength="300" value="${escape(a?.android || '')}" placeholder="https://play.google.com/store/apps/details?id=…"></label>
+        <label>App Store link<input type="url" name="ios" maxlength="300" value="${escape(a?.ios || '')}" placeholder="https://apps.apple.com/app/id…"></label>
+        <div class="two">
+          <label>Order <span class="hint">lower comes first</span><input type="number" name="order" step="1" value="${Number(a?.order ?? (data.apps.length + 1))}"></label>
+          <label class="check"><input type="checkbox" name="visible" ${a?.visible === false ? '' : 'checked'}> Show in the app</label>
+        </div>
+        <div class="err" id="formError"></div>
+        <div class="actions"><span class="spacer"></span>
+          <button type="button" class="ghost" id="cancelEdit">Cancel</button>
+          <button type="submit" class="primary">Save</button>
+        </div>
+      </form>`;
+  }
+
+  function readForm(f) {
+    const get = (k) => f.elements[k].value.trim();
+    const texts = (k) => Object.fromEntries([['en'], ...LANGS].map(([l]) => [l, get(`${k}_${l}`)]).filter(([, t]) => t));
+    const link = (k) => {
+      const u = get(k);
+      if (u && !u.startsWith('https://')) throw new Error(`The ${k === 'ios' ? 'App Store' : k === 'icon' ? 'icon' : 'Google Play'} address must start with https://`);
+      return u;
+    };
+    return {
+      name: texts('name'), tagline: texts('tagline'),
+      icon: link('icon'), android: link('android'), ios: link('ios'),
+      order: Math.round(Number(get('order')) || 0), visible: f.elements.visible.checked,
+    };
+  }
+
+  function renderApps() {
+    // A live update mustn't wipe what's being typed.
+    if (editing && $('appForm')?.dataset.for === editing) return;
+    const apps = [...data.apps].sort((a, b) => (a.order || 0) - (b.order || 0) || text(a, 'name').localeCompare(text(b, 'name')));
+    const list = apps.map((a) => (editing === a.id ? appForm(a) : appCard(a)));
+    if (editing === 'new') list.unshift(appForm(null));
+    $('list').innerHTML = list.join('') || '<div class="card empty">No apps yet. Add one and it appears on Kharcha\'s More tab.</div>';
+    const f = $('appForm');
+    if (!f) return;
+    $('cancelEdit').onclick = () => { editing = null; render(); };
+    f.onsubmit = async (ev) => {
+      ev.preventDefault();
+      try {
+        const app = readForm(f);
+        if (editing === 'new') await addDoc(collection(db, 'apps'), app);
+        else await setDoc(doc(db, 'apps', editing), app);
+        editing = null;
+        render();
+      } catch (e) {
+        $('formError').textContent = e.code ? `Couldn't save: ${e.code}` : e.message;
+      }
+    };
+  }
+
+  $('addApp').onclick = () => { editing = 'new'; render(); };
+
+  function render() {
+    if (tab === 'apps') return renderApps();
+    for (const name of ['feedback', 'importIssues']) {
+      const open = data[name].filter((m) => !m.done).length;
+      $(`badge-${name}`).textContent = open;
+      $(`badge-${name}`).classList.toggle('hidden', !open);
+    }
+    const items = data[tab];
+    const pending = items.filter((m) => !m.done).length;
+    $('nPending').textContent = pending;
+    $('nDone').textContent = items.length - pending;
+    $('nAll').textContent = items.length;
+    const shown = items.filter((m) =>
+      (filter.state === 'all' || (filter.state === 'done') === !!m.done) &&
+      (tab !== 'feedback' || filter.kind === 'all' || m.kind === filter.kind) &&
+      (tab !== 'importIssues' || filter.problem === 'all' || m.problem === filter.problem) &&
+      (!filter.text || searchable(m).toLowerCase().includes(filter.text)));
+    if (!shown.length) {
+      $('list').innerHTML = `<div class="card empty">${items.length ? 'Nothing here.' : tab === 'feedback' ? 'No feedback yet.' : 'No import issues yet.'}</div>`;
+      return;
+    }
+    $('list').innerHTML = shown.map(tab === 'feedback' ? feedbackCard : issueCard).join('');
+  }
+
+  $('list').addEventListener('click', async (ev) => {
+    const b = ev.target.closest('button[data-act]');
+    if (!b) return;
+    const m = data[tab].find((x) => x.id === b.dataset.id);
+    if (!m) return;
+    if (b.dataset.act === 'edit') { editing = m.id; render(); return; }
+    b.disabled = true;
+    try {
+      if (b.dataset.act === 'visible') {
+        await updateDoc(doc(db, 'apps', m.id), { visible: m.visible === false });
+      } else if (b.dataset.act === 'toggle') {
+        await updateDoc(doc(db, tab, m.id), { done: !m.done });
+      } else if (confirm("Delete this? It can't be brought back.")) {
+        await deleteDoc(doc(db, tab, m.id));
+      }
+    } catch (e) {
+      alert(`Couldn't save: ${e.code || e.message}`);
+    } finally {
+      b.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

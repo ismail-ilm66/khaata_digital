@@ -14,6 +14,7 @@ import '../../../core/theme/context_x.dart';
 import '../../../core/widgets/amount_text.dart';
 import '../../../core/widgets/app_icons.dart';
 import '../../../core/widgets/app_sheet.dart';
+import '../../../core/widgets/app_switch.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/page_scaffold.dart';
 import '../../../core/widgets/surface_card.dart';
@@ -69,12 +70,17 @@ class _AccountsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final masked = context.watch<HideBalanceCubit>().state.masked;
+    final loans = context.watch<NetWorthLoansCubit>().state;
     return BlocConsumer<AccountsBloc, AccountsState>(
       listenWhen: (a, b) => b.duplicateName != null,
       listener: (context, s) =>
           showToast(context, l.duplicateAccountName(s.duplicateName!)),
       builder: (context, s) {
         final accounts = s.overview.accounts;
+        final owed = s.people.anyOwed;
+        final net = loans
+            ? s.people.addedTo(s.overview.netWorth)
+            : s.overview.netWorth;
         return PageScaffold(
           title: l.accounts,
           trailing: Row(
@@ -160,7 +166,7 @@ class _AccountsView extends StatelessWidget {
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
-                            for (final m in s.overview.netWorth.values)
+                            for (final m in net.values)
                               AmountText(
                                 m,
                                 masked: masked,
@@ -170,6 +176,18 @@ class _AccountsView extends StatelessWidget {
                         ),
                       ],
                     ),
+                    // Only once there are loans to count (DECISIONS #185).
+                    if (owed)
+                      SettingTile(
+                        key: const Key('netWorthLoans'),
+                        icon: AppIcons.loan,
+                        title: l.netWorthLoans,
+                        subtitle: l.netWorthLoansHint,
+                        trailing: AppSwitch(
+                          value: loans,
+                          onChanged: context.read<NetWorthLoansCubit>().set,
+                        ),
+                      ),
                   ],
                 ),
               ),

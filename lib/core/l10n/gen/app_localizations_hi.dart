@@ -373,6 +373,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String get netWorth => 'नेट वर्थ';
 
   @override
+  String get netWorthLoans => 'उधार शामिल करें';
+
+  @override
+  String get netWorthLoansHint =>
+      'जो लोगों से मिलना है, उसमें से जो आपको देना है घटाकर';
+
+  @override
   String get custom => 'कस्टम';
 
   @override
@@ -951,6 +958,26 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get exportAllSubtitle => 'आपकी पूरी हिस्ट्री Excel या CSV में';
+
+  @override
+  String get eraseAll => 'सारा डेटा मिटाएँ';
+
+  @override
+  String get eraseAllHint =>
+      'नए सिरे से शुरू करें, जैसे दोबारा इम्पोर्ट से पहले';
+
+  @override
+  String get eraseAllTitle => 'सारा डेटा मिटाएँ?';
+
+  @override
+  String get eraseAllMessage =>
+      'इस फ़ोन से हर एंट्री, खाता, व्यक्ति, बजट और रसीद मिट जाएगी और खर्चा नए सिरे से शुरू होगा। आपकी सेटिंग्स बनी रहेंगी। अगर बाद में ज़रूरत पड़ सकती है तो पहले बैकअप लें।';
+
+  @override
+  String get eraseAllConfirm => 'सब कुछ मिटाएँ';
+
+  @override
+  String get eraseAllDone => 'सब कुछ मिटा दिया गया';
 
   @override
   String ofTotal(int percent) {
@@ -1991,6 +2018,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get rateAppHint => 'Google Play पर';
 
   @override
+  String get moreApps => 'हमारे और ऐप';
+
+  @override
   String get ratingTitle => 'Google Play पर खर्चा को रेटिंग दें?';
 
   @override
@@ -2038,6 +2068,14 @@ class AppLocalizationsHi extends AppLocalizations {
   String overThisMonth(String amount) {
     return 'इस महीने $amount ज़्यादा';
   }
+
+  @override
+  String openedAt(String amount) {
+    return 'महीने की शुरुआत $amount';
+  }
+
+  @override
+  String get backToThisMonth => 'इस महीने पर लौटें';
 
   @override
   String toPayDue(String title, String date) {
@@ -2542,7 +2580,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pdfMoneyOut => 'गया पैसा';
 
   @override
-  String get pdfClosingBalance => 'अंतिम बैलेंस';
+  String get closingBalance => 'अंतिम बैलेंस';
 
   @override
   String reportBalance(String amount) {

@@ -371,6 +371,13 @@ class AppLocalizationsUr extends AppLocalizations {
   String get netWorth => 'کل مالیت';
 
   @override
+  String get netWorthLoans => 'ادھار شامل کریں';
+
+  @override
+  String get netWorthLoansHint =>
+      'جو لوگوں نے آپ کو دینے ہیں، منفی جو آپ نے انہیں دینے ہیں';
+
+  @override
   String get custom => 'اپنی مرضی کا';
 
   @override
@@ -947,6 +954,26 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get exportAllSubtitle => 'آپ کی پوری تاریخ Excel یا CSV میں';
+
+  @override
+  String get eraseAll => 'تمام ڈیٹا مٹائیں';
+
+  @override
+  String get eraseAllHint =>
+      'نئے سرے سے شروع کریں، مثلاً دوبارہ امپورٹ سے پہلے';
+
+  @override
+  String get eraseAllTitle => 'تمام ڈیٹا مٹا دیں؟';
+
+  @override
+  String get eraseAllMessage =>
+      'اس فون سے ہر اندراج، اکاؤنٹ، شخص، بجٹ اور رسید مٹ جائے گی اور خرچہ نئے سرے سے شروع ہوگا۔ آپ کی سیٹنگز رہیں گی۔ اگر بعد میں ضرورت پڑ سکتی ہے تو پہلے بیک اپ لے لیں۔';
+
+  @override
+  String get eraseAllConfirm => 'سب کچھ مٹائیں';
+
+  @override
+  String get eraseAllDone => 'سب کچھ مٹا دیا گیا';
 
   @override
   String ofTotal(int percent) {
@@ -1985,6 +2012,9 @@ class AppLocalizationsUr extends AppLocalizations {
   String get rateAppHint => 'گوگل پلے پر';
 
   @override
+  String get moreApps => 'ہماری دوسری ایپس';
+
+  @override
   String get ratingTitle => 'گوگل پلے پر خرچہ کو ریٹ کریں؟';
 
   @override
@@ -2032,6 +2062,14 @@ class AppLocalizationsUr extends AppLocalizations {
   String overThisMonth(String amount) {
     return 'اس مہینے $amount زیادہ';
   }
+
+  @override
+  String openedAt(String amount) {
+    return 'مہینے کا آغاز $amount';
+  }
+
+  @override
+  String get backToThisMonth => 'اس مہینے پر واپس';
 
   @override
   String toPayDue(String title, String date) {
@@ -2535,7 +2573,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get pdfMoneyOut => 'خرچ';
 
   @override
-  String get pdfClosingBalance => 'اختتامی بیلنس';
+  String get closingBalance => 'اختتامی بیلنس';
 
   @override
   String reportBalance(String amount) {

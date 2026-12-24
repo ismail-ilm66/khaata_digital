@@ -70,7 +70,11 @@ enum SettingKey {
 
   /// The user's name on a person's shared statement (DECISIONS #178);
   /// empty = "you".
-  reportName('');
+  reportName(''),
+
+  /// Net worth counts loans both ways: what people owe you, less what you
+  /// owe them (DECISIONS #185).
+  netWorthLoans('true');
 
   const SettingKey(this.defaultValue);
 
@@ -107,6 +111,7 @@ enum SettingKey {
     firstOpened => 'first_opened',
     notificationsAsked => 'notifications_asked',
     reportName => 'report_name',
+    netWorthLoans => 'net_worth_loans',
   };
 
   /// Settings that describe this phone, not the user's data: a restore

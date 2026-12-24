@@ -24,4 +24,10 @@ abstract final class LedgerSql {
   static const String writeOffDelta = '-w.amount_minor';
 
   static const String live = 't.deleted_at IS NULL';
+
+  /// " AND t.occurred_at < …" (or [alias]) for balances as they stood just before
+  /// [at]; empty for now. Inlined: it is an integer, never user text.
+  static String before(DateTime? at, {String alias = 't'}) => at == null
+      ? ''
+      : ' AND $alias.occurred_at < ${at.toUtc().millisecondsSinceEpoch}';
 }

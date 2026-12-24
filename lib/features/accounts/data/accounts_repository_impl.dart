@@ -33,22 +33,23 @@ class AccountsRepositoryImpl implements AccountsRepository {
   AccountsDao get _dao => _db.accountsDao;
 
   @override
-  Stream<AccountsOverview> watchOverview() => _dao.watchBalances().map((rows) {
-    final totals = AccountBalance.totalsByCurrency(rows);
-    return AccountsOverview(
-      accounts: [
-        for (final r in rows)
-          AccountSummary(
-            r.account.toDomain(),
-            Money(r.balanceMinor, Currency.of(r.account.currencyCode)),
-          ),
-      ],
-      netWorth: {
-        for (final e in totals.entries)
-          Currency.of(e.key): Money(e.value, Currency.of(e.key)),
-      },
-    );
-  });
+  Stream<AccountsOverview> watchOverview({DateTime? before}) =>
+      _dao.watchBalances(before: before).map((rows) {
+        final totals = AccountBalance.totalsByCurrency(rows);
+        return AccountsOverview(
+          accounts: [
+            for (final r in rows)
+              AccountSummary(
+                r.account.toDomain(),
+                Money(r.balanceMinor, Currency.of(r.account.currencyCode)),
+              ),
+          ],
+          netWorth: {
+            for (final e in totals.entries)
+              Currency.of(e.key): Money(e.value, Currency.of(e.key)),
+          },
+        );
+      });
 
   @override
   Stream<List<Account>> watchArchived() =>

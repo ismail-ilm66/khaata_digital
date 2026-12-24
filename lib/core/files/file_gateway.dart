@@ -1,7 +1,7 @@
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:injectable/injectable.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -37,30 +37,53 @@ abstract interface class FileGateway {
 @prod
 @LazySingleton(as: FileGateway)
 class SystemFileGateway implements FileGateway {
+  /// The open or save dialog in progress (including reading the picked
+  /// file, which can take a while for a big one).
+  Future<Object?>? _busy;
+
+  /// Runs [dialog] unless one is already going: a second tap meanwhile
+  /// gets [none]. Android refuses a second picker with `already_active`
+  /// (Crashlytics, 1.0.11: "Choose file" tapped while a large file loaded).
+  Future<T> _once<T>(Future<T> Function() dialog, T none) async {
+    if (_busy != null) return none;
+    final run = SystemScreens.show(dialog);
+    _busy = run;
+    try {
+      return await run;
+    } on PlatformException catch (e) {
+      // Another app's picker can still be up.
+      if (e.code == 'already_active') return none;
+      rethrow;
+    } finally {
+      _busy = null;
+    }
+  }
+
   @override
-  Future<PickedFile?> pick() async {
+  Future<PickedFile?> pick() => _once(() async {
     // Any type: Android can't filter by Kharcha's own extension, and
     // every reader checks the contents anyway.
-    final f = await SystemScreens.show(FilePicker.pickFile);
+    final f = await FilePicker.pickFile();
     if (f == null) return null;
     final bytes = await f.xFile.readAsBytes();
     return (name: f.name, bytes: bytes);
-  }
+  }, null);
 
   @override
   Future<bool> save({
     required String name,
     required List<int> bytes,
     required String mime,
-  }) async =>
-      await SystemScreens.show(
-        () => FilePicker.saveFile(
+  }) => _once(
+    () async =>
+        await FilePicker.saveFile(
           fileName: name,
           bytes: Uint8List.fromList(bytes),
           mimeType: mime,
-        ),
-      ) !=
-      null;
+        ) !=
+        null,
+    false,
+  );
 
   @override
   Future<void> share({

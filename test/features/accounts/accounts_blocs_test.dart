@@ -49,7 +49,8 @@ void main() {
     test('reorder moves the row at once and persists it', () async {
       await r.ledger.account('A');
       await r.ledger.account('B');
-      final bloc = AccountsBloc(r.accounts)..add(const AccountsStarted());
+      final bloc = AccountsBloc(r.accounts, r.people)
+        ..add(const AccountsStarted());
       await pumpEventQueue();
       expect(bloc.state.overview.accounts.map((a) => a.account.name), [
         'Cash',
@@ -77,7 +78,8 @@ void main() {
       final old = await r.ledger.account('HBL');
       await r.accounts.archive(old);
       await r.ledger.account('HBL');
-      final bloc = AccountsBloc(r.accounts)..add(const AccountsStarted());
+      final bloc = AccountsBloc(r.accounts, r.people)
+        ..add(const AccountsStarted());
       final names = <String?>[];
       final sub = bloc.stream.listen((s) => names.add(s.duplicateName));
       bloc.add(AccountUnarchived(old));

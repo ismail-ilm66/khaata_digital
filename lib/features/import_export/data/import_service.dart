@@ -53,14 +53,10 @@ class ImportService {
     Currency currency,
   ) => Isolate.run(() => CsvMapper.read(rows, mapping, currency: currency));
 
-  /// True when the table has Hysab Kytab's (or Kharcha's) header.
-  static bool isHysabKytab(List<List<String>> rows) {
-    if (rows.isEmpty) return false;
-    final header = rows.first.map((h) => h.trim().toLowerCase()).toSet();
-    return (header.contains('voucher type') || header.contains('type')) &&
-        header.contains('voucher date') &&
-        header.contains('voucher amount');
-  }
+  /// True when the table has Hysab Kytab's (or Kharcha's) header, in its
+  /// first row or under a title (#189).
+  static bool isHysabKytab(List<List<String>> rows) =>
+      HkSheet.headerIndex(rows) >= 0;
 
   /// A draft from a Hysab Kytab or Kharcha file.
   Future<ImportDraft> draftFile(

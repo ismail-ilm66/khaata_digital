@@ -22,6 +22,7 @@ class AppRefresh {
     this._haptics,
     this._country,
     this._accountsByUse,
+    this._netWorthLoans,
     this._recurring,
     this._reminders,
   );
@@ -35,6 +36,7 @@ class AppRefresh {
   final HapticsCubit _haptics;
   final CountryCubit _country;
   final AccountsByUseCubit _accountsByUse;
+  final NetWorthLoansCubit _netWorthLoans;
   final RecurringRepository _recurring;
   final ReminderScheduler _reminders;
 
@@ -47,6 +49,7 @@ class AppRefresh {
       _currency.load(),
       _haptics.load(),
       _accountsByUse.load(),
+      _netWorthLoans.load(),
     ]);
     // Detecting the country falls back on the home currency.
     await _country.load();

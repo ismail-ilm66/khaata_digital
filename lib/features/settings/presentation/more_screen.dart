@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../feedback/presentation/feedback_sheet.dart';
+import '../../promo/presentation/more_apps_section.dart';
 import '../../../core/dates/calendar_day.dart';
 import '../../../core/lifecycle/system_screens.dart';
 import '../../../core/telemetry/telemetry.dart';
@@ -160,6 +161,7 @@ class MoreScreen extends StatelessWidget {
                   ),
                 ],
               ),
+              const MoreAppsSection(),
             ],
           ),
         ),

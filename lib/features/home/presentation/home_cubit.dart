@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:stream_transform/stream_transform.dart';
 
 import '../../../core/dates/budget_cycle.dart';
+import '../../../core/money/currency.dart';
+import '../../../core/money/money.dart';
 import '../../accounts/domain/account.dart';
 import '../../budgets/domain/budget.dart';
 import '../../people/domain/person.dart';
@@ -13,6 +16,33 @@ import '../../to_pay/domain/planned_payment.dart';
 import '../../transactions/domain/entry_query.dart';
 import '../../transactions/domain/ledger_entry.dart';
 import '../../transactions/domain/transactions_repository.dart';
+
+/// Net worth at one moment: the accounts' total and who owed what.
+class WorthAt extends Equatable {
+  const WorthAt(this.accounts, this.people);
+
+  final AccountsOverview accounts;
+  final PeopleOverview people;
+
+  /// With loans counted or not (the Include loans switch, #185).
+  Map<Currency, Money> net({required bool loans}) =>
+      loans ? people.addedTo(accounts.netWorth) : accounts.netWorth;
+
+  @override
+  List<Object?> get props => [accounts, people];
+}
+
+/// A past month on Home's card (#186): net worth as it opened and closed.
+class PastMonth extends Equatable {
+  const PastMonth(this.id, this.opened, this.closed);
+
+  final CycleId id;
+  final WorthAt opened;
+  final WorthAt closed;
+
+  @override
+  List<Object?> get props => [id, opened, closed];
+}
 
 class HomeState extends Equatable {
   const HomeState({
@@ -24,6 +54,8 @@ class HomeState extends Equatable {
     this.toPay,
     this.cycle,
     this.current,
+    this.past,
+    this.firstEntry,
   });
 
   final AccountsOverview? overview;
@@ -43,6 +75,28 @@ class HomeState extends Equatable {
 
   bool get isCurrent => cycle == current;
 
+  /// The month shown when it isn't the current one, once loaded.
+  final PastMonth? past;
+
+  /// When the oldest entry happened: the card goes no further back.
+  final DateTime? firstEntry;
+
+  /// How many months back the card can go, and how many it is back.
+  ({int available, int back}) history(BudgetCycle budgetCycle) {
+    int index(CycleId id) => id.year * 12 + id.month;
+    final now = current, shown = cycle, first = firstEntry;
+    if (now == null || shown == null || first == null) {
+      return (available: 0, back: 0);
+    }
+    return (
+      available: (index(now) - index(budgetCycle.idFor(first))).clamp(
+        0,
+        1 << 20,
+      ),
+      back: index(now) - index(shown),
+    );
+  }
+
   /// Until every card has data, show nothing rather than half a screen.
   bool get loading =>
       overview == null ||
@@ -61,6 +115,8 @@ class HomeState extends Equatable {
     List<PlannedPayment>? toPay,
     CycleId? cycle,
     CycleId? current,
+    PastMonth? Function()? past,
+    DateTime? Function()? firstEntry,
   }) => HomeState(
     overview: overview ?? this.overview,
     totals: totals ?? this.totals,
@@ -70,6 +126,8 @@ class HomeState extends Equatable {
     toPay: toPay ?? this.toPay,
     cycle: cycle ?? this.cycle,
     current: current ?? this.current,
+    past: past != null ? past() : this.past,
+    firstEntry: firstEntry != null ? firstEntry() : this.firstEntry,
   );
 
   @override
@@ -82,6 +140,8 @@ class HomeState extends Equatable {
     toPay,
     cycle,
     current,
+    past,
+    firstEntry,
   ];
 }
 
@@ -134,6 +194,11 @@ class HomeCubit extends Cubit<HomeState> {
         _people.watchOverview().listen((p) => emit(state.copyWith(people: p))),
       )
       ..add(_toPay.watchOpen().listen((o) => emit(state.copyWith(toPay: o))))
+      ..add(
+        _transactions.watchSpan().listen(
+          (s) => emit(state.copyWith(firstEntry: () => s?.first)),
+        ),
+      )
       ..add(_cycle.stream.listen((c) => _showCurrent(c, now())))
       // Budgets are read in the home currency: follow it when it changes.
       ..add(
@@ -150,15 +215,20 @@ class HomeCubit extends Cubit<HomeState> {
     _watchCycle(cycle, id);
   }
 
-  /// Steps back (−) or forward (+) through cycles, never past the current.
+  /// Steps back (−) or forward (+) through cycles, never past the current
+  /// one nor before the oldest entry's.
   void step(int steps) {
+    final h = state.history(_cycle.state);
+    if (h.back - steps < 0 || h.back - steps > h.available) return;
     var id = state.cycle!;
     for (var i = 0; i < steps.abs(); i++) {
       id = steps > 0 ? id.next : id.previous;
     }
-    if (id.compareTo(state.current!) > 0) return;
     _watchCycle(_cycle.state, id);
   }
+
+  /// Back to the current cycle.
+  void showCurrent() => _watchCycle(_cycle.state, state.current!);
 
   /// Totals and budgets for cycle [id].
   void _watchCycle(BudgetCycle cycle, CycleId id) {
@@ -166,7 +236,18 @@ class HomeCubit extends Cubit<HomeState> {
       s.cancel();
     }
     _cycleSubs.clear();
-    emit(state.copyWith(cycle: id));
+    emit(state.copyWith(cycle: id, past: () => null));
+    if (id != state.current) {
+      final range = cycle.rangeOf(id);
+      Stream<WorthAt> worth(DateTime before) => _accounts
+          .watchOverview(before: before)
+          .combineLatest(_people.watchOverview(before: before), WorthAt.new);
+      _cycleSubs.add(
+        worth(range.start)
+            .combineLatest(worth(range.end), (o, c) => PastMonth(id, o, c))
+            .listen((p) => emit(state.copyWith(past: () => p))),
+      );
+    }
     _cycleSubs
       ..add(
         _transactions

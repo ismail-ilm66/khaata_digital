@@ -372,6 +372,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String get netWorth => 'মোট সম্পদ';
 
   @override
+  String get netWorthLoans => 'ধার যোগ করুন';
+
+  @override
+  String get netWorthLoansHint =>
+      'মানুষের কাছে যা পাবেন, যা দেবেন তা বাদ দিয়ে';
+
+  @override
   String get custom => 'নিজের মতো';
 
   @override
@@ -949,6 +956,25 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get exportAllSubtitle => 'আপনার পুরো হিস্টরি Excel বা CSV-তে';
+
+  @override
+  String get eraseAll => 'সব ডেটা মুছুন';
+
+  @override
+  String get eraseAllHint => 'নতুন করে শুরু করুন, যেমন আবার ইমপোর্টের আগে';
+
+  @override
+  String get eraseAllTitle => 'সব ডেটা মুছবেন?';
+
+  @override
+  String get eraseAllMessage =>
+      'এই ফোন থেকে প্রতিটি এন্ট্রি, অ্যাকাউন্ট, ব্যক্তি, বাজেট ও রসিদ মুছে যাবে এবং খরচা নতুন করে শুরু হবে। আপনার সেটিংস থাকবে। পরে দরকার হতে পারে মনে হলে আগে ব্যাকআপ নিন।';
+
+  @override
+  String get eraseAllConfirm => 'সব মুছুন';
+
+  @override
+  String get eraseAllDone => 'সব মুছে ফেলা হয়েছে';
 
   @override
   String ofTotal(int percent) {
@@ -1992,6 +2018,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get rateAppHint => 'Google Play-তে';
 
   @override
+  String get moreApps => 'আমাদের আরও অ্যাপ';
+
+  @override
   String get ratingTitle => 'Google Play-তে খরচাকে রেটিং দেবেন?';
 
   @override
@@ -2039,6 +2068,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String overThisMonth(String amount) {
     return 'এ মাসে $amount বেশি';
   }
+
+  @override
+  String openedAt(String amount) {
+    return 'মাসের শুরু $amount';
+  }
+
+  @override
+  String get backToThisMonth => 'এই মাসে ফিরুন';
 
   @override
   String toPayDue(String title, String date) {
@@ -2543,7 +2580,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get pdfMoneyOut => 'খরচ';
 
   @override
-  String get pdfClosingBalance => 'শেষ ব্যালেন্স';
+  String get closingBalance => 'শেষ ব্যালেন্স';
 
   @override
   String reportBalance(String amount) {

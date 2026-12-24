@@ -79,6 +79,24 @@ class PeopleOverview extends Equatable {
     );
   }
 
+  /// Someone owes you, or you owe someone.
+  bool get anyOwed =>
+      [...receivable.values, ...payable.values].any((m) => !m.isZero);
+
+  /// [accounts] (their net worth, per currency) with what people owe you
+  /// added and what you owe them taken off (DECISIONS #185).
+  Map<Currency, Money> addedTo(Map<Currency, Money> accounts) {
+    final total = {...accounts};
+    void add(Money m) =>
+        total.update(m.currency, (x) => x + m, ifAbsent: () => m);
+    receivable.values.forEach(add);
+    for (final m in payable.values) {
+      add(-m);
+    }
+    total.removeWhere((c, m) => m.isZero && !accounts.containsKey(c));
+    return total;
+  }
+
   @override
   List<Object?> get props => [people, receivable, payable];
 }
@@ -233,7 +251,8 @@ class LedgerLine extends Equatable {
 }
 
 abstract interface class PeopleRepository {
-  Stream<PeopleOverview> watchOverview();
+  /// Who owes what now, or just [before] a moment (#186).
+  Stream<PeopleOverview> watchOverview({DateTime? before});
   Stream<Person?> watchPerson(String id);
 
   /// Throws [DuplicateNameFailure] if an active person has the name.

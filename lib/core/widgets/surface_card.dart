@@ -58,6 +58,7 @@ class SettingTile extends StatelessWidget {
     this.trailing,
     this.control,
     this.onTap,
+    this.external = false,
   }) : assert(icon != null || leading != null, 'needs an icon or leading');
 
   final IconData? icon;
@@ -74,6 +75,9 @@ class SettingTile extends StatelessWidget {
   /// Full-width control shown under the title (e.g. a [SegmentedPicker]).
   final Widget? control;
   final VoidCallback? onTap;
+
+  /// The tap leaves Kharcha (a store page): ↗ in place of the chevron.
+  final bool external;
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +103,10 @@ class SettingTile extends StatelessWidget {
         // Tappable rows say so, value or not ("4 ›", "PKR ›").
         if (onTap != null) ...[
           if (trailing != null) const SizedBox(width: AppSpacing.xs),
-          DirectionalIcon(AppIcons.chevronRight, size: 16, color: c.inkMuted),
+          if (external)
+            Icon(AppIcons.external, size: 18, color: c.inkMuted)
+          else
+            DirectionalIcon(AppIcons.chevronRight, size: 16, color: c.inkMuted),
         ],
       ],
     );

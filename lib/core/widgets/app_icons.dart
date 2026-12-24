@@ -121,6 +121,9 @@ abstract final class AppIcons {
   static const IconData share = PhosphorIconsRegular.export;
   static const IconData download = PhosphorIconsRegular.downloadSimple;
   static const IconData arrowUpRight = PhosphorIconsBold.arrowUpRight;
+
+  /// Opens outside Kharcha (a store page).
+  static const IconData external = PhosphorIconsRegular.arrowSquareOut;
   static const IconData arrowDownLeft = PhosphorIconsBold.arrowDownLeft;
 
   /// Home's quick actions: a loan given, money put into savings.

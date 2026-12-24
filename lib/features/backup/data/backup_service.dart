@@ -9,6 +9,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../core/db/app_database.dart';
+import '../../../core/db/seed.dart';
 import '../../settings/domain/setting_key.dart';
 import '../../transactions/data/receipt_store.dart';
 import '../domain/backup.dart';
@@ -346,6 +347,42 @@ class BackupService {
     } finally {
       await db.close();
     }
+  }
+
+  // ── Erase ─────────────────────────────────────────────────────────────
+
+  /// Deletes every entry, account, person, category, budget and receipt
+  /// and starts again as a fresh install would: the default categories and
+  /// a Cash account in the home currency (DECISIONS #188, for starting an
+  /// import over). Settings and backup history stay.
+  Future<void> eraseAll() async {
+    await _db.transaction(() async {
+      await _db.customStatement('PRAGMA defer_foreign_keys = ON');
+      for (final t in _tables.reversed) {
+        if (t == _db.settings.actualTableName) continue;
+        await _db.customStatement('DELETE FROM main.$t');
+      }
+      // Pointed at what's gone.
+      await (_db.delete(
+        _db.settings,
+      )..where((s) => s.key.isIn([SettingKey.lastAccountId.storageKey]))).go();
+      await seedDatabase(_db);
+      final home =
+          await (_db.select(
+                _db.settings,
+              )..where((s) => s.key.equals(SettingKey.currencyCode.storageKey)))
+              .getSingleOrNull();
+      if (home != null) {
+        await _db.customStatement('UPDATE accounts SET currency_code = ?', [
+          home.value,
+        ]);
+      }
+    });
+    final receipts = Directory(
+      p.join((await _receipts.root()).path, ReceiptStore.folder),
+    );
+    if (await receipts.exists()) await receipts.delete(recursive: true);
+    _db.markTablesUpdated(_db.allTables);
   }
 
   /// Tables copied by a restore, parents before children. Backup history

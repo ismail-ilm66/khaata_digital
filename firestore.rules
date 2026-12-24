@@ -1,6 +1,7 @@
 rules_version = '2';
 
 // Send feedback (DECISIONS #182): anyone may add a well-formed message.
+// Import issues (#189) likewise; the apps list (#191) is public to read.
 // Only the admins below, signed in with Google (#184), may read it, mark
 // it done or delete it. Everything else is closed.
 service cloud.firestore {
@@ -11,6 +12,22 @@ service cloud.firestore {
       allow update: if isAdmin()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done'])
         && request.resource.data.done is bool;
+    }
+
+    // Why an import didn't fully work (#189): the file's shape only.
+    match /importIssues/{id} {
+      allow create: if isImportIssue(request.resource.data);
+      allow read, delete: if isAdmin();
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done'])
+        && request.resource.data.done is bool;
+    }
+
+    // The team's other apps, listed on More (#191): public, admins edit.
+    match /apps/{id} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isPromotedApp(request.resource.data);
+      allow delete: if isAdmin();
     }
 
     match /{document=**} {
@@ -35,6 +52,44 @@ service cloud.firestore {
         && d.get('system', '') is string && d.get('system', '').size() <= 200
         && d.get('language', '') is string && d.get('language', '').size() <= 10
         && d.get('country', '') is string && d.get('country', '').size() <= 10
+        && d.createdAt == request.time;
+    }
+
+    function shortText(d, k, n) {
+      return d.get(k, '') is string && d.get(k, '').size() <= n;
+    }
+
+    function count(d, k) {
+      return d.get(k, 0) is int && d.get(k, 0) >= -1 && d.get(k, 0) <= 10000000;
+    }
+
+    function isPromotedApp(d) {
+      return d.keys().hasOnly(['name', 'tagline', 'icon', 'android', 'ios',
+                               'order', 'visible'])
+        && d.name is map && d.name.size() <= 10
+        && d.get('tagline', {}) is map && d.get('tagline', {}).size() <= 10
+        && shortText(d, 'icon', 500) && shortText(d, 'android', 300)
+        && shortText(d, 'ios', 300)
+        && d.get('order', 0) is int && d.get('visible', true) is bool;
+    }
+
+    function isImportIssue(d) {
+      return d.keys().hasOnly(['problem', 'step', 'reason', 'format',
+                               'extension', 'sheets', 'header', 'headerRow',
+                               'rows', 'records', 'unreadable', 'unpaired',
+                               'appVersion', 'system', 'language', 'country',
+                               'createdAt'])
+        && d.keys().hasAll(['problem', 'step', 'createdAt'])
+        && d.problem in ['unreadable', 'empty', 'failed', 'partial']
+        && d.step in ['read', 'map', 'backup', 'import']
+        && shortText(d, 'reason', 300) && shortText(d, 'format', 20)
+        && shortText(d, 'extension', 40) && shortText(d, 'appVersion', 40)
+        && shortText(d, 'system', 200) && shortText(d, 'language', 10)
+        && shortText(d, 'country', 10)
+        && d.get('sheets', []) is list && d.get('sheets', []).size() <= 10
+        && d.get('header', []) is list && d.get('header', []).size() <= 30
+        && count(d, 'headerRow') && count(d, 'rows') && count(d, 'records')
+        && count(d, 'unreadable') && count(d, 'unpaired')
         && d.createdAt == request.time;
     }
   }

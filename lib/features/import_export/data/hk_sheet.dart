@@ -192,13 +192,15 @@ abstract final class HkSheet {
     List<List<String>> rows, {
     Currency defaultCurrency = Currency.pkr,
   }) {
-    if (rows.isEmpty) return const ExchangeResult([], []);
-    final col = _Columns(rows.first);
+    final header = headerIndex(rows);
+    if (header < 0) return const ExchangeResult([], []);
+    final col = _Columns(rows[header]);
     final parsed = <_Row>[];
     final warnings = <ExchangeWarning>[];
-    for (var i = 1; i < rows.length; i++) {
+    for (var i = header + 1; i < rows.length; i++) {
       final cells = rows[i];
       if (cells.every((c) => c.trim().isEmpty)) continue;
+      if (_isSectionTitle(cells)) break;
       final row = _Row.parse(cells, col, i + 1, defaultCurrency);
       if (row == null) {
         warnings.add(
@@ -258,6 +260,32 @@ abstract final class HkSheet {
     return ExchangeResult(records, warnings, lines: lines);
   }
 
+  /// Where the column names are: the first of the opening rows that has
+  /// Voucher Type, Date and Amount; -1 when none does. Newer Hysab Kytab
+  /// exports put a title ("ACTIVITIES") above them (DECISIONS #189).
+  static int headerIndex(List<List<String>> rows) {
+    for (var i = 0; i < rows.length && i < 10; i++) {
+      final names = rows[i].map(_Columns._norm).toSet();
+      if ((names.contains('vouchertype') || names.contains('type')) &&
+          names.contains('voucherdate') &&
+          names.contains('voucheramount')) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  /// A lone upper-case title ("CATEGORIES"): the next table, in a file
+  /// that stacks them on one sheet.
+  static bool _isSectionTitle(List<String> cells) {
+    final filled = [
+      for (final c in cells)
+        if (c.trim().isNotEmpty) c.trim(),
+    ];
+    return filled.length == 1 &&
+        RegExp(r'^[A-Z][A-Z &]+$').hasMatch(filled.single);
+  }
+
   /// The row completing the transfer at [i]: same Kharcha Id if present;
   /// otherwise the nearest later unused transfer row on the same date with
   /// the opposite sign and equal size (Hysab Kytab writes them adjacently).
@@ -287,11 +315,20 @@ class _Columns {
     for (var i = 0; i < header.length; i++) {
       _index[_norm(header[i])] = i;
     }
-    // Some older Hysab Kytab exports call it plain "Type".
-    _index.putIfAbsent(
-      _norm(HkColumns.type),
-      () => _index[_norm('Type')] ?? -1,
-    );
+    // Other names for the same columns: some older Hysab Kytab exports
+    // call it plain "Type"; newer ones use the rest (#189).
+    for (final (column, alias) in const [
+      (HkColumns.type, 'Type'),
+      (HkColumns.description, 'Voucher Desc'),
+      (HkColumns.currency, 'Base Currency'),
+      (HkColumns.travelAmount, 'Fc Amount'),
+      (HkColumns.travelRate, 'Fc Rate'),
+      (HkColumns.events, 'Event Name'),
+    ]) {
+      if (_index[_norm(alias)] case final i?) {
+        _index.putIfAbsent(_norm(column), () => i);
+      }
+    }
   }
 
   final Map<String, int> _index = {};
@@ -353,9 +390,15 @@ class _Row {
     Currency fallback,
   ) {
     String get(String col) => c.get(cells, col);
-    final date = RegExp(
-      r'^(\d{1,2})/(\d{1,2})/(\d{4})$',
-    ).firstMatch(get(HkColumns.date));
+    // 20/12/2024, or 2024-12-20 00:24:52 in newer exports (#189).
+    const clock = r'(?:[ T](\d{1,2}):(\d{2})(?::\d{2})?)?$';
+    final raw = get(HkColumns.date);
+    final dmy = RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})' + clock).firstMatch(raw);
+    final ymd = RegExp(r'^(\d{4})-(\d{1,2})-(\d{1,2})' + clock).firstMatch(raw);
+    final date = dmy ?? ymd;
+    String? part(int dmyGroup, int ymdGroup) =>
+        dmy != null ? dmy.group(dmyGroup) : ymd?.group(ymdGroup);
+    final dayText = part(1, 3), monthText = part(2, 2), yearText = part(3, 1);
     final currencyCode = get(HkColumns.currency);
     final currency = currencyCode.isEmpty
         ? fallback
@@ -365,17 +408,18 @@ class _Row {
     if (date == null || amount == null || hkType == null) return null;
 
     final time = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(get(HkColumns.time));
+    final hour = time?.group(1) ?? date.group(4);
+    final minute = time?.group(2) ?? date.group(5);
     // Midday when no time is given, to dodge timezone drift (spec 3.3).
     final at = DateTime(
-      int.parse(date.group(3)!),
-      int.parse(date.group(2)!),
-      int.parse(date.group(1)!),
-      time == null ? 12 : int.parse(time.group(1)!),
-      time == null ? 0 : int.parse(time.group(2)!),
+      int.parse(yearText!),
+      int.parse(monthText!),
+      int.parse(dayText!),
+      hour == null ? 12 : int.parse(hour),
+      minute == null ? 0 : int.parse(minute),
     );
     // Impossible dates (31/02) would roll over; treat them as unreadable.
-    if (at.day != int.parse(date.group(1)!) ||
-        at.month != int.parse(date.group(2)!)) {
+    if (at.day != int.parse(dayText) || at.month != int.parse(monthText)) {
       return null;
     }
 
@@ -405,7 +449,8 @@ class _Row {
     return _Row(
       line: line,
       hkType: hkType,
-      day: get(HkColumns.date),
+      // The calendar day, for pairing transfers (rows may carry a time).
+      day: '${at.year}-${at.month}-${at.day}',
       at: at,
       amount: amount,
       account: get(HkColumns.account).isEmpty

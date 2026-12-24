@@ -52,3 +52,6 @@ specs/*.xls
 
 # Launch videos made with /brag
 /brag-output*/
+
+# Firebase deploy cache
+.firebase/

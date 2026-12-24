@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
@@ -9,6 +11,8 @@ import '../../settings/presentation/cubit/preference_cubits.dart';
 import '../data/csv_mapper.dart';
 import '../data/import_service.dart';
 import '../data/spreadsheet_codec.dart';
+import '../domain/exchange_record.dart';
+import '../domain/import_issue.dart';
 import '../domain/import_plan.dart';
 
 sealed class ImportEvent {
@@ -109,8 +113,13 @@ class ImportState extends Equatable {
 /// account / person roles → automatic safety backup → import → report.
 @injectable
 class ImportBloc extends Bloc<ImportEvent, ImportState> {
-  ImportBloc(this._import, this._backups, this._currency, this._accounts)
-    : super(const ImportState()) {
+  ImportBloc(
+    this._import,
+    this._backups,
+    this._currency,
+    this._accounts,
+    this._issues,
+  ) : super(const ImportState()) {
     on<ImportFileChosen>(_onFile);
     on<ImportMappingChanged>(
       (e, emit) => emit(state.copyWith(mapping: e.mapping)),
@@ -125,13 +134,60 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
   final BackupService _backups;
   final CurrencyCubit _currency;
   final AccountsRepository _accounts;
+  final ImportIssues _issues;
+
+  /// The chosen file's shape, for [_report].
+  var _file = const ImportIssue(problem: '', step: 'read');
+  final _reported = <String>{};
+
+  /// Tells the team why this file didn't fully import (#189), once per
+  /// kind of problem.
+  void _report(String problem, String step, {String reason = ''}) {
+    if (!_reported.add('$problem $step')) return;
+    final draft = state.draft;
+    final warnings = draft?.warnings ?? const <ExchangeWarning>[];
+    int count(ExchangeWarningKind k) =>
+        warnings.where((w) => w.kind == k).length;
+    unawaited(
+      _issues.report(
+        _file.copyWith(
+          problem: problem,
+          step: step,
+          reason: reason,
+          records: draft?.records.length,
+          unreadable: count(ExchangeWarningKind.unreadableRow),
+          unpaired: count(ExchangeWarningKind.unpairedTransfer),
+        ),
+      ),
+    );
+  }
 
   Future<void> _onFile(ImportFileChosen e, Emitter<ImportState> emit) async {
     emit(ImportState(step: ImportStep.reading, fileName: e.file.name));
+    final name = e.file.name;
+    _reported.clear();
+    _file = ImportIssue(
+      problem: '',
+      step: 'read',
+      extension: name.contains('.')
+          ? ImportIssue.clean(name.split('.').last.toLowerCase())
+          : '',
+    );
     try {
       final sheets = await _import.decode(e.file.bytes);
       final rows = SpreadsheetCodec.activities(sheets);
+      final (headerRow, header) = ImportIssue.columns(rows);
+      _file = ImportIssue(
+        problem: '',
+        step: 'read',
+        extension: _file.extension,
+        sheets: [for (final s in sheets.take(10)) ImportIssue.clean(s.name)],
+        header: header,
+        headerRow: headerRow,
+        rows: rows.length,
+      );
       if (ImportService.isHysabKytab(rows)) {
+        _file = _file.copyWith(format: ImportFormat.hysabKytab.name);
         final draft = await _import.draftFile(
           sheets,
           currency: _currency.state,
@@ -140,6 +196,7 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
         return;
       }
       if (rows.length < 2) throw const FormatException('empty');
+      _file = _file.copyWith(format: ImportFormat.mapped.name);
       final names = [
         for (final a in (await _accounts.watchOverview().first).accounts)
           a.account.name,
@@ -157,6 +214,9 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
         ),
       );
     } on FormatException catch (f) {
+      if (f.message != SpreadsheetCodec.databaseFile) {
+        _report(f.message == 'empty' ? 'empty' : 'unreadable', 'read');
+      }
       emit(
         state.copyWith(
           step: ImportStep.pick,
@@ -167,7 +227,8 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
           },
         ),
       );
-    } catch (_) {
+    } catch (error) {
+      _report('unreadable', 'read', reason: ImportService.failureReason(error));
       emit(
         state.copyWith(
           step: ImportStep.pick,
@@ -178,7 +239,10 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
   }
 
   void _preview(ImportDraft draft, Emitter<ImportState> emit) {
+    final step = draft.format == ImportFormat.mapped ? 'map' : 'read';
     if (draft.records.isEmpty) {
+      emit(state.copyWith(draft: draft));
+      _report('empty', step);
       emit(
         state.copyWith(
           step: ImportStep.pick,
@@ -194,6 +258,13 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
         problem: () => null,
       ),
     );
+    if (draft.warnings.any(
+      (w) =>
+          w.kind == ExchangeWarningKind.unreadableRow ||
+          w.kind == ExchangeWarningKind.unpairedTransfer,
+    )) {
+      _report('partial', step);
+    }
   }
 
   Future<void> _onMapped(
@@ -207,6 +278,8 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
       currency: _currency.state,
     );
     if (draft.records.isEmpty) {
+      emit(state.copyWith(draft: draft));
+      _report('empty', 'map');
       emit(
         state.copyWith(
           step: ImportStep.mapping,
@@ -238,6 +311,7 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
       emit(state.copyWith(step: ImportStep.report, report: report));
     } catch (e) {
       await _import.recordFailure(e, step: step);
+      _report('failed', step, reason: ImportService.failureReason(e));
       emit(
         state.copyWith(
           step: ImportStep.preview,
