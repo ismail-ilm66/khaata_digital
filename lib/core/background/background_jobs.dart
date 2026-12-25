@@ -17,12 +17,16 @@ import '../../features/transactions/data/receipt_store.dart';
 import '../../features/transactions/data/transactions_repository_impl.dart';
 import '../db/app_database.dart';
 import '../config/app_config.dart';
+import '../../features/feedback/data/background_replies.dart';
 
 /// Android periodic jobs. iOS has no equivalent here: it catches up on
 /// launch and resume instead (see `bootstrap.dart`).
 abstract final class BackgroundJobs {
   static const recurring = 'kharcha.recurring';
   static const backup = 'kharcha.backup';
+
+  /// Replies to the user's messages (DECISIONS #197): daily, online.
+  static const feedback = 'kharcha.feedback';
 
   /// Registers both jobs. Re-run with `replaceBackup` after the user
   /// changes the auto-backup Wi-Fi setting, so the new constraint applies.
@@ -50,6 +54,13 @@ abstract final class BackgroundJobs {
       existingWorkPolicy: replaceBackup
           ? ExistingPeriodicWorkPolicy.replace
           : ExistingPeriodicWorkPolicy.keep,
+    );
+    await Workmanager().registerPeriodicTask(
+      feedback,
+      feedback,
+      frequency: const Duration(days: 1),
+      constraints: Constraints(networkType: NetworkType.connected),
+      existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
     );
   }
 }
@@ -83,6 +94,12 @@ void backgroundDispatcher() {
           );
           // Keeps the reminders to add spending going while away.
           await DailyReminders(db, settings, reminders).sync();
+        case BackgroundJobs.feedback:
+          final notifier = LocalReminderScheduler(
+            FlutterLocalNotificationsPlugin(),
+            () => reminderStrings(settings),
+          );
+          await checkRepliesInBackground(settings, notifier.showReply);
         case BackgroundJobs.backup:
           await AutoBackup(
             BackupService(db, receipts),

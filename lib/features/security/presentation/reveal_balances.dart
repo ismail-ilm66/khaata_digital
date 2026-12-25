@@ -9,6 +9,7 @@ import '../../../core/widgets/page_scaffold.dart';
 import '../../settings/presentation/cubit/preference_cubits.dart';
 import 'lock_cubit.dart';
 import 'lock_settings_screen.dart';
+import '../../../core/telemetry/telemetry.dart';
 
 /// The eye on Home: shows or hides balances for this session. Hiding is
 /// instant; showing asks for fingerprint / face — or the PIN — when the
@@ -58,7 +59,12 @@ class BalanceEyeButton extends StatelessWidget {
       key: buttonKey,
       icon: masked ? AppIcons.hide : AppIcons.show,
       tooltip: masked ? l.showBalances : l.hideBalances,
-      onPressed: () => toggleBalances(context),
+      onPressed: () {
+        getIt<Telemetry>().event('balances_toggled', {
+          'to': masked ? 'shown' : 'hidden',
+        });
+        toggleBalances(context);
+      },
     );
   }
 }

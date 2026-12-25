@@ -43,6 +43,7 @@ Future<ToPaySheetResult?> showToPaySheet(
   PlannedPayment? existing,
 }) => showAppSheet<ToPaySheetResult>(
   context,
+  name: 'to_pay_form',
   title: existing == null ? context.l10n.addToPay : context.l10n.editToPay,
   builder: (_) => _ToPaySheet(categories: categories, existing: existing),
 );

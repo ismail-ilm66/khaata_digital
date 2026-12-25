@@ -5,6 +5,8 @@ import '../../../../core/theme/context_x.dart';
 import '../../../../core/widgets/pill_button.dart';
 import '../../domain/entry_query.dart';
 import '../../domain/transaction_type.dart';
+import '../../../../core/telemetry/telemetry.dart';
+import '../../../../core/di/injection.dart';
 
 /// The kinds of entry a list can show: All / Expenses / Income / Udhaar /
 /// Transfers. Expenses and Income leave udhaar out, so they add up to the
@@ -60,7 +62,10 @@ List<Widget> kindPills(
         key: Key('kind-${k.name}'),
         label: label,
         selected: kind == k,
-        onTap: () => onChanged(k.applyTo(q)),
+        onTap: () {
+          getIt<Telemetry>().event('filter_used', {'kind': k.name});
+          onChanged(k.applyTo(q));
+        },
       ),
     ],
   ];

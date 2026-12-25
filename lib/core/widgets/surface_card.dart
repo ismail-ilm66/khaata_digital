@@ -5,6 +5,7 @@ import '../theme/app_tokens.dart';
 import '../theme/context_x.dart';
 import 'app_icons.dart';
 import 'tinted_badge.dart';
+import 'fit_end.dart';
 
 /// A rounded surface that groups related content. Children are separated by
 /// hairline dividers inset from the leading edge (iOS-style grouped list).
@@ -99,7 +100,7 @@ class SettingTile extends StatelessWidget {
             ],
           ),
         ),
-        ?trailing,
+        if (trailing case final t?) FitEnd(fraction: 0.4, child: t),
         // Tappable rows say so, value or not ("4 ›", "PKR ›").
         if (onTap != null) ...[
           if (trailing != null) const SizedBox(width: AppSpacing.xs),

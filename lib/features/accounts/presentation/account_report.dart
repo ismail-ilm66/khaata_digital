@@ -22,8 +22,9 @@ import 'account_badge.dart';
 /// statement as a PDF, in the same layout as a person's.
 Future<void> showAccountReportSheet(
   BuildContext context,
-  AccountStatement statement,
-) => showShareReportSheet(
+  AccountStatement statement, {
+  DateRange? month,
+}) => showShareReportSheet(
   context,
   _AccountReport(
     statement,
@@ -32,6 +33,7 @@ Future<void> showAccountReportSheet(
         '${statement.account.currency.code}',
     noCategory: context.l10n.noCategory,
   ),
+  initial: month,
 );
 
 class _AccountReport implements ShareReport {

@@ -101,6 +101,17 @@ class ImportIssue extends Equatable {
   }
 
   /// A short label (a column or sheet name) as it may be sent.
+  /// A cell's shape without its contents (#198): digits become 9 and
+  /// letters a, so "24-Dec-2024" reads "99-aaa-9999" and "Rs 1,500"
+  /// "aa 9,999". Enough to see why a date or amount didn't read.
+  static String mask(String s) {
+    final t = s.trim();
+    final shape = t
+        .replaceAll(RegExp(r'\d'), '9')
+        .replaceAll(RegExp(r'[^\s\d\p{P}\p{S}]', unicode: true), 'a');
+    return shape.length <= 24 ? shape : shape.substring(0, 24);
+  }
+
   static String clean(String s) {
     final t = s.trim();
     if (t.contains(RegExp(r'\d'))) return '#';
@@ -149,5 +160,29 @@ class ImportIssue extends Equatable {
 
 /// Sends [ImportIssue]s. Never throws and never waits on the network.
 abstract class ImportIssues {
-  Future<void> report(ImportIssue issue);
+  /// Sends the report; its id, so a file sent later can point to it.
+  Future<String?> report(ImportIssue issue);
+}
+
+/// What became of a file the user chose to send (DECISIONS #200).
+enum FileSendResult { sent, queued }
+
+/// The file itself, sent only when the user agrees (DECISIONS #200), so
+/// the team can see why it didn't import. Separate from [ImportIssues],
+/// which never carry anything from the file.
+abstract class ImportFiles {
+  /// Larger files are refused here; email is the way for those.
+  static const maxBytes = 4 * 1024 * 1024;
+
+  /// Throws [ImportFileTooLarge] above [maxBytes].
+  Future<FileSendResult> send({
+    required String name,
+    required List<int> bytes,
+    String issueId = '',
+    String format = '',
+  });
+}
+
+class ImportFileTooLarge implements Exception {
+  const ImportFileTooLarge();
 }

@@ -3,6 +3,19 @@
 /// language for everything else.
 const List<({String version, String date, List<String> notes})> changelog = [
   (
+    version: '1.1.0',
+    date: '2026-12',
+    notes: [
+      'Bank and wallet logos: find the right account at a glance on Home, Accounts and Add account.',
+      'See our replies: More → Your messages shows each message you sent, whether we\'ve seen it, replied or fixed it, and lets you reply. A dot appears when we answer.',
+      'Imports more files: Excel files from other tools, a zip with spreadsheets inside, and CSVs with dates like 24-Dec-2024 or amounts like Rs. 1,500. A password-protected file now says so.',
+      'When a file doesn\'t import, you can send it to us, only if you agree, so we can fix it.',
+      'An account a month at a time: on its page, swipe or use the arrows to see any month\'s closing balance, what it opened at, its money in and out, and only that month\'s entries.',
+      'Accounts on Home scroll in a row again, so your recent entries stay in view; the button beside Accounts switches to a grid and remembers.',
+      'Fits small phones and large text: buttons and amounts no longer get cut off in portrait, Save buttons stay above the navigation bar, and Add account shows every bank whole.',
+    ],
+  ),
+  (
     version: '1.0.11',
     date: '2026-12',
     notes: [

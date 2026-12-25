@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -43,6 +41,9 @@ import '../../reminders/data/daily_reminders.dart';
 import 'home_cubit.dart';
 import 'needs_attention.dart';
 import 'quick_actions.dart';
+import '../../../core/widgets/fit_end.dart';
+import '../../../core/widgets/month_swipe.dart';
+import '../../../core/telemetry/telemetry.dart';
 
 /// Home (spec 3.2 #2): the month's spending, accounts, what needs
 /// attention, recent entries.
@@ -123,9 +124,21 @@ class _HomeView extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
             sliver: SliverList.list(
               children: [
-                _MonthSwipe(
-                  state: s,
-                  child: _SummaryCard(state: s, masked: masked),
+                Builder(
+                  builder: (context) {
+                    final h = s.history(
+                      context.watch<BudgetCycleCubit>().state,
+                    );
+                    final home = context.read<HomeCubit>();
+                    return MonthSwipe(
+                      available: h.available,
+                      back: h.back,
+                      onStep: home.step,
+                      onBackToNow: home.showCurrent,
+                      where: 'home',
+                      child: _SummaryCard(state: s, masked: masked),
+                    );
+                  },
                 ),
                 const SizedBox(height: AppSpacing.l),
                 const QuickActions(),
@@ -134,10 +147,14 @@ class _HomeView extends StatelessWidget {
                   key: TourTargets.accounts,
                   title: l.accounts,
                   onTap: () => context.push(Routes.accounts),
+                  trailing: const _AccountsLayoutButton(),
                   child: OrderedAccounts(
                     accounts: s.overview!.accounts,
-                    builder: (context, accounts) =>
-                        _AccountsGrid(accounts: accounts, masked: masked),
+                    builder: (context, accounts) => _HomeAccounts(
+                      accounts: accounts,
+                      masked: masked,
+                      grid: context.watch<HomeAccountsGridCubit>().state,
+                    ),
                   ),
                 ),
                 NeedsAttention(state: s, masked: masked),
@@ -396,7 +413,12 @@ class _SummaryCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: AppSpacing.s),
-                          Text(l.budgetOf(_money(overall.limit)), style: muted),
+                          FitEnd(
+                            child: Text(
+                              l.budgetOf(_money(overall.limit)),
+                              style: muted,
+                            ),
+                          ),
                         ],
                       ),
                     ],
@@ -443,84 +465,6 @@ class _SummaryCard extends StatelessWidget {
   }
 }
 
-/// Swiping the summary card goes back a month at a time to see how each
-/// closed (#186; Hysab Kytab users' habit): towards the start edge for
-/// older, the other way for newer, never past this month or before the
-/// oldest entry. Dots under it say there's more; this month is the last.
-class _MonthSwipe extends StatelessWidget {
-  const _MonthSwipe({required this.state, required this.child});
-
-  final HomeState state;
-  final Widget child;
-
-  static const int _maxDots = 5;
-
-  @override
-  Widget build(BuildContext context) {
-    final h = state.history(context.watch<BudgetCycleCubit>().state);
-    if (h.available == 0) return child;
-    final home = context.read<HomeCubit>();
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    final dots = math.min(h.available + 1, _maxDots);
-    final on = dots - 1 - math.min(h.back, dots - 1);
-    final c = context.colors;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        GestureDetector(
-          key: const Key('monthSwipe'),
-          onHorizontalDragEnd: (d) {
-            final v = d.primaryVelocity ?? 0;
-            if (v.abs() < 200) return;
-            Haptics.selection();
-            // Older months lie towards the start edge.
-            home.step((v > 0) != rtl ? -1 : 1);
-          },
-          // No cross-fade: the card holds the tour's target; the amounts
-          // roll to the new month instead.
-          child: child,
-        ),
-        SizedBox(
-          height: 32,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (var i = 0; i < dots; i++)
-                    AnimatedContainer(
-                      duration: AppMotion.fast,
-                      margin: const EdgeInsets.symmetric(horizontal: 2.5),
-                      width: i == on ? 16 : 6,
-                      height: 6,
-                      decoration: BoxDecoration(
-                        color: i == on ? c.brand : c.line,
-                        borderRadius: BorderRadius.circular(3),
-                      ),
-                    ),
-                ],
-              ),
-              if (!state.isCurrent)
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: TextButton(
-                    key: const Key('backToThisMonth'),
-                    style: TextButton.styleFrom(
-                      visualDensity: VisualDensity.compact,
-                    ),
-                    onPressed: home.showCurrent,
-                    child: Text(context.l10n.backToThisMonth),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 /// A figure on the summary card that opens what's behind it.
 class _Figure extends StatelessWidget {
   const _Figure({super.key, required this.onTap, required this.child});
@@ -539,18 +483,54 @@ class _Figure extends StatelessWidget {
   );
 }
 
-/// Every account at a glance (#187; a Play review: "in a rush, which
-/// account can I pay from?"): two columns of tiles, badge then name and
-/// balance, in the user's order, with Add account last.
-class _AccountsGrid extends StatelessWidget {
-  const _AccountsGrid({required this.accounts, required this.masked});
+/// Switches Home's accounts between a scrolling row and a grid (#194),
+/// remembered. Shows the layout it switches to.
+class _AccountsLayoutButton extends StatelessWidget {
+  const _AccountsLayoutButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final grid = context.watch<HomeAccountsGridCubit>().state;
+    final l = context.l10n;
+    return IconButton(
+      key: const Key('accountsLayout'),
+      visualDensity: VisualDensity.compact,
+      tooltip: grid ? l.accountsAsRow : l.accountsAsGrid,
+      icon: Icon(
+        grid ? AppIcons.accountsRow : AppIcons.accountsGrid,
+        size: 18,
+        color: context.colors.inkMuted,
+      ),
+      onPressed: () {
+        Haptics.selection();
+        context.read<HomeAccountsGridCubit>().set(!grid);
+        getIt<Telemetry>().event('home_accounts_layout', {
+          'to': grid ? 'row' : 'grid',
+        });
+      },
+    );
+  }
+}
+
+/// Every account at a glance, in the user's order with Add account last:
+/// a scrolling row that keeps Recent in view (the default, #194), or two
+/// columns of tiles (#187; a Play review: "in a rush, which account can I
+/// pay from?").
+class _HomeAccounts extends StatelessWidget {
+  const _HomeAccounts({
+    required this.accounts,
+    required this.masked,
+    required this.grid,
+  });
 
   final List<AccountSummary> accounts;
   final bool masked;
+  final bool grid;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final badgeSize = grid ? 36.0 : 40.0;
     Widget tile({
       required Widget badge,
       required Widget label,
@@ -568,17 +548,31 @@ class _AccountsGrid extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadii.l),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(
-              AppSpacing.m,
-              AppSpacing.m,
-              AppSpacing.s,
-              AppSpacing.m,
-            ),
+            padding: grid
+                ? const EdgeInsetsDirectional.fromSTEB(
+                    AppSpacing.m,
+                    AppSpacing.m,
+                    AppSpacing.s,
+                    AppSpacing.m,
+                  )
+                : const EdgeInsetsDirectional.fromSTEB(
+                    AppSpacing.m,
+                    AppSpacing.s,
+                    AppSpacing.l,
+                    AppSpacing.s,
+                  ),
             child: Row(
+              mainAxisSize: grid ? MainAxisSize.max : MainAxisSize.min,
               children: [
                 badge,
-                const SizedBox(width: AppSpacing.s),
-                Expanded(child: label),
+                SizedBox(width: grid ? AppSpacing.s : AppSpacing.m),
+                if (grid)
+                  Expanded(child: label)
+                else
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 120),
+                    child: label,
+                  ),
               ],
             ),
           ),
@@ -591,8 +585,9 @@ class _AccountsGrid extends StatelessWidget {
         tile(
           key: Key('homeAccount-${s.account.id}'),
           onTap: () => context.push(Routes.account(s.account.id)),
-          badge: AccountBadge.of(s.account, size: 36),
+          badge: AccountBadge.of(s.account, size: badgeSize),
           label: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
@@ -601,8 +596,7 @@ class _AccountsGrid extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: context.text.bodySmall,
               ),
-              FittedBox(
-                fit: BoxFit.scaleDown,
+              ShrinkToFit(
                 alignment: AlignmentDirectional.centerStart,
                 child: AmountText(
                   s.balance,
@@ -616,7 +610,7 @@ class _AccountsGrid extends StatelessWidget {
       tile(
         key: const Key('homeAddAccount'),
         onTap: () => addAccount(context),
-        badge: TintedBadge(icon: AppIcons.plus, size: 36),
+        badge: TintedBadge(icon: AppIcons.plus, size: badgeSize),
         label: Text(
           context.l10n.addAccount,
           style: context.text.labelMedium,
@@ -625,7 +619,28 @@ class _AccountsGrid extends StatelessWidget {
         ),
       ),
     ];
+    if (!grid) {
+      // Sized by its content (large text too); every tile as tall as the
+      // tallest. Few accounts, so no lazy list.
+      return SingleChildScrollView(
+        key: const Key('homeAccountsRow'),
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < tiles.length; i++) ...[
+                if (i > 0) const SizedBox(width: AppSpacing.s),
+                tiles[i],
+              ],
+            ],
+          ),
+        ),
+      );
+    }
     return Column(
+      key: const Key('homeAccountsGrid'),
       children: [
         for (var i = 0; i < tiles.length; i += 2) ...[
           if (i > 0) const SizedBox(height: AppSpacing.s),

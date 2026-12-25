@@ -2,13 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/context_x.dart';
 import '../../../core/widgets/app_icons.dart';
+import '../../../core/widgets/logo_badge.dart';
 import '../../../core/widgets/tinted_badge.dart';
 import '../domain/account.dart';
+import '../domain/account_logos.dart';
 import '../domain/account_presets.dart';
 import '../domain/account_type.dart';
 
-/// A preset's monogram in its brand-adjacent colour, or the account type's
-/// icon for custom accounts.
+/// A preset's logo (#199), else its monogram in its brand-adjacent colour,
+/// or the account type's icon for custom accounts.
 class AccountBadge extends StatelessWidget {
   const AccountBadge({
     super.key,
@@ -22,7 +24,8 @@ class AccountBadge extends StatelessWidget {
     : this(
         key: key,
         type: a.type,
-        iconKey: a.iconKey,
+        // A custom account named after a bank gets its logo too (#199).
+        iconKey: a.iconKey ?? AccountPresets.match(a.name)?.key,
         color: a.color,
         size: size,
       );
@@ -37,7 +40,21 @@ class AccountBadge extends StatelessWidget {
     final preset = AccountPresets.byKey(iconKey);
     final tint = color != null ? Color(color!) : context.colors.brand;
     if (preset != null && preset.key != AccountPresets.cash.key) {
-      return TintedBadge(monogram: preset.monogram, color: tint, size: size);
+      final monogram = TintedBadge(
+        monogram: preset.monogram,
+        color: tint,
+        size: size,
+      );
+      // A logo when there is one and it isn't taken down (#199).
+      return ValueListenableBuilder<Set<String>>(
+        valueListenable: AccountLogos.hidden,
+        builder: (context, _, _) {
+          final logo = AccountLogos.assetFor(preset.key);
+          return logo == null
+              ? monogram
+              : LogoBadge(asset: logo, size: size, fallback: monogram);
+        },
+      );
     }
     return TintedBadge(
       icon: AppIcons.accountTypes[type.name]!.filled,

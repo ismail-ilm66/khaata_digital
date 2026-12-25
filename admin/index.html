@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   /* The team's inbox: Send feedback (DECISIONS #182, #184) and import
-     issues (#189).
+     issues (#189), and replies to feedback (#197).
      firestore.rules decides who can read; this page only shows. */
   :root {
     --bg: #f4f6f5; --surface: #ffffff; --ink: #121a16; --muted: #5f6b65;
@@ -64,6 +64,12 @@
   .actions .spacer { flex: 1; }
   .contact { text-decoration: none; color: var(--brand); font-weight: 600; font-size: 14px; border: 1px solid var(--line); border-radius: 999px; padding: 7px 12px; }
   .danger { background: transparent; color: var(--danger); }
+  .logos { padding: 16px 18px; margin-top: 14px; }
+  .logos .reply textarea { width: 100%; min-height: 56px; margin-top: 8px; }
+  .file { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; }
+  .file b { font-weight: 600; word-break: break-all; }
+  .file .spacer { flex: 1; }
+  .logosRow { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; }
   .empty { padding: 40px 16px; text-align: center; color: var(--muted); }
   .err { color: var(--danger); font-size: 14px; margin-top: 12px; }
   .hidden { display: none !important; }
@@ -96,6 +102,34 @@
   @media (max-width: 520px) { form.edit .two { grid-template-columns: 1fr; } }
   code.reason { display: block; font: 12.5px/1.5 ui-monospace, Menlo, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-top: 6px; word-break: break-word; }
   @media (max-width: 520px) { .stats { grid-template-columns: repeat(3, 1fr); } .stat b { font-size: 20px; } }
+  /* Replies (DECISIONS #197) */
+  .msg.fb:not(.open) { cursor: pointer; }
+  .msg.fb:not(.open):hover { border-color: var(--muted); }
+  .msg.fb.open .top { cursor: pointer; }
+  .msg.waiting { border-color: var(--danger); box-shadow: inset 3px 0 0 var(--danger); }
+  .top .spacer { flex: 1; }
+  .state.new { background: var(--idea-soft); color: var(--idea); }
+  .state.seen { background: var(--bg); color: var(--muted); border: 1px solid var(--line); padding: 2px 8px; }
+  .state.replied { background: var(--other-soft); color: var(--other); }
+  .state.blocked { background: var(--danger-soft); color: var(--danger); }
+  .waitChip { font-weight: 800; font-size: 12px; border-radius: 999px; padding: 3px 10px; background: var(--danger); color: var(--surface); }
+  .text.clamp { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .older { font-size: 12.5px; color: var(--idea); margin-top: 4px; }
+  .thread { display: grid; gap: 8px; border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+  .bubble { max-width: 88%; justify-self: start; background: var(--bg); border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; padding: 8px 12px; }
+  .bubble.team { justify-self: end; background: var(--brand-soft); border-color: transparent; border-radius: 14px 14px 4px 14px; }
+  .bubble .from { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+  .bubble .from b { color: var(--ink); }
+  .bubble .body { white-space: pre-wrap; word-break: break-word; margin-top: 2px; }
+  button.x { background: transparent; color: var(--muted); padding: 0 6px; border-radius: 6px; font-size: 16px; line-height: 1; margin-left: auto; }
+  button.x:hover { color: var(--danger); background: var(--danger-soft); }
+  .reply { margin-top: 12px; display: grid; gap: 8px; }
+  .reply textarea { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; outline: none; resize: vertical; min-height: 84px; }
+  .reply textarea:focus { border-color: var(--brand); }
+  .reply .bar { display: flex; align-items: center; gap: 8px; margin: 0; }
+  .reply .bar .spacer { flex: 1; }
+  .reply .err { margin-top: 0; }
+  button:disabled { opacity: .55; cursor: default; }
 </style>
 </head>
 <body>
@@ -149,6 +183,11 @@
         <button data-v="problem">Problems</button>
         <button data-v="other">Other</button>
       </div>
+      <div class="seg" id="seenFilter">
+        <button data-v="all" class="on">All</button>
+        <button data-v="unseen">Not seen</button>
+        <button data-v="seen">Seen</button>
+      </div>
       <div class="seg hidden" id="problemFilter">
         <button data-v="all" class="on">All</button>
         <button data-v="failed">Failed</button>
@@ -166,7 +205,8 @@
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
   import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut }
     from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
-  import { getFirestore, collection, query, orderBy, limit, onSnapshot, doc, updateDoc, deleteDoc, addDoc, setDoc }
+  import { getFirestore, collection, query, orderBy, limit, onSnapshot, doc, updateDoc, deleteDoc, addDoc, setDoc,
+    getDocs, getDoc, writeBatch, serverTimestamp, increment, deleteField }
     from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
 
   // A web app's config is public by design; the rules guard the data.
@@ -187,7 +227,28 @@
   let editing = null; // an app's id, 'new', or null
   let tab = 'feedback';
   let stops = [];
-  const filter = { state: 'pending', kind: 'all', problem: 'all', text: '' };
+  let files = [];             // importFiles: files users agreed to send (#200)
+  const filter = { state: 'pending', kind: 'all', seen: 'all', problem: 'all', text: '' };
+  // Seen: marked by the button, or replied to (never just by opening).
+  const isSeen = (m) => !!(m.seenAt || m.status === 'seen' || m.status === 'replied');
+
+  // Replies (#197). A conversation is only read while its card is open.
+  const opened = new Set();   // feedback ids whose card is open
+  const threads = {};         // id → its messages, oldest first
+  const threadStops = {};     // id → stop listening
+  const drafts = {};          // id → the reply being typed
+  const sending = new Set();
+  const replyErrors = {};
+  let blocked = new Set();    // sender keys in `blocked`
+  let hiddenLogos = [];       // preset keys in config/logos.hidden (#199)
+  let logosNote = '';
+
+  function closeThread(id) {
+    threadStops[id]?.();
+    delete threadStops[id];
+    delete threads[id];
+    opened.delete(id);
+  }
 
   function show(section) {
     for (const id of ['signedOut', 'notAdmin', 'inbox']) $(id).classList.toggle('hidden', id !== section);
@@ -210,16 +271,33 @@
   onAuthStateChanged(auth, (user) => {
     for (const stop of stops) stop();
     stops = [];
+    for (const id of [...opened]) closeThread(id);
+    blocked = new Set();
+    files = [];
     $('signOut').classList.toggle('hidden', !user);
     $('who').textContent = user ? user.email : 'Kharcha team';
     if (!user) { for (const k of Object.keys(data)) data[k] = []; show('signedOut'); return; }
+    // Read once; Block and Unblock keep it up to date here.
+    getDocs(collection(db, 'blocked'))
+      .then((snap) => { blocked = new Set(snap.docs.map((d) => d.id)); render(); })
+      .catch((e) => console.warn('Could not read blocked senders', e));
+    stops.push(onSnapshot(query(collection(db, 'importFiles'), orderBy('createdAt', 'desc'), limit(200)),
+      (snap) => { files = snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) })); render(); },
+      (e) => console.warn('Could not read sent files', e)));
+    getDoc(doc(db, 'config', 'logos'))
+      .then((snap) => { hiddenLogos = snap.data()?.hidden || []; render(); })
+      .catch((e) => console.warn('Could not read hidden logos', e));
     // Newest first, live: new ones appear without reloading. Apps are
     // sorted here, so one without an order still shows.
-    stops = Object.keys(data).map((name) => onSnapshot(
+    stops = stops.concat(Object.keys(data).map((name) => onSnapshot(
       name === 'apps' ? collection(db, name)
         : query(collection(db, name), orderBy('createdAt', 'desc'), limit(1000)),
       (snap) => {
-        data[name] = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        // 'estimate': a reply just sent counts as now, not as missing.
+        data[name] = snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }));
+        if (name === 'feedback') {
+          for (const id of [...opened]) if (!data.feedback.some((m) => m.id === id)) closeThread(id);
+        }
         show('inbox');
         render();
       },
@@ -231,7 +309,7 @@
           $('list').innerHTML = `<div class="card empty">${escape(e.message)}</div>`;
           show('inbox');
         }
-      }));
+      })));
   });
 
   $('tabs').addEventListener('click', (ev) => {
@@ -240,6 +318,7 @@
     tab = b.dataset.v;
     for (const x of $('tabs').children) x.classList.toggle('on', x === b);
     $('kindFilter').classList.toggle('hidden', tab !== 'feedback');
+    $('seenFilter').classList.toggle('hidden', tab !== 'feedback');
     $('problemFilter').classList.toggle('hidden', tab !== 'importIssues');
     for (const id of ['stats', 'filters']) $(id).classList.toggle('hidden', tab === 'apps');
     $('appsBar').classList.toggle('hidden', tab !== 'apps');
@@ -258,6 +337,7 @@
   }
   segment('stateFilter', 'state');
   segment('kindFilter', 'kind');
+  segment('seenFilter', 'seen');
   segment('problemFilter', 'problem');
   $('search').addEventListener('input', (e) => { filter.text = e.target.value.trim().toLowerCase(); render(); });
 
@@ -274,21 +354,32 @@
     return `${d.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })} · ${ago}`;
   }
 
-  /// Email opens a reply; anything else is taken as a WhatsApp number
-  /// (a Pakistani 03… number gets 92), as in the app's inbox.
+  /// An email gets a mail reply, a phone number a WhatsApp chat (a
+  /// Pakistani 03… number gets 92). Anything else is just shown.
   function replyLink(m) {
     const c = (m.contact || '').trim();
     if (!c) return '';
-    if (c.includes('@')) {
-      return `<a class="contact" href="mailto:${encodeURIComponent(c)}?subject=${encodeURIComponent('Re: your Kharcha feedback')}">✉ ${escape(c)}</a>`;
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) {
+      return `<a class="contact" title="${escape(c)}" href="mailto:${encodeURIComponent(c)}?subject=${encodeURIComponent('Your Kharcha feedback')}">✉ Reply by email</a>`;
     }
     let digits = c.replace(/\D/g, '');
-    if (digits.startsWith('00')) digits = digits.slice(2);
-    if (digits.startsWith('0') && m.country === 'PK') digits = '92' + digits.slice(1);
-    return `<a class="contact" target="_blank" rel="noopener" href="https://wa.me/${digits}">WhatsApp ${escape(c)}</a>`;
+    if (/^[+\d\s().-]+$/.test(c) && digits.length >= 7 && digits.length <= 15) {
+      if (digits.startsWith('00')) digits = digits.slice(2);
+      else if (digits.startsWith('0') && (m.country === 'PK' || /^03\d{9}$/.test(digits))) digits = '92' + digits.slice(1);
+      return `<a class="contact" title="${escape(c)}" target="_blank" rel="noopener" href="https://wa.me/${digits}">Reply on WhatsApp</a>`;
+    }
+    return `<span class="meta">Contact: ${escape(c)}</span>`;
   }
 
   const kindName = { idea: 'Idea', problem: 'Problem', other: 'Other' };
+  const resolutionName = { fixed: 'Fixed', added: 'Added', closed: 'Closed' };
+
+  const ms = (ts) => ts?.toMillis?.() ?? 0;
+  /// The user wrote after the team's last reply.
+  const waiting = (m) => !!m.lastUserAt && (!m.lastTeamAt || ms(m.lastUserAt) > ms(m.lastTeamAt));
+  /// A waiting conversation is pending even when marked done (#197).
+  const isPending = (m, name = tab) => !m.done || (name === 'feedback' && waiting(m));
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
   const problemName = {
     failed: ['Failed', 'problem'], unreadable: ['Unreadable', 'problem'],
@@ -300,7 +391,6 @@
   function actions(m) {
     return `
         <div class="actions">
-          ${tab === 'feedback' ? replyLink(m) : ''}
           <span class="spacer"></span>
           <button class="ghost" data-act="toggle" data-id="${m.id}">${m.done ? 'Mark pending' : 'Mark done'}</button>
           <button class="danger" data-act="delete" data-id="${m.id}">Delete</button>
@@ -311,17 +401,127 @@
     return `<div class="meta">${[m.appVersion, m.system, m.language, m.country].filter(Boolean).map(escape).join(' · ')}</div>`;
   }
 
-  function feedbackCard(m) {
+  function feedbackActions(m, isOpen) {
+    const id = escape(m.id);
+    const done = m.done
+      ? `<button class="ghost" data-act="reopen" data-id="${id}">Mark pending</button>`
+      : `${m.kind === 'problem' ? `<button class="ghost" data-act="resolve" data-res="fixed" data-id="${id}">Mark fixed</button>` : ''}
+          ${m.kind === 'idea' ? `<button class="ghost" data-act="resolve" data-res="added" data-id="${id}">Mark added</button>` : ''}
+          <button class="ghost" data-act="resolve" data-res="closed" data-id="${id}">Close</button>`;
+    const block = !isOpen || !m.sender ? ''
+      : blocked.has(m.sender)
+        ? `<button class="ghost" data-act="unblock" data-id="${id}">Unblock</button>`
+        : `<button class="danger" data-act="block" data-id="${id}">Block sender</button>`;
     return `
-      <article class="card msg ${m.done ? 'done' : ''}">
+        <div class="actions">
+          ${replyLink(m)}
+          <span class="spacer"></span>
+          <button class="ghost" data-act="expand" data-id="${id}">${isOpen ? 'Collapse' : 'Open & reply'}</button>
+          ${!isSeen(m) ? `<button class="ghost" data-act="seen" data-id="${id}">Mark seen</button>`
+            : m.status === 'seen' ? `<button class="ghost" data-act="unseen" data-id="${id}">Mark unseen</button>` : ''}
+          ${done}
+          ${block}
+          <button class="danger" data-act="delete" data-id="${id}">Delete</button>
+        </div>`;
+  }
+
+  function thread(m) {
+    const msgs = threads[m.id];
+    if (!msgs) return '<div class="thread"><div class="meta">Loading the conversation…</div></div>';
+    if (!msgs.length) return '';
+    return `
+        <div class="thread">${msgs.map((x) => {
+          const team = x.from === 'team';
+          return `
+          <div class="bubble ${team ? 'team' : 'user'}">
+            <div class="from"><b>${team ? 'You' : 'User'}</b><span>${when(x.createdAt)}</span>
+              ${team ? `<button class="x" data-act="delmsg" data-id="${escape(m.id)}" data-mid="${escape(x.id)}" title="Delete this reply" aria-label="Delete this reply">×</button>` : ''}</div>
+            <div class="body">${escape(x.text)}</div>
+          </div>`;
+        }).join('')}
+        </div>`;
+  }
+
+  function replyBox(m) {
+    const id = escape(m.id);
+    const busy = sending.has(m.id);
+    return `
+        <div class="reply">
+          <textarea data-reply="${id}" maxlength="2000" rows="3" ${busy ? 'disabled' : ''}
+            placeholder="Write a reply. They'll see it in the app under More → Your messages. ⌘/Ctrl + Enter sends."></textarea>
+          <div class="bar">
+            <span class="meta" data-count="${id}">${(drafts[m.id] || '').length} / 2000</span>
+            <span class="spacer"></span>
+            <button class="primary" data-act="send" data-id="${id}" ${busy ? 'disabled' : ''}>${busy ? 'Sending…' : 'Send reply'}</button>
+          </div>
+          ${replyErrors[m.id] ? `<div class="err">${escape(replyErrors[m.id])}</div>` : ''}
+        </div>`;
+  }
+
+  function feedbackCard(m) {
+    const isOpen = opened.has(m.id);
+    const wait = waiting(m);
+    const status = m.status === 'replied' ? '<span class="state replied">Replied</span>'
+      : isSeen(m) ? '<span class="state seen">Seen</span>'
+      : '<span class="state new">New</span>';
+    const counts = [m.userCount ? plural(m.userCount, 'reply from them', 'replies from them') : '',
+      m.teamCount ? plural(m.teamCount, 'from you', 'from you') : ''].filter(Boolean).join(' · ');
+    return `
+      <article class="card msg fb ${m.done && !wait ? 'done' : ''} ${wait ? 'waiting' : ''} ${isOpen ? 'open' : ''}" data-fb="${escape(m.id)}">
         <div class="top">
           <span class="kind ${escape(m.kind)}">${kindName[m.kind] || 'Other'}</span>
-          ${m.done ? '<span class="state">Done</span>' : ''}
+          ${wait ? '<span class="waitChip">Waiting for you</span>' : ''}
+          ${status}
+          ${m.done ? `<span class="state">Done · ${resolutionName[m.resolution] || 'Done'}</span>` : ''}
+          ${m.sender && blocked.has(m.sender) ? '<span class="state blocked">Blocked</span>' : ''}
           <span>${when(m.createdAt)}</span>
+          <span class="spacer"></span>
+          ${counts ? `<span>${counts}</span>` : ''}
         </div>
-        <div class="text">${escape(m.text)}</div>
-        ${meta(m)}${actions(m)}
+        <div class="text ${isOpen ? '' : 'clamp'}">${escape(m.text)}</div>
+        ${isOpen ? thread(m) : ''}
+        ${isOpen ? replyBox(m) : ''}
+        ${meta(m)}
+        ${m.sender ? '' : '<div class="older">Sent from version 1.0.11+19 or older: a reply is saved here, but they won\'t see it in the app. To reach them, use email or WhatsApp if they left a contact.</div>'}
+        ${feedbackActions(m, isOpen)}
       </article>`;
+  }
+
+  const filesFor = (issueId) => files.filter((f) => f.issueId && f.issueId === issueId);
+  const kb = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+
+  function fileRow(f) {
+    const id = escape(f.id);
+    return `<div class="file"><b>${escape(f.name || 'file')}</b>
+      <span class="meta">${kb(f.size || 0)} · ${escape(f.appVersion || '')} · ${when(f.createdAt)}</span>
+      <span class="spacer"></span>
+      <button class="ghost" data-file="download" data-fid="${id}">Download</button>
+      <button class="danger" data-file="delete" data-fid="${id}">Delete file</button></div>`;
+  }
+
+  /// Files whose report isn't in the list (deleted, or never arrived).
+  function orphanFiles() {
+    const ids = new Set(data.importIssues.map((m) => m.id));
+    const rest = files.filter((f) => !ids.has(f.issueId));
+    return rest.length
+      ? `<article class="card msg"><div class="label">Files sent without a report in this list</div>${rest.map(fileRow).join('')}</article>`
+      : '';
+  }
+
+  async function downloadFile(f) {
+    const snap = await getDocs(query(collection(db, 'importFiles', f.id, 'chunks'), orderBy('i')));
+    const parts = snap.docs.map((d) => d.data().data.toUint8Array());
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(parts));
+    a.download = f.name || `${f.id}.${f.extension || 'bin'}`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }
+
+  async function deleteFile(f) {
+    const snap = await getDocs(collection(db, 'importFiles', f.id, 'chunks'));
+    for (const d of snap.docs) await deleteDoc(d.ref);
+    await deleteDoc(doc(db, 'importFiles', f.id));
   }
 
   function issueCard(m) {
@@ -347,6 +547,7 @@
         ${m.header?.length ? `<div class="label">Columns</div>${chips(m.header)}` : ''}
         ${m.sheets?.length ? `<div class="label">Sheets</div>${chips(m.sheets)}` : ''}
         ${m.reason ? `<div class="label">Reason</div><code class="reason">${escape(m.reason)}</code>` : ''}
+        ${filesFor(m.id).length ? `<div class="label">File sent by the user</div>${filesFor(m.id).map(fileRow).join('')}` : ''}
         ${meta(m)}${actions(m)}
       </article>`;
   }
@@ -441,13 +642,35 @@
     };
   }
 
+  /// Bank logos taken down without an app update (DECISIONS #199).
+  function logosCard() {
+    return `<form class="card logos" id="logosForm">
+      <b>Bank logos taken down</b>
+      <p class="meta">If a bank or wallet asks us to remove its logo, add its key here (e.g. <code>meezan</code>, <code>hbl</code>, <code>jazzcash</code>; keys are in <code>account_presets.dart</code>). The app shows initials instead, within moments, even for people who don't update. Remove a key to bring its logo back.</p>
+      <div class="reply"><textarea id="logosKeys" rows="2" placeholder="No logos taken down">${escape(hiddenLogos.join(', '))}</textarea></div>
+      <div class="logosRow"><span class="meta">${escape(logosNote)}</span><button class="primary" type="submit">Save</button></div>
+    </form>`;
+  }
+
   function renderApps() {
     // A live update mustn't wipe what's being typed.
     if (editing && $('appForm')?.dataset.for === editing) return;
     const apps = [...data.apps].sort((a, b) => (a.order || 0) - (b.order || 0) || text(a, 'name').localeCompare(text(b, 'name')));
     const list = apps.map((a) => (editing === a.id ? appForm(a) : appCard(a)));
     if (editing === 'new') list.unshift(appForm(null));
-    $('list').innerHTML = list.join('') || '<div class="card empty">No apps yet. Add one and it appears on Kharcha\'s More tab.</div>';
+    $('list').innerHTML = (list.join('') || '<div class="card empty">No apps yet. Add one and it appears on Kharcha\'s More tab.</div>') + logosCard();
+    $('logosForm').onsubmit = async (ev) => {
+      ev.preventDefault();
+      const keys = [...new Set($('logosKeys').value.split(/[\s,]+/).map((k) => k.trim().toLowerCase()).filter(Boolean))];
+      try {
+        await setDoc(doc(db, 'config', 'logos'), { hidden: keys });
+        hiddenLogos = keys;
+        logosNote = keys.length ? `Saved. ${keys.length} logo${keys.length > 1 ? 's' : ''} hidden in the app within moments.` : 'Saved. Every logo shows.';
+      } catch (e) {
+        logosNote = `Couldn't save: ${e.code || e.message}`;
+      }
+      render();
+    };
     const f = $('appForm');
     if (!f) return;
     $('cancelEdit').onclick = () => { editing = null; render(); };
@@ -470,41 +693,174 @@
   function render() {
     if (tab === 'apps') return renderApps();
     for (const name of ['feedback', 'importIssues']) {
-      const open = data[name].filter((m) => !m.done).length;
+      const open = data[name].filter((m) => isPending(m, name)).length;
       $(`badge-${name}`).textContent = open;
       $(`badge-${name}`).classList.toggle('hidden', !open);
     }
     const items = data[tab];
-    const pending = items.filter((m) => !m.done).length;
+    const pending = items.filter((m) => isPending(m)).length;
     $('nPending').textContent = pending;
     $('nDone').textContent = items.length - pending;
     $('nAll').textContent = items.length;
     const shown = items.filter((m) =>
-      (filter.state === 'all' || (filter.state === 'done') === !!m.done) &&
+      (filter.state === 'all' || (filter.state === 'pending') === isPending(m)) &&
       (tab !== 'feedback' || filter.kind === 'all' || m.kind === filter.kind) &&
+      (tab !== 'feedback' || filter.seen === 'all' || (filter.seen === 'seen') === isSeen(m)) &&
       (tab !== 'importIssues' || filter.problem === 'all' || m.problem === filter.problem) &&
       (!filter.text || searchable(m).toLowerCase().includes(filter.text)));
     if (!shown.length) {
-      $('list').innerHTML = `<div class="card empty">${items.length ? 'Nothing here.' : tab === 'feedback' ? 'No feedback yet.' : 'No import issues yet.'}</div>`;
+      $('list').innerHTML = (tab === 'importIssues' ? orphanFiles() : '') +
+        `<div class="card empty">${items.length ? 'Nothing here.' : tab === 'feedback' ? 'No feedback yet.' : 'No import issues yet.'}</div>`;
       return;
     }
-    $('list').innerHTML = shown.map(tab === 'feedback' ? feedbackCard : issueCard).join('');
+    if (tab !== 'feedback') { $('list').innerHTML = orphanFiles() + shown.map(issueCard).join(''); return; }
+    // Waiting conversations first, most recent reply on top; then newest first.
+    const order = (m) => (waiting(m) ? ms(m.lastUserAt) + 1e15 : ms(m.createdAt));
+    const html = [...shown].sort((a, b) => order(b) - order(a)).map(feedbackCard).join('');
+    // A live update mustn't wipe a reply being typed: drafts live in
+    // `drafts`, and focus and caret come back after the redraw.
+    const a = document.activeElement;
+    const focused = a?.matches?.('textarea[data-reply]') ? a.dataset.reply : null;
+    const caret = focused ? [a.selectionStart, a.selectionEnd] : null;
+    $('list').innerHTML = html;
+    for (const t of $('list').querySelectorAll('textarea[data-reply]')) t.value = drafts[t.dataset.reply] || '';
+    if (focused) {
+      const t = $('list').querySelector(`textarea[data-reply="${CSS.escape(focused)}"]`);
+      if (t && !t.disabled) { t.focus(); t.setSelectionRange(...caret); }
+    }
   }
 
+  function expand(m) {
+    if (opened.has(m.id)) { closeThread(m.id); render(); return; }
+    opened.add(m.id);
+    // Opening doesn't mark it seen: Mark seen, or a reply, does.
+    threadStops[m.id] = onSnapshot(
+      query(collection(db, 'feedback', m.id, 'messages'), orderBy('createdAt')),
+      (snap) => {
+        threads[m.id] = snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }));
+        render();
+      },
+      (e) => {
+        threads[m.id] = [];
+        replyErrors[m.id] = `Couldn't load the conversation: ${e.code || e.message}`;
+        render();
+      });
+    render();
+  }
+
+  async function sendReply(m) {
+    const text = (drafts[m.id] || '').trim();
+    if (!text || sending.has(m.id)) return;
+    if (text.length > 2000) { replyErrors[m.id] = 'A reply can be at most 2000 characters.'; render(); return; }
+    sending.add(m.id);
+    delete replyErrors[m.id];
+    render();
+    try {
+      const batch = writeBatch(db);
+      batch.set(doc(collection(db, 'feedback', m.id, 'messages')), { from: 'team', text, createdAt: serverTimestamp() });
+      batch.update(doc(db, 'feedback', m.id), {
+        status: 'replied', lastTeamAt: serverTimestamp(), teamCount: increment(1),
+        ...(m.seenAt ? {} : { seenAt: serverTimestamp() }),
+      });
+      await batch.commit();
+      delete drafts[m.id];
+    } catch (e) {
+      replyErrors[m.id] = `Couldn't send: ${e.code || e.message}`;
+    } finally {
+      sending.delete(m.id);
+      render();
+    }
+  }
+
+  /// A conversation goes with its messages.
+  async function deleteFeedback(id) {
+    const msgs = await getDocs(collection(db, 'feedback', id, 'messages'));
+    const batch = writeBatch(db);
+    for (const d of msgs.docs) batch.delete(d.ref);
+    batch.delete(doc(db, 'feedback', id));
+    closeThread(id);
+    await batch.commit();
+  }
+
+  $('list').addEventListener('input', (ev) => {
+    const t = ev.target;
+    if (!t.matches('textarea[data-reply]')) return;
+    drafts[t.dataset.reply] = t.value;
+    const c = $('list').querySelector(`[data-count="${CSS.escape(t.dataset.reply)}"]`);
+    if (c) c.textContent = `${t.value.length} / 2000`;
+  });
+
+  $('list').addEventListener('keydown', (ev) => {
+    const t = ev.target;
+    if (!t.matches('textarea[data-reply]') || ev.key !== 'Enter' || !(ev.metaKey || ev.ctrlKey)) return;
+    ev.preventDefault();
+    const m = data.feedback.find((x) => x.id === t.dataset.reply);
+    if (m) sendReply(m);
+  });
+
   $('list').addEventListener('click', async (ev) => {
+    const fb = ev.target.closest('button[data-file]');
+    if (fb) {
+      const f = files.find((x) => x.id === fb.dataset.fid);
+      if (!f) return;
+      fb.disabled = true;
+      try {
+        if (fb.dataset.file === 'download') await downloadFile(f);
+        else if (confirm(`Delete ${f.name || 'this file'}? Do this once the import is fixed; it can't be undone.`)) await deleteFile(f);
+      } catch (e) {
+        alert(`Couldn't ${fb.dataset.file} the file: ${e.code || e.message}`);
+      } finally {
+        fb.disabled = false;
+      }
+      return;
+    }
     const b = ev.target.closest('button[data-act]');
-    if (!b) return;
+    if (!b) {
+      // A click on a closed feedback card opens it; on an open one's top row, closes it.
+      const card = ev.target.closest('article[data-fb]');
+      if (!card || ev.target.closest('a, textarea, input') || String(getSelection())) return;
+      if (card.classList.contains('open') && !ev.target.closest('.top')) return;
+      const m = data.feedback.find((x) => x.id === card.dataset.fb);
+      if (m) expand(m);
+      return;
+    }
     const m = data[tab].find((x) => x.id === b.dataset.id);
     if (!m) return;
-    if (b.dataset.act === 'edit') { editing = m.id; render(); return; }
+    const act = b.dataset.act;
+    if (act === 'edit') { editing = m.id; render(); return; }
+    if (act === 'expand') { expand(m); return; }
+    if (act === 'send') { sendReply(m); return; }
     b.disabled = true;
     try {
-      if (b.dataset.act === 'visible') {
+      if (act === 'visible') {
         await updateDoc(doc(db, 'apps', m.id), { visible: m.visible === false });
-      } else if (b.dataset.act === 'toggle') {
+      } else if (act === 'toggle') {
         await updateDoc(doc(db, tab, m.id), { done: !m.done });
+      } else if (act === 'resolve') {
+        await updateDoc(doc(db, 'feedback', m.id), { done: true, resolution: b.dataset.res });
+      } else if (act === 'seen') {
+        await updateDoc(doc(db, 'feedback', m.id), { status: 'seen', seenAt: serverTimestamp() });
+      } else if (act === 'unseen') {
+        await updateDoc(doc(db, 'feedback', m.id), { status: deleteField(), seenAt: deleteField() });
+      } else if (act === 'reopen') {
+        await updateDoc(doc(db, 'feedback', m.id), { done: false, resolution: deleteField() });
+      } else if (act === 'block') {
+        if (confirm("Block this sender? Their new messages and replies will be refused. You can unblock them later.")) {
+          await setDoc(doc(db, 'blocked', m.sender), { createdAt: serverTimestamp(), note: String(m.text || '').slice(0, 60) });
+          blocked.add(m.sender);
+          render();
+        }
+      } else if (act === 'unblock') {
+        await deleteDoc(doc(db, 'blocked', m.sender));
+        blocked.delete(m.sender);
+        render();
+      } else if (act === 'delmsg') {
+        if (confirm("Delete this reply? They won't see it in the app any more.")) {
+          await deleteDoc(doc(db, 'feedback', m.id, 'messages', b.dataset.mid));
+        }
       } else if (confirm("Delete this? It can't be brought back.")) {
-        await deleteDoc(doc(db, tab, m.id));
+        if (tab === 'feedback') await deleteFeedback(m.id);
+        else await deleteDoc(doc(db, tab, m.id));
       }
     } catch (e) {
       alert(`Couldn't save: ${e.code || e.message}`);

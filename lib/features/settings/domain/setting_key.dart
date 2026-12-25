@@ -74,7 +74,28 @@ enum SettingKey {
 
   /// Net worth counts loans both ways: what people owe you, less what you
   /// owe them (DECISIONS #185).
-  netWorthLoans('false');
+  netWorthLoans('false'),
+
+  /// Home's accounts as a two-column grid instead of a scrolling row
+  /// (DECISIONS #194).
+  homeAccountsGrid('false'),
+
+  /// Usage milestones already reported (first entry, 10th…), comma
+  /// separated; empty until the first check on this phone (DECISIONS
+  /// #196). Device-only.
+  milestones(''),
+
+  /// Messages sent from Send feedback, to see replies (DECISIONS #197):
+  /// JSON, see `FeedbackThread`. Restored with a backup.
+  feedbackThreads(''),
+
+  /// A random key for this install's messages, only so a sender can be
+  /// blocked (#197); made on first send.
+  feedbackSender(''),
+
+  /// When recent messages were sent (epoch millis, comma separated), for
+  /// the limits on new ones. Device-only.
+  feedbackSentAt('');
 
   const SettingKey(this.defaultValue);
 
@@ -112,6 +133,11 @@ enum SettingKey {
     notificationsAsked => 'notifications_asked',
     reportName => 'report_name',
     netWorthLoans => 'net_worth_loans',
+    homeAccountsGrid => 'home_accounts_grid',
+    milestones => 'milestones',
+    feedbackThreads => 'feedback_threads',
+    feedbackSender => 'feedback_sender',
+    feedbackSentAt => 'feedback_sent_at',
   };
 
   /// Settings that describe this phone, not the user's data: a restore
@@ -129,5 +155,7 @@ enum SettingKey {
     updateNextAsk,
     firstOpened,
     notificationsAsked,
+    milestones,
+    feedbackSentAt,
   };
 }

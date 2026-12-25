@@ -34,6 +34,26 @@ extension Feedback on ScaffoldMessengerState {
   }
 }
 
+/// A note with one action ("The team replied · Open").
+extension ActionToast on ScaffoldMessengerState {
+  void toastWithAction({
+    required String message,
+    required String label,
+    required VoidCallback onPressed,
+  }) {
+    hideCurrentSnackBar();
+    showSnackBar(
+      SnackBar(
+        content: Text(message),
+        duration: const Duration(seconds: 6),
+        // An action alone would keep it up until tapped.
+        persist: false,
+        action: SnackBarAction(label: label, onPressed: onPressed),
+      ),
+    );
+  }
+}
+
 void showToast(BuildContext context, String message) =>
     ScaffoldMessenger.of(context).toast(message);
 

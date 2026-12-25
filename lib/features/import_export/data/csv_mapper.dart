@@ -54,7 +54,7 @@ abstract final class CsvMapper {
       if (r.every((c) => c.trim().isEmpty)) continue;
       final at = parseDate(cell(r, m.date), m.dateOrder);
       final signed = Money.parse(
-        cell(r, m.amount).replaceAll(',', ''),
+        cleanAmount(cell(r, m.amount)),
         currency,
         round: true,
       );
@@ -105,25 +105,89 @@ abstract final class CsvMapper {
         : TransactionType.income;
   }
 
-  /// "25/08/2025", "08-25-2025", "2025-08-25", optionally with "14:30".
-  /// Midday when no time is given (spec 3.3). Null for impossible dates.
+  /// "Rs. 1,500", "PKR 1,500.00", "(1,500)", "1,500-" → "1500", "-1500"
+  /// (#198): currency words and symbols go, brackets or a trailing minus
+  /// mean negative.
+  static String cleanAmount(String raw) {
+    var t = raw.trim();
+    var negative = false;
+    if (t.startsWith('(') && t.endsWith(')')) {
+      negative = true;
+      t = t.substring(1, t.length - 1);
+    }
+    if (t.endsWith('-')) {
+      negative = true;
+      t = t.substring(0, t.length - 1);
+    }
+    // Words like "Rs." or "PKR", then symbols, spaces and commas.
+    t = t
+        .replaceAll(RegExp(r'[A-Za-z]+\.?'), '')
+        .replaceAll(RegExp(r'[^\d.\-+]'), '');
+    if (t.startsWith('-')) {
+      negative = true;
+      t = t.substring(1);
+    } else if (t.startsWith('+')) {
+      t = t.substring(1);
+    }
+    if (t.isEmpty) return '';
+    return negative ? '-$t' : t;
+  }
+
+  static const _months = {
+    'jan': 1, 'feb': 2, 'mar': 3, 'apr': 4, 'may': 5, 'jun': 6, //
+    'jul': 7, 'aug': 8, 'sep': 9, 'oct': 10, 'nov': 11, 'dec': 12,
+  };
+
+  /// "25/08/2025", "08-25-2025", "2025-08-25", "25-Aug-2025",
+  /// "25 August 2025", "Aug 25, 2025", optionally with "14:30" or
+  /// "2:30 PM". Midday when no time is given (spec 3.3). Null for
+  /// impossible dates.
   static DateTime? parseDate(String raw, DateOrder order) {
-    final m = RegExp(
-      r'^(\d{1,4})[/\-.](\d{1,2})[/\-.](\d{1,4})(?:[ T](\d{1,2}):(\d{2}))?',
-    ).firstMatch(raw.trim());
-    if (m == null) return null;
-    final a = int.parse(m.group(1)!);
-    final b = int.parse(m.group(2)!);
-    final c = int.parse(m.group(3)!);
-    final (y, mo, d) = switch (order) {
-      _ when m.group(1)!.length == 4 => (a, b, c),
-      DateOrder.ymd => (a, b, c),
-      DateOrder.dmy => (c, b, a),
-      DateOrder.mdy => (c, a, b),
-    };
+    final text = raw.trim();
+    const clock = r'(?:[ T,]+(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp][Mm])?)?';
+    int y, mo, d;
+    Match? time;
+    final numeric = RegExp(
+      r'^(\d{1,4})[/\-.](\d{1,2})[/\-.](\d{1,4})' + clock,
+    ).firstMatch(text);
+    final dayMonth = RegExp(
+      r'^(\d{1,2})[\s\-/.]+([A-Za-z]{3,9})\.?[\s\-/.,]+(\d{2,4})' + clock,
+    ).firstMatch(text);
+    final monthDay = RegExp(
+      r'^([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{2,4})' + clock,
+    ).firstMatch(text);
+    if (numeric != null) {
+      final a = int.parse(numeric.group(1)!);
+      final b = int.parse(numeric.group(2)!);
+      final c = int.parse(numeric.group(3)!);
+      (y, mo, d) = switch (order) {
+        _ when numeric.group(1)!.length == 4 => (a, b, c),
+        DateOrder.ymd => (a, b, c),
+        DateOrder.dmy => (c, b, a),
+        DateOrder.mdy => (c, a, b),
+      };
+      time = numeric;
+    } else if (dayMonth != null || monthDay != null) {
+      final m = (dayMonth ?? monthDay)!;
+      final month =
+          _months[m
+              .group(dayMonth != null ? 2 : 1)!
+              .substring(0, 3)
+              .toLowerCase()];
+      if (month == null) return null;
+      mo = month;
+      d = int.parse(m.group(dayMonth != null ? 1 : 2)!);
+      y = int.parse(m.group(3)!);
+      time = m;
+    } else {
+      return null;
+    }
     final year = y < 100 ? 2000 + y : y;
-    final h = m.group(4) == null ? 12 : int.parse(m.group(4)!);
-    final min = m.group(5) == null ? 0 : int.parse(m.group(5)!);
+    var h = time.group(4) == null ? 12 : int.parse(time.group(4)!);
+    final min = time.group(5) == null ? 0 : int.parse(time.group(5)!);
+    final half = time.group(6)?.toLowerCase();
+    if (half == 'pm' && h < 12) h += 12;
+    if (half == 'am' && h == 12) h = 0;
     final at = DateTime(year, mo, d, h, min);
     // Reject rollovers such as 31/02.
     if (at.year != year || at.month != mo || at.day != d) return null;

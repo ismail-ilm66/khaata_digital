@@ -147,7 +147,7 @@ class AccountsByUseCubit extends SettingCubit<bool> {
   String encode(bool value) => '$value';
 }
 
-/// Whether net worth counts loans (DECISIONS #185): on by default; the
+/// Whether net worth counts loans (DECISIONS #185): off by default; the
 /// switch is under the total on the Accounts screen.
 @lazySingleton
 class NetWorthLoansCubit extends SettingCubit<bool> {
@@ -155,6 +155,21 @@ class NetWorthLoansCubit extends SettingCubit<bool> {
     : super(r, SettingKey.netWorthLoans, false);
 
   /// Off unless turned on (owner, before release: #185).
+  @override
+  bool decode(String stored) => stored == 'true';
+
+  @override
+  String encode(bool value) => '$value';
+}
+
+/// Home's accounts as a grid rather than a scrolling row (DECISIONS #194):
+/// a row by default, so Recent stays in view; the button by Accounts on
+/// Home switches, and it's remembered.
+@lazySingleton
+class HomeAccountsGridCubit extends SettingCubit<bool> {
+  HomeAccountsGridCubit(SettingsRepository r)
+    : super(r, SettingKey.homeAccountsGrid, false);
+
   @override
   bool decode(String stored) => stored == 'true';
 

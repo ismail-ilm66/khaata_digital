@@ -15,6 +15,7 @@ import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/segmented_picker.dart';
 import '../../settings/presentation/cubit/preference_cubits.dart';
 import '../domain/person.dart';
+import '../../../core/telemetry/usage_profile.dart';
 
 /// Asks for a new person's name and, if money was already owed either way,
 /// their starting balance; then adds them. Null if cancelled, or if the
@@ -36,6 +37,7 @@ Future<Person?> addPerson(BuildContext context) async {
     getIt<Telemetry>().event('person_added', {
       'starting_balance': result.opening == null ? 'no' : 'yes',
     });
+    getIt<UsageProfile>().checkSoon();
     return Person(id: id, name: result.name, opening: result.opening);
   } on DuplicateNameFailure {
     if (context.mounted) showToast(context, l.duplicatePersonName(result.name));

@@ -31,6 +31,7 @@ Future<void> maybeOfferUpdate(BuildContext context, {DateTime? now}) async {
   final l = context.l10n;
   final yes = await showAppSheet<bool>(
     context,
+    name: 'update_offer',
     builder: (_) => const _UpdateSheet(),
   );
   getIt<Telemetry>().event('update_prompt', {

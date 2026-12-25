@@ -130,6 +130,18 @@ class LocalReminderScheduler implements ReminderScheduler {
         'usually add things',
   );
 
+  /// A person answered: as important as a bill, but its own switch.
+  static const _replyChannel = AndroidNotificationDetails(
+    'feedback_replies',
+    'Replies from the Kharcha team',
+    channelDescription: 'When the team answers a message you sent',
+    importance: Importance.high,
+    priority: Priority.high,
+  );
+
+  /// One notification for replies: a newer one replaces it.
+  static const replyNotificationId = 900000;
+
   static bool _ready = false;
 
   /// Taps, buffered until the app listens (a tap can launch the app).
@@ -306,6 +318,30 @@ class LocalReminderScheduler implements ReminderScheduler {
         ),
       );
     }
+  }
+
+  @override
+  Future<void> showReply(String reply) async {
+    await init(_plugin);
+    final l10n = await _l10n();
+    final body = reply.length > 140 ? '${reply.substring(0, 139)}…' : reply;
+    await _plugin.show(
+      id: replyNotificationId,
+      title: l10n.teamReplied,
+      body: body,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          _replyChannel.channelId,
+          _replyChannel.channelName,
+          channelDescription: _replyChannel.channelDescription,
+          importance: _replyChannel.importance,
+          priority: _replyChannel.priority,
+          styleInformation: BigTextStyleInformation(body),
+        ),
+        iOS: const DarwinNotificationDetails(),
+      ),
+      payload: const ReminderTap(ReminderKind.reply).payload,
+    );
   }
 
   @override

@@ -30,6 +30,7 @@ import '../../rating/data/rating_prompt.dart';
 import '../../recurring/domain/recurring_rule.dart';
 import '../../to_pay/domain/planned_payment.dart';
 import 'cubit/preference_cubits.dart';
+import '../../feedback/presentation/feedback_threads_cubit.dart';
 
 /// More tab: what you look after — your money and its backups — and one
 /// way into Settings. Each row says on the right what's worth knowing now:
@@ -41,6 +42,7 @@ class MoreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final threads = context.watch<FeedbackThreadsCubit>().state;
     return PageScaffold(
       title: l10n.navMore,
       slivers: [
@@ -129,6 +131,31 @@ class MoreScreen extends StatelessWidget {
                     title: l10n.howToUse,
                     onTap: () => replayHomeTour(context),
                   ),
+                  // Replies to what the user sent (#197), once there's any.
+                  if (threads.threads.isNotEmpty)
+                    SettingTile(
+                      key: const Key('messagesTile'),
+                      icon: AppIcons.chat,
+                      title: l10n.yourMessages,
+                      subtitle: threads.unread > 0
+                          ? l10n.yourMessagesNew
+                          : l10n.yourMessagesHint,
+                      subtitleColor: threads.unread > 0
+                          ? context.colors.danger
+                          : null,
+                      trailing: threads.unread > 0
+                          ? Container(
+                              key: const Key('messagesDot'),
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                color: context.colors.danger,
+                                shape: BoxShape.circle,
+                              ),
+                            )
+                          : null,
+                      onTap: () => context.push(Routes.messages),
+                    ),
                   SettingTile(
                     key: const Key('feedbackTile'),
                     icon: AppIcons.feedback,

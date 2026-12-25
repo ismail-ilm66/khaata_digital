@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:khaata_digital/core/di/injection.dart';
+import 'package:khaata_digital/features/import_export/data/firestore_import_files.dart';
 import 'package:khaata_digital/features/import_export/data/firestore_import_issues.dart';
 import 'package:khaata_digital/features/import_export/domain/import_issue.dart';
 import 'package:khaata_digital/features/import_export/presentation/import_bloc.dart';
@@ -78,5 +79,67 @@ void main() {
           '-100,20/12/2024,Expense,Cash\n',
     );
     expect(sent, isEmpty);
+  });
+
+  group('sending the file itself, only when the user agrees (#200)', () {
+    Future<ImportBloc> failed(List<int> bytes) async {
+      final bloc = getIt<ImportBloc>();
+      final offered = bloc.stream.firstWhere((s) => s.send == FileSend.offer);
+      bloc.add(ImportFileChosen((name: 'HK team.xlsx', bytes: bytes)));
+      await offered;
+      return bloc;
+    }
+
+    RecordingImportFiles files() =>
+        getIt<ImportFiles>() as RecordingImportFiles;
+
+    test(
+      'offered after a reported problem; nothing sent until asked',
+      () async {
+        final bloc = await failed('PK\x03\x04 not really a zip'.codeUnits);
+        expect(files().sent, isEmpty);
+        final done = bloc.stream.firstWhere((s) => s.send == FileSend.sent);
+        bloc.add(const ImportFileSent());
+        await done;
+        final f = files().sent.single;
+        expect(f.name, 'HK team.xlsx');
+        expect(f.bytes, 'PK\x03\x04 not really a zip'.codeUnits);
+        expect(f.issueId, 'issue1', reason: 'points to its import report');
+        // Sent once: a second tap does nothing.
+        bloc.add(const ImportFileSent());
+        await Future<void>.delayed(Duration.zero);
+        expect(files().sent, hasLength(1));
+        await bloc.close();
+      },
+    );
+
+    test('a file over 4 MB is refused with a message', () async {
+      final bloc = await failed(List.filled(ImportFiles.maxBytes + 1, 7));
+      final done = bloc.stream.firstWhere((s) => s.send == FileSend.tooLarge);
+      bloc.add(const ImportFileSent());
+      await done;
+      expect(files().sent, isEmpty);
+      await bloc.close();
+    });
+
+    test('not offered after a clean import', () async {
+      final bloc = getIt<ImportBloc>();
+      final settled = bloc.stream.firstWhere(
+        (s) => s.step != ImportStep.reading,
+      );
+      bloc.add(
+        ImportFileChosen((
+          name: 'export.csv',
+          bytes:
+              'Voucher Amount,Voucher Date,Voucher Type,Account Name\n'
+                      '-100,20/12/2024,Expense,Cash\n'
+                  .codeUnits,
+        )),
+      );
+      await settled;
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.send, FileSend.none);
+      await bloc.close();
+    });
   });
 }

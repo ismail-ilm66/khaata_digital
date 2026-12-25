@@ -5,6 +5,7 @@ import '../../../../core/money/money.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/context_x.dart';
 import '../../../../core/widgets/amount_text.dart';
+import '../../../../core/widgets/fit_end.dart';
 import '../../../../core/widgets/app_icons.dart';
 import '../../../../core/widgets/tinted_badge.dart';
 import '../../../categories/presentation/category_badge.dart';
@@ -136,26 +137,28 @@ class EntryTile extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.s),
             if (statement case final s?)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  AmountText(
-                    e.effectOn(s.accountId),
-                    signed: true,
-                    colored: !transfer && !udhaar,
-                    style: context.text.titleSmall,
-                  ),
-                  if (s.after[e.id] case final after?)
+              FitEnd(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
                     AmountText(
-                      after,
-                      key: Key('balanceAfter-${e.id}'),
-                      masked: s.masked,
-                      style: context.text.bodySmall,
+                      e.effectOn(s.accountId),
+                      signed: true,
+                      colored: !transfer && !udhaar,
+                      style: context.text.titleSmall,
                     ),
-                ],
+                    if (s.after[e.id] case final after?)
+                      AmountText(
+                        after,
+                        key: Key('balanceAfter-${e.id}'),
+                        masked: s.masked,
+                        style: context.text.bodySmall,
+                      ),
+                  ],
+                ),
               )
             else
-              EntryAmount(e, style: context.text.titleSmall),
+              FitEnd(child: EntryAmount(e, style: context.text.titleSmall)),
           ],
         ),
       ),

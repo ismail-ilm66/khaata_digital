@@ -28,6 +28,7 @@ import '../../transactions/presentation/entries_screen.dart';
 import '../domain/budget.dart';
 import 'budget_bar.dart';
 import 'budgets_bloc.dart';
+import '../../../core/telemetry/usage_profile.dart';
 
 /// Budgets (spec 3.2 #6): one cycle at a time, overall + per category.
 class BudgetsScreen extends StatelessWidget {
@@ -70,6 +71,7 @@ class _BudgetsView extends StatelessWidget {
           'scope': categoryId == null ? 'overall' : 'category',
           'new': current == null ? 'yes' : 'no',
         });
+        getIt<UsageProfile>().checkSoon();
       case AmountRemoved():
         bloc.add(BudgetCleared(categoryId: categoryId));
       case null:

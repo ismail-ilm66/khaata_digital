@@ -13,6 +13,7 @@ import 'features/settings/domain/settings_repository.dart';
 import 'core/config/app_config.dart';
 import 'core/telemetry/telemetry.dart';
 import 'firebase_options.dart';
+import 'core/firebase/app_check.dart';
 
 Future<void> main() async {
   // Keep the native launch screen up until the app is ready to draw.
@@ -25,6 +26,7 @@ Future<void> main() async {
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );
+    await activateAppCheck();
     await FirebaseTelemetry.start();
   } catch (e) {
     debugPrint('Kharcha: Firebase did not start: $e');

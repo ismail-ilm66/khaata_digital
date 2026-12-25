@@ -13,6 +13,7 @@ class FeedbackMessage extends Equatable {
     required this.language,
     required this.country,
     this.contact = '',
+    this.sender = '',
   });
 
   final FeedbackKind kind;
@@ -29,8 +30,12 @@ class FeedbackMessage extends Equatable {
   final String language;
   final String country;
 
+  /// This install's random key, only so a sender can be blocked (#197).
+  final String sender;
+
   @override
   List<Object?> get props => [
+    sender,
     kind,
     text,
     contact,
@@ -49,7 +54,9 @@ enum FeedbackResult {
 }
 
 abstract interface class FeedbackSender {
-  Future<FeedbackResult> send(FeedbackMessage message);
+  /// Sends [message]; [id] is its id on the server, known at once (also
+  /// offline), so its replies can be read later (#197).
+  Future<({FeedbackResult result, String id})> send(FeedbackMessage message);
 }
 
 /// A message as the feedback inbox shows it (DECISIONS #184).

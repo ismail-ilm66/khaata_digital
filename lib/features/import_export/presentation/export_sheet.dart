@@ -21,6 +21,7 @@ Future<void> showExportSheet(
   String viewLabel = '',
 }) => showAppSheet<void>(
   context,
+  name: 'export',
   title: context.l10n.export,
   builder: (_) => _ExportSheet(view: view, viewLabel: viewLabel),
 );

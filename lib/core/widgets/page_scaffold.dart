@@ -7,6 +7,7 @@ import 'ambient_background.dart';
 import 'app_icons.dart';
 import 'glass_nav_bar.dart';
 import 'pressable.dart';
+import 'fit_end.dart';
 
 /// The system bars' icons for a [dark] or light page: icon brightness
 /// only. The app draws behind the bars (edge to edge); setting their
@@ -137,13 +138,12 @@ class PageHeader extends StatelessWidget {
             child: Text(subtitle!, style: context.text.bodySmall),
           ),
         if (fitTitle)
-          FittedBox(
-            fit: BoxFit.scaleDown,
+          ShrinkToFit(
             alignment: AlignmentDirectional.centerStart,
             child: Text(title, maxLines: 1, style: context.text.headlineLarge),
           )
         else
-          Text(title, style: context.text.headlineLarge),
+          WordSafeText(title, style: context.text.headlineLarge!),
       ],
     );
 

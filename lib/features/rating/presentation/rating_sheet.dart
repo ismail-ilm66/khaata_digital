@@ -19,6 +19,7 @@ Future<void> maybeAskForRating(BuildContext context) async {
   if (!context.mounted) return;
   final rate = await showAppSheet<bool>(
     context,
+    name: 'rating_prompt',
     builder: (_) => const _RatingSheet(),
   );
   getIt<Telemetry>().event('rating_prompt', {

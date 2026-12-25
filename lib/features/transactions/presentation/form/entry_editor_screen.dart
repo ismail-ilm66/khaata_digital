@@ -48,6 +48,7 @@ import '../../domain/category_split.dart';
 import '../../../categories/presentation/category_badge.dart';
 import 'transaction_form_bloc.dart';
 import '../../../../core/feedback/haptics.dart';
+import '../../../../core/telemetry/usage_profile.dart';
 
 /// Opens the add / edit screen.
 abstract final class EntryEditor {
@@ -165,6 +166,9 @@ class _Editor extends StatefulWidget {
 }
 
 class _EditorState extends State<_Editor> {
+  /// When the editor opened: how long an entry takes goes to Analytics.
+  final _opened = DateTime.now();
+
   @override
   void initState() {
     super.initState();
@@ -208,8 +212,31 @@ class _EditorState extends State<_Editor> {
                         if (s.transferLoan != null) 'between': 'person_account',
                         if (widget.fromReminder && s.editingId == null)
                           'via': 'reminder',
+                        // How it was filled in, never what (#196).
+                        'seconds': DateTime.now()
+                            .difference(_opened)
+                            .inSeconds
+                            .clamp(0, 3600),
+                        'has_note': s.note.trim().isEmpty ? 'no' : 'yes',
+                        'has_receipt':
+                            s.newReceiptPaths.isEmpty &&
+                                s.keptAttachments.isEmpty
+                            ? 'no'
+                            : 'yes',
+                        'has_tags': s.tags.isEmpty ? 'no' : 'yes',
+                        'backdated':
+                            DateUtils.isSameDay(
+                              s.occurredAt.toLocal(),
+                              DateTime.now(),
+                            )
+                            ? 'no'
+                            : 'yes',
+                        if (s.repeat case final r?) 'repeat': r.name,
                       },
                     );
+                    if (s.editingId == null) {
+                      unawaited(getIt<UsageProfile>().checkMilestones());
+                    }
                     final messenger = ScaffoldMessenger.of(context);
                     // The app underneath, which outlives this screen.
                     final root = Navigator.of(
@@ -1244,14 +1271,16 @@ class _FieldLabel extends StatelessWidget {
       AppSpacing.s,
       AppSpacing.xs,
     ),
-    child: Row(
+    // The action ("Split", "Swap") moves under the label rather than off
+    // the screen when both don't fit (narrow phones, large text).
+    child: Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        Expanded(
-          child: Text(
-            text,
-            style: context.text.labelMedium!.copyWith(
-              color: context.colors.inkMuted,
-            ),
+        Text(
+          text,
+          style: context.text.labelMedium!.copyWith(
+            color: context.colors.inkMuted,
           ),
         ),
         ?trailing,
@@ -1779,6 +1808,7 @@ Future<List<SplitShare>?> _confirmSplit(
   TransactionFormState state,
 ) => showAppSheet<List<SplitShare>>(
   context,
+  name: 'split_bill',
   title: context.l10n.splitTitle(const MoneyFormat().format(state.money)),
   builder: (_) => _SplitSheet(state: state),
 );
@@ -1940,6 +1970,7 @@ Future<void> _chooseRepeat(
   final l = context.l10n;
   final result = await showAppSheet<(RecurrenceFrequency?, bool)>(
     context,
+    name: 'repeat',
     title: l.repeat,
     builder: (sheet) {
       var frequency = state.repeat;

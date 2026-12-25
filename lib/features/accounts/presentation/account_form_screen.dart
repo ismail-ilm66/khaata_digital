@@ -25,6 +25,8 @@ import 'account_form_cubit.dart';
 import '../../../core/widgets/app_switch.dart';
 import '../../../core/feedback/haptics.dart';
 import '../../../core/router/routes.dart';
+import '../../../core/telemetry/telemetry.dart';
+import '../../../core/telemetry/usage_profile.dart';
 
 /// Route argument: edit [account], or create (optionally from [preset]).
 @immutable
@@ -107,6 +109,13 @@ class _AccountFormState extends State<_AccountForm> {
         if (s.status
             case AccountFormStatus.saved || AccountFormStatus.archived) {
           unawaited(Haptics.success());
+          if (s.status == AccountFormStatus.saved && !s.isEditing) {
+            getIt<Telemetry>().event('account_added', {
+              'type': s.draft.type.name,
+              'currency': s.draft.currency.code,
+            });
+            getIt<UsageProfile>().checkSoon();
+          }
           // The account's page closes too when it was archived.
           Navigator.pop(context, s.status);
           showToast(

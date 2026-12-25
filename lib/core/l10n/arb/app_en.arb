@@ -30,11 +30,29 @@
   "backupAndData": "Backup & data",
   "yourData": "Your data",
   "backedUpDays": "{days, plural, =0{Backed up today} =1{Backed up yesterday} other{Backed up {days} days ago}}",
-  "@backedUpDays": {"placeholders": {"days": {"type": "int"}}},
+  "@backedUpDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "budgetUsed": "{pct}% used",
-  "@budgetUsed": {"placeholders": {"pct": {"type": "int"}}},
+  "@budgetUsed": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      }
+    }
+  },
   "budgetCount": "{count, plural, =1{1 budget} other{{count} budgets}}",
-  "@budgetCount": {"placeholders": {"count": {"type": "int"}}},
+  "@budgetCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "typeExpense": "Expense",
   "typeIncome": "Income",
   "typeTransfer": "Transfer",
@@ -104,6 +122,8 @@
   "exchangeRate": "Exchange rate",
   "accounts": "Accounts",
   "addAccount": "Add account",
+  "accountsAsGrid": "Show as a grid",
+  "accountsAsRow": "Show in a row",
   "newAccount": "New account",
   "editAccount": "Edit account",
   "accountName": "Name",
@@ -136,12 +156,24 @@
   "spent": "Spent",
   "spentThisMonth": "Spent this month",
   "spentIn": "Spent · {period}",
-  "@spentIn": {"placeholders": {"period": {"type": "String"}}},
+  "@spentIn": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
   "gotIt": "Got it",
   "recent": "Recent",
   "needsAttention": "Needs attention",
   "overdueCount": "{count} overdue",
-  "@overdueCount": {"placeholders": {"count": {"type": "int"}}},
+  "@overdueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "seeAll": "See all",
   "hideBalances": "Hide balances",
   "showBalances": "Show balances",
@@ -367,20 +399,59 @@
   "whereItWent": "Where it went",
   "whereItCameFrom": "Where it came from",
   "moreCategories": "{count} more",
-  "@moreCategories": {"placeholders": {"count": {"type": "int"}}},
+  "@moreCategories": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "dayByDay": "Day by day",
   "monthByMonth": "Month by month",
   "yearByYear": "Year by year",
   "avgPerDay": "avg {amount} a day",
-  "@avgPerDay": {"placeholders": {"amount": {"type": "String"}}},
+  "@avgPerDay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "avgPerMonth": "avg {amount} a month",
-  "@avgPerMonth": {"placeholders": {"amount": {"type": "String"}}},
+  "@avgPerMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "avgPerYear": "avg {amount} a year",
-  "@avgPerYear": {"placeholders": {"amount": {"type": "String"}}},
+  "@avgPerYear": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "changeVs": "{pct}% vs {period}",
-  "@changeVs": {"placeholders": {"pct": {"type": "int"}, "period": {"type": "String"}}},
+  "@changeVs": {
+    "placeholders": {
+      "pct": {
+        "type": "int"
+      },
+      "period": {
+        "type": "String"
+      }
+    }
+  },
   "sameAs": "Same as {period}",
-  "@sameAs": {"placeholders": {"period": {"type": "String"}}},
+  "@sameAs": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      }
+    }
+  },
   "periodAll": "All",
   "allTime": "All time",
   "previousPeriod": "Previous",
@@ -515,6 +586,7 @@
   "importUnreadable": "Couldn't read this file. Choose an Excel (.xls, .xlsx) or CSV file.",
   "importEmpty": "No entries found in this file.",
   "importBackupFile": "This is an app backup (.db), which can't be imported. In Hysab Kytab, open More → Export → Export All to save an Excel file, then choose that file here.",
+  "importEncrypted": "This file is password-protected. Open it in Excel or Google Sheets, save a copy without the password, then choose that copy here.",
   "mapColumns": "Match the columns",
   "mapColumnsHint": "Tell Kharcha which column holds what. Negative amounts are expenses unless there's a type column.",
   "colAmount": "Amount",
@@ -726,15 +798,33 @@
   "noDueDate": "No due date",
   "dueToday": "Due today",
   "dueOn": "Due {date}",
-  "@dueOn": {"placeholders": {"date": {"type": "String"}}},
+  "@dueOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "overdueSince": "Overdue since {date}",
-  "@overdueSince": {"placeholders": {"date": {"type": "String"}}},
+  "@overdueSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "categoryLater": "Category (optional)",
   "stillToPay": "Still to pay",
   "pay": "Pay",
   "paid": "Paid",
   "paidOn": "Paid {date}",
-  "@paidOn": {"placeholders": {"date": {"type": "String"}}},
+  "@paidOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "markPaidNoEntry": "Mark as paid, without adding an entry",
   "toPayMarkedPaid": "Marked as paid",
   "markNotPaid": "Back on the list",
@@ -751,7 +841,16 @@
   "extrasLockHint": "Or your fingerprint or face",
   "howToUse": "How to use Kharcha",
   "tourProgress": "{step} of {total}",
-  "@tourProgress": {"placeholders": {"step": {"type": "int"}, "total": {"type": "int"}}},
+  "@tourProgress": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "tourAddTitle": "Add an entry",
   "tourAddBody": "Tap + to record money you spend or earn, a transfer between your accounts, or a loan you give or get back.",
   "tourSummaryTitle": "Your month at a glance",
@@ -791,6 +890,7 @@
     }
   },
   "noAds": "No ads, ever. Your data stays on your phone unless you back it up.",
+  "logosNotice": "Bank and wallet logos belong to their owners and are used only to help you find your accounts. Kharcha isn't affiliated with any of them. If you represent one and would like its logo removed, contact us and we'll take it down.",
   "whatsNew": "What's new",
   "contactUs": "Contact us",
   "contactUsHint": "Email us, with a short technical report attached",
@@ -862,19 +962,49 @@
   "split": "Split",
   "splitWith": "Split with",
   "splitTitle": "Split {amount}",
-  "@splitTitle": {"placeholders": {"amount": {"type": "String"}}},
+  "@splitTitle": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "splitHint": "Your share is saved as an expense. Each person's share is saved as a loan you gave.",
   "splitYou": "You",
   "splitEqually": "Split equally",
   "splitLeft": "{amount} still to split",
-  "@splitLeft": {"placeholders": {"amount": {"type": "String"}}},
+  "@splitLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "splitOver": "{amount} more than the bill",
-  "@splitOver": {"placeholders": {"amount": {"type": "String"}}},
+  "@splitOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "splitAddsUp": "Adds up to {amount}",
-  "@splitAddsUp": {"placeholders": {"amount": {"type": "String"}}},
+  "@splitAddsUp": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "saveSplit": "Save split",
   "settleAmount": "Settle {amount}",
-  "@settleAmount": {"placeholders": {"amount": {"type": "String"}}},
+  "@settleAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "theyPaidBack": "They paid me back",
   "theyPaidBackHint": "Record the money you received, into one of your accounts",
   "iPaidBack": "I paid them back",
@@ -885,19 +1015,55 @@
   "theyLetItGoHint": "You don't owe it any more. No account changes.",
   "writeOff": "Write off",
   "writeOffBody": "{name} won't pay this back.",
-  "@writeOffBody": {"placeholders": {"name": {"type": "String"}}},
+  "@writeOffBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "forgiveBody": "{name} let it go. You don't owe this any more.",
-  "@forgiveBody": {"placeholders": {"name": {"type": "String"}}},
+  "@forgiveBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "writeOffWhole": "The whole balance. Lower it for part of it.",
   "writeOffTooMuch": "Up to {amount}",
-  "@writeOffTooMuch": {"placeholders": {"amount": {"type": "String"}}},
+  "@writeOffTooMuch": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "writeOffNoAccounts": "Your accounts stay as they are. This only closes what {name} owes you, and it isn't counted as spending.",
-  "@writeOffNoAccounts": {"placeholders": {"name": {"type": "String"}}},
+  "@writeOffNoAccounts": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "forgiveNoAccounts": "Your accounts stay as they are. It isn't counted as income.",
   "writeOffAction": "Write off {amount}",
-  "@writeOffAction": {"placeholders": {"amount": {"type": "String"}}},
+  "@writeOffAction": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "forgiveAction": "Mark {amount} forgiven",
-  "@forgiveAction": {"placeholders": {"amount": {"type": "String"}}},
+  "@forgiveAction": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "writtenOff": "Written off",
   "forgiven": "Forgiven",
   "writeOffDeleted": "Write-off deleted",
@@ -908,7 +1074,13 @@
   "shareApp": "Share Kharcha",
   "shareAppHint": "Tell a friend",
   "shareAppText": "I keep track of my spending with Kharcha. It's free, works offline and has no ads: {link}",
-  "@shareAppText": {"placeholders": {"link": {"type": "String"}}},
+  "@shareAppText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
   "rateApp": "Rate Kharcha",
   "rateAppHint": "On Google Play",
   "moreApps": "More apps from us",
@@ -922,24 +1094,78 @@
   "accountBalance": "Balance",
   "moneyInThisMonth": "In this month",
   "budgetOf": "Budget {amount}",
-  "@budgetOf": {"placeholders": {"amount": {"type": "String"}}},
+  "@budgetOf": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "noBudgetYet": "No budget this month",
   "noOverallBudget": "No overall budget",
   "leftThisMonth": "{amount} left this month",
-  "@leftThisMonth": {"placeholders": {"amount": {"type": "String"}}},
+  "@leftThisMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "overThisMonth": "{amount} over this month",
-  "@overThisMonth": {"placeholders": {"amount": {"type": "String"}}},
+  "@overThisMonth": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "openedAt": "Opened at {amount}",
-  "@openedAt": {"placeholders": {"amount": {"type": "String"}}},
+  "@openedAt": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "backToThisMonth": "Back to this month",
   "toPayDue": "{title} due {date}",
-  "@toPayDue": {"placeholders": {"title": {"type": "String"}, "date": {"type": "String"}}},
+  "@toPayDue": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "toPayWasDue": "{title} was due {date}",
-  "@toPayWasDue": {"placeholders": {"title": {"type": "String"}, "date": {"type": "String"}}},
+  "@toPayWasDue": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "moreToPay": "{count, plural, =1{+1 more} other{+{count} more}}",
-  "@moreToPay": {"placeholders": {"count": {"type": "int"}}},
+  "@moreToPay": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "toPayTotal": "{amount} to pay",
-  "@toPayTotal": {"placeholders": {"amount": {"type": "String"}}},
+  "@toPayTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "sortNewest": "Newest first",
   "sortOldest": "Oldest first",
   "sortShortNewest": "Newest",
@@ -949,11 +1175,21 @@
   "splitCategories": "Split categories",
   "addCategoryLine": "Add a category",
   "leftToAssign": "{amount} left to assign",
-  "@leftToAssign": {"placeholders": {"amount": {"type": "String"}}},
+  "@leftToAssign": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "overTotal": "{amount} more than the total",
-  "@overTotal": {"placeholders": {"amount": {"type": "String"}}},
-  "splitAddsUp": "Adds up to {amount}",
-  "@splitAddsUp": {"placeholders": {"amount": {"type": "String"}}},
+  "@overTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "problemSplit": "The parts must add up to the total",
   "toPersonLink": "This is a person, not an account",
   "toAccountLink": "This is an account, not a person",
@@ -1173,13 +1409,49 @@
   "betweenPeople": "Between people",
   "transferChoose": "Account or person",
   "transferOwesYou": "Owes you {amount}",
-  "@transferOwesYou": {"placeholders": {"amount": {"type": "String"}}},
+  "@transferOwesYou": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "transferYouOwe": "You owe {amount}",
-  "@transferYouOwe": {"placeholders": {"amount": {"type": "String"}}},
+  "@transferYouOwe": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "transferLoanReceived": "Saved as a loan: {person} paid you {amount} into {account}",
-  "@transferLoanReceived": {"placeholders": {"person": {"type": "String"}, "amount": {"type": "String"}, "account": {"type": "String"}}},
+  "@transferLoanReceived": {
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
   "transferLoanGiven": "Saved as a loan: you gave {person} {amount} from {account}",
-  "@transferLoanGiven": {"placeholders": {"person": {"type": "String"}, "amount": {"type": "String"}, "account": {"type": "String"}}},
+  "@transferLoanGiven": {
+    "placeholders": {
+      "person": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "account": {
+        "type": "String"
+      }
+    }
+  },
   "swap": "Swap",
   "recordedThrough": "Recorded through",
   "throughUnchanged": "Recorded through {account}; its balance doesn't change.",
@@ -1260,12 +1532,33 @@
     }
   },
   "splitPart": "{index} of {count}",
-  "@splitPart": {"placeholders": {"index": {"type": "int"}, "count": {"type": "int"}}},
+  "@splitPart": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "splitAcross": "Split across {count} categories",
-  "@splitAcross": {"placeholders": {"count": {"type": "int"}}},
+  "@splitAcross": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "deleteSplitTitle": "Delete the whole split?",
   "deleteSplitBody": "All {count} parts of this entry are deleted. You can undo it.",
-  "@deleteSplitBody": {"placeholders": {"count": {"type": "int"}}},
+  "@deleteSplitBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "splitIncomplete": "Each line needs a category and an amount",
   "updateAvailableTitle": "A new version is ready",
   "updateAvailableBody": "Update Kharcha for the latest fixes and features. It downloads while you keep using the app.",
@@ -1276,7 +1569,13 @@
   "languageBengali": "বাংলা",
   "shareReport": "Share report",
   "shareReportHint": "A PDF statement of everything with {name}",
-  "@shareReportHint": {"placeholders": {"name": {"type": "String"}}},
+  "@shareReportHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "reportPeriod": "Period",
   "reportThisWeek": "This week",
   "reportThisMonth": "This month",
@@ -1287,43 +1586,127 @@
   "reportTo": "To",
   "reportYourName": "Your name on the report (optional)",
   "reportEntries": "{count, plural, =0{No entries} =1{1 entry} other{{count} entries}}",
-  "@reportEntries": {"placeholders": {"count": {"type": "int"}}},
+  "@reportEntries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "sharePdf": "Share PDF",
   "pdfStatement": "Statement",
   "pdfMadeOn": "Made on {date}",
-  "@pdfMadeOn": {"placeholders": {"date": {"type": "String"}}},
+  "@pdfMadeOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "pdfBetween": "Between {me} and {name}",
-  "@pdfBetween": {"placeholders": {"me": {"type": "String"}, "name": {"type": "String"}}},
+  "@pdfBetween": {
+    "placeholders": {
+      "me": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pdfBroughtForward": "Brought forward",
   "pdfGivenTo": "Given to {name}",
-  "@pdfGivenTo": {"placeholders": {"name": {"type": "String"}}},
+  "@pdfGivenTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pdfReceivedFrom": "Received from {name}",
-  "@pdfReceivedFrom": {"placeholders": {"name": {"type": "String"}}},
+  "@pdfReceivedFrom": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pdfDetails": "Details",
   "pdfGiven": "Given",
   "pdfReceived": "Received",
   "pdfBalance": "Balance",
   "pdfOwesYou": "{name} owes you",
-  "@pdfOwesYou": {"placeholders": {"name": {"type": "String"}}},
+  "@pdfOwesYou": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pdfOwesMe": "{name} owes {me}",
-  "@pdfOwesMe": {"placeholders": {"name": {"type": "String"}, "me": {"type": "String"}}},
+  "@pdfOwesMe": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "me": {
+        "type": "String"
+      }
+    }
+  },
   "pdfYouOwe": "You owe {name}",
-  "@pdfYouOwe": {"placeholders": {"name": {"type": "String"}}},
+  "@pdfYouOwe": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pdfMeOwes": "{me} owes {name}",
-  "@pdfMeOwes": {"placeholders": {"me": {"type": "String"}, "name": {"type": "String"}}},
+  "@pdfMeOwes": {
+    "placeholders": {
+      "me": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pdfMadeWith": "Made with Kharcha",
   "pdfPitch": "Free expense and loan tracker. Get it on Google Play.",
   "pdfScan": "Scan to get Kharcha",
   "pdfPage": "Page {page} of {total}",
-  "@pdfPage": {"placeholders": {"page": {"type": "int"}, "total": {"type": "int"}}},
+  "@pdfPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "shareAccountHint": "A PDF statement of {name}",
-  "@shareAccountHint": {"placeholders": {"name": {"type": "String"}}},
+  "@shareAccountHint": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "pdfAccountStatement": "Account statement",
   "pdfMoneyIn": "Money in",
   "pdfMoneyOut": "Money out",
   "closingBalance": "Closing balance",
   "reportBalance": "Balance {amount}",
-  "@reportBalance": {"placeholders": {"amount": {"type": "String"}}},
+  "@reportBalance": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "sendFeedback": "Send feedback",
   "sendFeedbackHint": "Ideas, problems, requests",
   "feedbackIntro": "Ideas, problems, anything. We read every message.",
@@ -1334,9 +1717,50 @@
   "feedbackWhatsSent": "Sent with the app version and your phone's system version, nothing else.",
   "feedbackSend": "Send",
   "feedbackEmail": "Email us instead",
-  "feedbackThanks": "Thanks! We read every message.",
+  "feedbackThanks": "Thanks! Our reply will show in More → Your messages.",
   "feedbackQueued": "Saved. It will send when you're online.",
   "feedbackFailed": "Couldn't send it. Try again, or email us.",
+  "feedbackTooMany": "You've sent a few messages already. Please try again a little later.",
+  "feedbackDuplicate": "You've already sent this message.",
+  "yourMessages": "Your messages",
+  "yourMessagesHint": "Replies from the Kharcha team",
+  "yourMessagesNew": "The team replied",
+  "kharchaTeam": "Kharcha team",
+  "teamReplied": "The Kharcha team replied",
+  "messageUpdated": "There's an update on your message",
+  "openMessages": "Open",
+  "messageYou": "You",
+  "stepSent": "Sent",
+  "stepSeen": "Seen",
+  "stepReplied": "Replied",
+  "stepFixed": "Fixed",
+  "stepAdded": "Added",
+  "stepDone": "Done",
+  "stepClosed": "Closed",
+  "replyAction": "Reply",
+  "replyHint": "Write a reply…",
+  "replyFull": "This conversation is full. Send a new message from Send feedback.",
+  "replyTooSoon": "Please wait a few seconds before replying again.",
+  "replyRefused": "Couldn't send your reply.",
+  "noMessages": "No messages yet",
+  "noMessagesBody": "Send us an idea or a problem from More → Send feedback, and our replies will show here.",
   "feedbackSubject": "Kharcha feedback: {kind}",
-  "@feedbackSubject": {"placeholders": {"kind": {"type": "String"}}}
+  "@feedbackSubject": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "sendFileTitle": "Send us this file",
+  "sendFileBody": "So we can see why it didn't import and fix it. Only you decide; nothing is sent unless you tap Send.",
+  "sendFileAction": "Send",
+  "sendFileConfirmTitle": "Send this file to the Kharcha team?",
+  "sendFileConfirmBody": "The file has your entries: names, amounts and notes. Only the Kharcha team can open it. We use it only to fix this import, and delete it once it's fixed. To have it deleted sooner, write to us from Send feedback.",
+  "sendFileConfirm": "Send file",
+  "sendFileSending": "Sending…",
+  "sendFileSent": "Sent. Thank you, we'll look at it and fix it in an update.",
+  "sendFileQueued": "It will be sent when you're online.",
+  "sendFileTooLarge": "This file is too big to send here (over 4 MB). Email it to us instead.",
+  "sendFileFailed": "Couldn't send it. Check your internet and try again."
 }

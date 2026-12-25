@@ -57,4 +57,10 @@ class FakeReminderScheduler implements ReminderScheduler {
 
   @override
   Future<void> openNotificationSettings() async => settingsOpened++;
+
+  /// Replies notified, newest last.
+  final List<String> replies = [];
+
+  @override
+  Future<void> showReply(String reply) async => replies.add(reply);
 }

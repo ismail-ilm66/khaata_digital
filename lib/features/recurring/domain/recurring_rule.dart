@@ -187,10 +187,14 @@ abstract interface class ReminderScheduler {
   /// The phone's notification settings for the app, for when it no
   /// longer shows its own permission dialog (refused twice).
   Future<void> openNotificationSettings();
+
+  /// "The Kharcha team replied", with the start of [reply], at once
+  /// (DECISIONS #197). A tap opens Your messages.
+  Future<void> showReply(String reply);
 }
 
 /// What a reminder is about; a tap opens its list.
-enum ReminderKind { recurring, toPay, nudge }
+enum ReminderKind { recurring, toPay, nudge, reply }
 
 /// A tapped reminder: its kind and, for a reminder to add spending, which
 /// one ("nudge:daily"), so its effect can be measured (DECISIONS #170).

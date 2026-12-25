@@ -22,6 +22,7 @@ import '../domain/person.dart';
 import 'person_badge.dart';
 import 'person_sheets.dart' as person_sheets;
 import '../../../core/widgets/watch.dart';
+import '../../../core/widgets/fit_end.dart';
 
 /// Which people the People screen lists.
 enum PeopleTab {
@@ -153,12 +154,17 @@ class _PeopleScreenState extends State<PeopleScreen> {
                     ),
                     if (total != null) ...[
                       const SizedBox(height: AppSpacing.l),
-                      AmountText(
-                        total,
-                        key: const Key('peopleTabTotal'),
-                        masked: context.watch<HideBalanceCubit>().state.masked,
-                        style: context.text.headlineMedium!.copyWith(
-                          color: _tab == PeopleTab.receive ? c.income : c.ink,
+                      ShrinkToFit(
+                        child: AmountText(
+                          total,
+                          key: const Key('peopleTabTotal'),
+                          masked: context
+                              .watch<HideBalanceCubit>()
+                              .state
+                              .masked,
+                          style: context.text.headlineMedium!.copyWith(
+                            color: _tab == PeopleTab.receive ? c.income : c.ink,
+                          ),
                         ),
                       ),
                       Text(

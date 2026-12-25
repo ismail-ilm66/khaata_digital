@@ -20,6 +20,7 @@ import '../../recurring/domain/recurring_rule.dart';
 import '../domain/planned_payment.dart';
 import 'to_pay_sheet.dart';
 import 'to_pay_widgets.dart';
+import '../../../core/telemetry/usage_profile.dart';
 
 /// More → To pay: what you still have to pay (charity, a bill, money you
 /// promised), each one tap from being recorded as an expense.
@@ -38,6 +39,7 @@ class ToPayScreen extends StatelessWidget {
       getIt<Telemetry>().event('to_pay_added', {
         'remind': result.draft.remind ? 'yes' : 'no',
       });
+      getIt<UsageProfile>().checkSoon();
       await _askToNotify(result.draft);
     }
   }

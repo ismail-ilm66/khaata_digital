@@ -18,6 +18,7 @@ import '../../transactions/domain/transaction_type.dart';
 import '../domain/recurrence.dart';
 import '../domain/recurring_rule.dart';
 import '../../../core/widgets/watch.dart';
+import '../../../core/widgets/fit_end.dart';
 
 /// Recurring bills and payments: what repeats, when it's next, reminders.
 class RecurringScreen extends StatelessWidget {
@@ -149,7 +150,11 @@ class _RuleTile extends StatelessWidget {
               ],
             ),
           ),
-          AmountText(t.amount, style: context.text.titleSmall),
+          // Fits, so the menu after it stays on screen.
+          FitEnd(
+            fraction: 0.3,
+            child: AmountText(t.amount, style: context.text.titleSmall),
+          ),
           PopupMenuButton<void>(
             icon: Icon(
               AppIcons.overflow,

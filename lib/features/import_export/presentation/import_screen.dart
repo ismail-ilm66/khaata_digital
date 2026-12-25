@@ -24,6 +24,7 @@ import '../domain/exchange_record.dart';
 import '../domain/import_plan.dart';
 import 'import_bloc.dart';
 import '../../../core/feedback/haptics.dart';
+import '../../../core/telemetry/usage_profile.dart';
 
 /// Import from Hysab Kytab, a Kharcha export, or any CSV.
 class ImportScreen extends StatelessWidget {
@@ -37,7 +38,15 @@ class ImportScreen extends StatelessWidget {
       listener: (context, s) {
         if (s.step == ImportStep.report) {
           unawaited(Haptics.success());
-          getIt<Telemetry>().event('import');
+          final bloc = context.read<ImportBloc>();
+          getIt<Telemetry>()
+            ..event('import', {
+              'format': bloc.format,
+              'size': UsageProfile.entriesBucket(s.report?.imported ?? 0),
+            })
+            ..userProperty('imported_from', bloc.format);
+          // Counts jumped, but not by adding: no milestones.
+          unawaited(getIt<UsageProfile>().checkMilestones(null, true));
         }
         if (s.problem != null) Haptics.warning();
       },
@@ -65,6 +74,7 @@ class _ImportView extends StatelessWidget {
       ImportProblem.empty => l.importEmpty,
       ImportProblem.failed => l.importFailed,
       ImportProblem.backupFile => l.importBackupFile,
+      ImportProblem.encrypted => l.importEncrypted,
       null => null,
     };
 
@@ -88,6 +98,14 @@ class _ImportView extends StatelessWidget {
                           color: context.colors.danger,
                         ),
                       ),
+                    ),
+                  // Offered once a problem was reported, except for a
+                  // locked file we couldn't open anyway (#200).
+                  if (s.send != FileSend.none &&
+                      s.problem != ImportProblem.encrypted)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.l),
+                      child: _SendFile(send: s.send),
                     ),
                   ...children,
                 ],
@@ -489,6 +507,83 @@ class _Report extends StatelessWidget {
               ],
             ),
           ),
+      ],
+    );
+  }
+}
+
+// ── Send the file to the team (DECISIONS #200) ───────────────────────────
+
+class _SendFile extends StatelessWidget {
+  const _SendFile({required this.send});
+
+  final FileSend send;
+
+  Future<void> _confirm(BuildContext context) async {
+    final l = context.l10n;
+    final bloc = context.read<ImportBloc>();
+    final yes = await confirmSheet(
+      context,
+      title: l.sendFileConfirmTitle,
+      message: l.sendFileConfirmBody,
+      confirmLabel: l.sendFileConfirm,
+      destructive: false,
+    );
+    if (!yes) return;
+    getIt<Telemetry>().event('import_file_sent', {'format': bloc.format});
+    bloc.add(const ImportFileSent());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final c = context.colors;
+    final (String body, Color color) = switch (send) {
+      FileSend.sending => (l.sendFileSending, c.inkMuted),
+      FileSend.sent => (l.sendFileSent, c.income),
+      FileSend.queued => (l.sendFileQueued, c.inkMuted),
+      FileSend.tooLarge => (l.sendFileTooLarge, c.danger),
+      FileSend.failed => (l.sendFileFailed, c.danger),
+      _ => (l.sendFileBody, c.inkMuted),
+    };
+    final canSend = send == FileSend.offer || send == FileSend.failed;
+    return SurfaceCard(
+      key: const Key('sendFile'),
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(l.sendFileTitle, style: context.text.titleSmall),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    body,
+                    key: const Key('sendFileStatus'),
+                    style: context.text.bodySmall!.copyWith(color: color),
+                  ),
+                ],
+              ),
+            ),
+            if (canSend) ...[
+              const SizedBox(width: AppSpacing.m),
+              FilledButton.tonal(
+                key: const Key('sendFileButton'),
+                // The theme's buttons fill the width; this one sits inline.
+                style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
+                onPressed: () => _confirm(context),
+                child: Text(l.sendFileAction),
+              ),
+            ] else if (send == FileSend.sending) ...[
+              const SizedBox(width: AppSpacing.m),
+              const SizedBox.square(
+                dimension: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+            ],
+          ],
+        ),
       ],
     );
   }

@@ -28,6 +28,7 @@ import 'person_sheets.dart';
 import 'statement_sheet.dart';
 import 'write_off_sheet.dart';
 import '../../../core/widgets/watch.dart';
+import '../../../core/widgets/fit_end.dart';
 
 /// One person's udhaar ledger (spec 3.2 #7): balance, I gave / I received /
 /// Settle up (paid back, or written off), and every entry and write-off
@@ -248,12 +249,17 @@ class _PersonView extends StatelessWidget {
                       const SizedBox(height: AppSpacing.m),
                       Text(status, style: context.text.bodySmall),
                       const SizedBox(height: AppSpacing.xs),
-                      AmountText(
-                        balance.abs(),
-                        key: const Key('personBalance'),
-                        masked: context.watch<HideBalanceCubit>().state.masked,
-                        style: context.text.displaySmall!.copyWith(
-                          color: balance.isPositive ? c.income : c.ink,
+                      ShrinkToFit(
+                        child: AmountText(
+                          balance.abs(),
+                          key: const Key('personBalance'),
+                          masked: context
+                              .watch<HideBalanceCubit>()
+                              .state
+                              .masked,
+                          style: context.text.displaySmall!.copyWith(
+                            color: balance.isPositive ? c.income : c.ink,
+                          ),
                         ),
                       ),
                     ],

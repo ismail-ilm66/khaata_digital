@@ -16,12 +16,15 @@ import '../../settings/presentation/cubit/locale_cubit.dart';
 import '../../settings/presentation/cubit/preference_cubits.dart';
 import '../domain/feedback.dart';
 import 'email_us.dart';
+import 'feedback_threads_cubit.dart';
+import '../domain/feedback_thread.dart';
 
 /// Send feedback (DECISIONS #182; a user asked for a quick way to reach
 /// us): an idea, a problem or anything else, saved to Firestore, or by
 /// email for anyone who'd rather.
 Future<void> showFeedbackSheet(BuildContext context) => showAppSheet<void>(
   context,
+  name: 'feedback',
   title: context.l10n.sendFeedback,
   builder: (_) => const _FeedbackSheet(),
 );
@@ -57,13 +60,24 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
     final messenger = ScaffoldMessenger.of(context);
     final language = context.read<LocaleCubit>().state.languageCode;
     final country = context.read<CountryCubit>().state.code;
+    final threads = getIt<FeedbackThreadsCubit>();
+    final text = _text.text.trim();
+    // A few an hour, and not the same words twice (#197).
+    switch (await threads.hold(text)) {
+      case FeedbackHold.tooMany:
+        return messenger.toast(l.feedbackTooMany);
+      case FeedbackHold.duplicate:
+        return messenger.toast(l.feedbackDuplicate);
+      case null:
+    }
     setState(() => _busy = true);
     try {
-      final result = await getIt<FeedbackSender>().send(
+      final (:result, :id) = await getIt<FeedbackSender>().send(
         FeedbackMessage(
           kind: _kind,
-          text: _text.text.trim(),
+          text: text,
           contact: _contact.text.trim(),
+          sender: await threads.sender(),
           appVersion: await getIt<Diagnostics>().appVersion(),
           system:
               '${Platform.operatingSystem} '
@@ -76,6 +90,7 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
         'kind': _kind.name,
         'result': result.name,
       });
+      await threads.sent(id, _kind, text);
       if (mounted) Navigator.pop(context);
       messenger.toast(
         result == FeedbackResult.sent ? l.feedbackThanks : l.feedbackQueued,

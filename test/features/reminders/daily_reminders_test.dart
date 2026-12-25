@@ -266,7 +266,10 @@ void main() {
         );
         await t.pump(const Duration(milliseconds: 100));
       }
-      expect(sent.sent, contains('entry_added {type: expense, via: reminder}'));
+      expect(
+        sent.sent,
+        contains(startsWith('entry_added {type: expense, via: reminder,')),
+      );
     });
 
     testWidgets('after the tour, Home asks for the permission once', (t) async {

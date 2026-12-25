@@ -62,6 +62,9 @@ void main() {
       'lib/features/feedback/data/',
       'lib/main.dart',
       'lib/firebase_options.dart',
+      // Firebase setup shared by the app and the background isolate:
+      // App Check (#197).
+      'lib/core/firebase/',
     ];
     final offenders = [
       for (final file in dartFiles('lib'))

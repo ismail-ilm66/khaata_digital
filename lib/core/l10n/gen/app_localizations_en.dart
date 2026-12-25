@@ -337,6 +337,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addAccount => 'Add account';
 
   @override
+  String get accountsAsGrid => 'Show as a grid';
+
+  @override
+  String get accountsAsRow => 'Show in a row';
+
+  @override
   String get newAccount => 'New account';
 
   @override
@@ -1214,6 +1220,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'This is an app backup (.db), which can\'t be imported. In Hysab Kytab, open More → Export → Export All to save an Excel file, then choose that file here.';
 
   @override
+  String get importEncrypted =>
+      'This file is password-protected. Open it in Excel or Google Sheets, save a copy without the password, then choose that copy here.';
+
+  @override
   String get mapColumns => 'Match the columns';
 
   @override
@@ -1747,6 +1757,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noAds =>
       'No ads, ever. Your data stays on your phone unless you back it up.';
+
+  @override
+  String get logosNotice =>
+      'Bank and wallet logos belong to their owners and are used only to help you find your accounts. Kharcha isn\'t affiliated with any of them. If you represent one and would like its logo removed, contact us and we\'ll take it down.';
 
   @override
   String get whatsNew => 'What\'s new';
@@ -2622,7 +2636,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedbackEmail => 'Email us instead';
 
   @override
-  String get feedbackThanks => 'Thanks! We read every message.';
+  String get feedbackThanks =>
+      'Thanks! Our reply will show in More → Your messages.';
 
   @override
   String get feedbackQueued => 'Saved. It will send when you\'re online.';
@@ -2631,7 +2646,120 @@ class AppLocalizationsEn extends AppLocalizations {
   String get feedbackFailed => 'Couldn\'t send it. Try again, or email us.';
 
   @override
+  String get feedbackTooMany =>
+      'You\'ve sent a few messages already. Please try again a little later.';
+
+  @override
+  String get feedbackDuplicate => 'You\'ve already sent this message.';
+
+  @override
+  String get yourMessages => 'Your messages';
+
+  @override
+  String get yourMessagesHint => 'Replies from the Kharcha team';
+
+  @override
+  String get yourMessagesNew => 'The team replied';
+
+  @override
+  String get kharchaTeam => 'Kharcha team';
+
+  @override
+  String get teamReplied => 'The Kharcha team replied';
+
+  @override
+  String get messageUpdated => 'There\'s an update on your message';
+
+  @override
+  String get openMessages => 'Open';
+
+  @override
+  String get messageYou => 'You';
+
+  @override
+  String get stepSent => 'Sent';
+
+  @override
+  String get stepSeen => 'Seen';
+
+  @override
+  String get stepReplied => 'Replied';
+
+  @override
+  String get stepFixed => 'Fixed';
+
+  @override
+  String get stepAdded => 'Added';
+
+  @override
+  String get stepDone => 'Done';
+
+  @override
+  String get stepClosed => 'Closed';
+
+  @override
+  String get replyAction => 'Reply';
+
+  @override
+  String get replyHint => 'Write a reply…';
+
+  @override
+  String get replyFull =>
+      'This conversation is full. Send a new message from Send feedback.';
+
+  @override
+  String get replyTooSoon => 'Please wait a few seconds before replying again.';
+
+  @override
+  String get replyRefused => 'Couldn\'t send your reply.';
+
+  @override
+  String get noMessages => 'No messages yet';
+
+  @override
+  String get noMessagesBody =>
+      'Send us an idea or a problem from More → Send feedback, and our replies will show here.';
+
+  @override
   String feedbackSubject(String kind) {
     return 'Kharcha feedback: $kind';
   }
+
+  @override
+  String get sendFileTitle => 'Send us this file';
+
+  @override
+  String get sendFileBody =>
+      'So we can see why it didn\'t import and fix it. Only you decide; nothing is sent unless you tap Send.';
+
+  @override
+  String get sendFileAction => 'Send';
+
+  @override
+  String get sendFileConfirmTitle => 'Send this file to the Kharcha team?';
+
+  @override
+  String get sendFileConfirmBody =>
+      'The file has your entries: names, amounts and notes. Only the Kharcha team can open it. We use it only to fix this import, and delete it once it\'s fixed. To have it deleted sooner, write to us from Send feedback.';
+
+  @override
+  String get sendFileConfirm => 'Send file';
+
+  @override
+  String get sendFileSending => 'Sending…';
+
+  @override
+  String get sendFileSent =>
+      'Sent. Thank you, we\'ll look at it and fix it in an update.';
+
+  @override
+  String get sendFileQueued => 'It will be sent when you\'re online.';
+
+  @override
+  String get sendFileTooLarge =>
+      'This file is too big to send here (over 4 MB). Email it to us instead.';
+
+  @override
+  String get sendFileFailed =>
+      'Couldn\'t send it. Check your internet and try again.';
 }

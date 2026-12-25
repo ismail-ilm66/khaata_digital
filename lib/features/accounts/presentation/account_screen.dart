@@ -26,11 +26,20 @@ import 'account_badge.dart';
 import 'account_form_cubit.dart';
 import 'account_form_screen.dart';
 import 'account_report.dart';
+import '../../../core/widgets/fit_end.dart';
+import '../../../core/widgets/pick_month.dart';
+import '../../../core/widgets/period_navigator.dart';
+import '../../../core/widgets/month_swipe.dart';
+import '../../../core/money/money_format.dart';
+import '../../../core/dates/budget_cycle.dart';
 
-/// One account's statement (DECISIONS #166): its balance and this month's
-/// money in and out, then its entries, newest first, each with the
-/// balance after it, sorted and filtered like the Transactions tab. Share
-/// sends its statement as a PDF (#181); the pencil edits the account.
+/// One account's statement (DECISIONS #166), a month at a time (#193):
+/// the card steps through months (arrows, a swipe, or the month's name),
+/// with the balance and this month's money in and out, or an earlier
+/// month's closing balance, what it opened at and its in and out. Below,
+/// that month's entries, each with the balance after it, sorted and
+/// filtered like the Transactions tab. Share sends its statement as a PDF
+/// (#181); the pencil edits the account.
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key, required this.id});
 
@@ -44,24 +53,94 @@ class AccountScreen extends StatelessWidget {
       builder: (context, s) => s == null
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))
           : BlocProvider(
-              create: (_) =>
-                  getIt<TransactionListBloc>()
-                    ..add(ListStarted(EntryQuery(accountIds: {id}))),
+              create: (context) {
+                final cycle = context.read<BudgetCycleCubit>().state;
+                return getIt<TransactionListBloc>()..add(
+                  ListStarted(
+                    EntryQuery(
+                      accountIds: {id},
+                      range: cycle.rangeOf(cycle.idFor(DateTime.now())),
+                    ),
+                  ),
+                );
+              },
               child: _AccountView(s),
             ),
     );
   }
 }
 
-class _AccountView extends StatelessWidget {
+class _AccountView extends StatefulWidget {
   const _AccountView(this.statement);
 
   final AccountStatement statement;
 
   @override
+  State<_AccountView> createState() => _AccountViewState();
+}
+
+class _AccountViewState extends State<_AccountView> {
+  /// The month shown; null follows the current one.
+  CycleId? _shown;
+
+  BudgetCycle get _cycle => context.read<BudgetCycleCubit>().state;
+  CycleId get _current => _cycle.idFor(DateTime.now());
+
+  /// From the month of the oldest entry to this one.
+  CycleId get _first {
+    final at = widget.statement.firstAt;
+    final first = at == null ? _current : _cycle.idFor(at.toLocal());
+    return first.compareTo(_current) < 0 ? first : _current;
+  }
+
+  static int _index(CycleId id) => id.year * 12 + id.month;
+
+  void _show(CycleId id) {
+    setState(() => _shown = id == _current ? null : id);
+    final bloc = context.read<TransactionListBloc>();
+    bloc.add(
+      FiltersChanged(bloc.state.query.copyWith(range: _cycle.rangeOf(id))),
+    );
+  }
+
+  void _step(int steps) {
+    var id = _shown ?? _current;
+    for (var i = 0; i < steps.abs(); i++) {
+      id = steps > 0 ? id.next : id.previous;
+    }
+    if (id.compareTo(_first) < 0 || id.compareTo(_current) > 0) return;
+    _show(id);
+  }
+
+  void _arrow(int steps) {
+    reportMonthChange('account', 'arrow');
+    _step(steps);
+  }
+
+  Future<void> _pick() async {
+    final picked = await pickMonth(
+      context,
+      cycle: _cycle,
+      first: _first,
+      last: _current,
+      selected: _shown ?? _current,
+    );
+    if (picked != null && mounted) {
+      reportMonthChange('account', 'pick');
+      _show(picked);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final statement = widget.statement;
     final l = context.l10n;
     final a = statement.account;
+    final cycle = context.watch<BudgetCycleCubit>().state;
+    final current = cycle.idFor(DateTime.now());
+    final shown = _shown ?? current;
+    final available = (_index(current) - _index(_first)).clamp(0, 1 << 20);
+    final back = _index(current) - _index(shown);
     final state = context.watch<TransactionListBloc>().state;
     final bloc = context.read<TransactionListBloc>();
     final masked = context.watch<HideBalanceCubit>().state.masked;
@@ -85,7 +164,12 @@ class _AccountView extends StatelessWidget {
                 key: const Key('shareAccount'),
                 icon: AppIcons.share,
                 tooltip: l.shareReport,
-                onPressed: () => showAccountReportSheet(context, statement),
+                onPressed: () => showAccountReportSheet(
+                  context,
+                  statement,
+                  // An earlier month starts the sheet on it.
+                  month: back > 0 ? cycle.rangeOf(shown) : null,
+                ),
               ),
               const SizedBox(width: AppSpacing.s),
             ],
@@ -112,7 +196,22 @@ class _AccountView extends StatelessWidget {
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
             sliver: SliverToBoxAdapter(
-              child: _BalanceCard(statement, masked: masked),
+              child: MonthSwipe(
+                available: available,
+                back: back,
+                onStep: _step,
+                onBackToNow: () => _show(current),
+                where: 'account',
+                child: _BalanceCard(
+                  statement,
+                  masked: masked,
+                  month: shown,
+                  isCurrent: back == 0,
+                  onPrevious: back < available ? () => _arrow(-1) : null,
+                  onNext: back > 0 ? () => _arrow(1) : null,
+                  onPick: available > 0 ? _pick : null,
+                ),
+              ),
             ),
           ),
           SliverToBoxAdapter(
@@ -164,19 +263,36 @@ class _AccountView extends StatelessWidget {
   }
 }
 
-/// The balance now, and this month's money in and out of the account.
+/// The month shown (#193): ‹ month › on top; this month, the balance and
+/// its money in and out; an earlier month, how it closed, what it opened
+/// at, and its in and out.
 class _BalanceCard extends StatelessWidget {
-  const _BalanceCard(this.statement, {required this.masked});
+  const _BalanceCard(
+    this.statement, {
+    required this.masked,
+    required this.month,
+    required this.isCurrent,
+    this.onPrevious,
+    this.onNext,
+    this.onPick,
+  });
 
   final AccountStatement statement;
   final bool masked;
+  final CycleId month;
+  final bool isCurrent;
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
+  final VoidCallback? onPick;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final c = context.colors;
     final cycle = context.watch<BudgetCycleCubit>().state;
-    final month = cycle.rangeFor(DateTime.now());
+    final range = cycle.rangeOf(month);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final bounds = statement.bounds(range);
     Widget figure(String label, Widget amount) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -193,25 +309,47 @@ class _BalanceCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l.accountBalance, style: context.text.bodySmall),
-              FittedBox(
-                fit: BoxFit.scaleDown,
+              PeriodNavigator(
+                key: const Key('accountMonth'),
+                label: cycle.label(month, locale: locale),
+                onPrevious: onPrevious,
+                onNext: onNext,
+                onLabelTap: onPick,
+                previousTooltip: l.previousCycle,
+                nextTooltip: l.nextCycle,
+              ),
+              const SizedBox(height: AppSpacing.s),
+              Text(
+                isCurrent ? l.accountBalance : l.closingBalance,
+                style: context.text.bodySmall,
+              ),
+              ShrinkToFit(
                 alignment: AlignmentDirectional.centerStart,
                 child: AmountText(
-                  statement.balance,
+                  isCurrent ? statement.balance : bounds.closed,
+                  key: const Key('accountMonthBalance'),
                   masked: masked,
                   style: context.text.headlineMedium,
                 ),
               ),
+              if (!isCurrent)
+                Text(
+                  l.openedAt(
+                    masked ? '••••' : const MoneyFormat().format(bounds.opened),
+                  ),
+                  key: const Key('accountOpenedAt'),
+                  style: context.text.bodySmall,
+                ),
               const SizedBox(height: AppSpacing.s),
               Wrap(
                 spacing: AppSpacing.l,
                 runSpacing: AppSpacing.xs,
                 children: [
                   figure(
-                    l.moneyInThisMonth,
+                    isCurrent ? l.moneyInThisMonth : l.moneyIn,
                     AmountText(
-                      statement.moneyIn(month),
+                      statement.moneyIn(range),
+                      key: const Key('accountMonthIn'),
                       masked: masked,
                       style: context.text.labelLarge?.copyWith(color: c.income),
                     ),
@@ -219,7 +357,8 @@ class _BalanceCard extends StatelessWidget {
                   figure(
                     l.moneyOut,
                     AmountText(
-                      statement.moneyOut(month),
+                      statement.moneyOut(range),
+                      key: const Key('accountMonthOut'),
                       masked: masked,
                       style: context.text.labelLarge,
                     ),

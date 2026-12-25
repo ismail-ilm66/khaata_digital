@@ -10,6 +10,8 @@ import 'package:khaata_digital/core/widgets/glass_nav_bar.dart';
 import 'package:khaata_digital/features/backup/data/backup_archive.dart';
 import 'package:khaata_digital/features/backup/data/backup_service.dart';
 import 'package:khaata_digital/features/backup/presentation/backup_screen.dart';
+import 'package:khaata_digital/features/import_export/data/firestore_import_files.dart';
+import 'package:khaata_digital/features/import_export/domain/import_issue.dart';
 import 'package:khaata_digital/features/import_export/presentation/import_screen.dart';
 
 import '../../helpers/fake_files.dart';
@@ -199,6 +201,35 @@ void main() {
     expect(names, {'Cash', 'Meezan Bank', 'Nayapay', 'Sami'});
     final people = (await t.runAsync(() => db.peopleDao.balances()))!;
     expect(people.map((p) => p.person.name), ['Mudassir Bhai']);
+  });
+
+  testWidgets('a file that fails can be sent to the team, after asking', (
+    t,
+  ) async {
+    await start(t);
+    await openMore(t, 'backupTile');
+    await revealAndTap(t, find.byKey(const Key('importTile')));
+    files.next = (
+      name: 'from HK team.xlsx',
+      bytes: 'PK\x03\x04 junk'.codeUnits,
+    );
+    await t.tap(find.byKey(const Key('importChoose')));
+    await waitFor(t, find.byKey(const Key('sendFileButton')));
+    final sent = (getIt<ImportFiles>() as RecordingImportFiles).sent;
+    // Cancel sends nothing.
+    await t.tap(find.byKey(const Key('sendFileButton')));
+    await waitFor(t, find.byKey(const Key('cancelAction')));
+    expect(find.textContaining('names, amounts and notes'), findsOneWidget);
+    await t.tap(find.byKey(const Key('cancelAction')));
+    await t.pumpAndSettle();
+    expect(sent, isEmpty);
+    // Agreeing sends it once, and says so.
+    await t.tap(find.byKey(const Key('sendFileButton')));
+    await waitFor(t, find.byKey(const Key('confirmAction')));
+    await t.tap(find.byKey(const Key('confirmAction')));
+    await waitFor(t, find.textContaining('Thank you'));
+    expect(sent.single.name, 'from HK team.xlsx');
+    expect(find.byKey(const Key('sendFileButton')), findsNothing);
   });
 
   testWidgets('a Hysab Kytab backup (.db) gets a clear message, no crash', (

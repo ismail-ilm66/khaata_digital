@@ -45,6 +45,28 @@ class _OnboardingView extends StatefulWidget {
 class _OnboardingViewState extends State<_OnboardingView> {
   final _pages = PageController();
 
+  /// The welcome pages by name, for Analytics' new-user funnel (#196).
+  static const _names = ['promise', 'setup', 'extras'];
+
+  /// Furthest page seen, so Skip says where people left.
+  var _seen = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _step(0);
+  }
+
+  void _step(int page) {
+    if (page > _seen || page == 0) {
+      getIt<Telemetry>().event('onboarding_step', {
+        'step': page + 1,
+        'name': _names[page.clamp(0, _names.length - 1)],
+      });
+    }
+    if (page > _seen) _seen = page;
+  }
+
   @override
   void dispose() {
     _pages.dispose();
@@ -55,6 +77,7 @@ class _OnboardingViewState extends State<_OnboardingView> {
   Future<void> _finish({bool skipped = false}) async {
     getIt<Telemetry>().event('onboarding_done', {
       'how': skipped ? 'skipped' : 'finished',
+      'step': _seen + 1,
     });
     await context.read<OnboardingCubit>().finish();
     if (mounted) context.go(Routes.home);
@@ -102,7 +125,10 @@ class _OnboardingViewState extends State<_OnboardingView> {
               Expanded(
                 child: PageView(
                   controller: _pages,
-                  onPageChanged: context.read<OnboardingCubit>().goTo,
+                  onPageChanged: (page) {
+                    _step(page);
+                    context.read<OnboardingCubit>().goTo(page);
+                  },
                   children: const [_Promise(), _Setup(), _Extras()],
                 ),
               ),

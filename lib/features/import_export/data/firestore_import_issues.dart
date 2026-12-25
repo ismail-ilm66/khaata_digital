@@ -19,10 +19,11 @@ class FirestoreImportIssues implements ImportIssues {
   final SettingsRepository _settings;
 
   @override
-  Future<void> report(ImportIssue i) async {
+  Future<String?> report(ImportIssue i) async {
     try {
       // Kept on the phone at once and sent when it's online.
-      FirebaseFirestore.instance.collection('importIssues').add({
+      final ref = FirebaseFirestore.instance.collection('importIssues').doc();
+      ref.set({
         'problem': i.problem,
         'step': i.step,
         'reason': i.reason,
@@ -42,7 +43,10 @@ class FirestoreImportIssues implements ImportIssues {
         'country': await _settings.read(SettingKey.country),
         'createdAt': FieldValue.serverTimestamp(),
       }).ignore();
-    } catch (_) {}
+      return ref.id;
+    } catch (_) {
+      return null;
+    }
   }
 }
 
@@ -53,5 +57,8 @@ class RecordingImportIssues implements ImportIssues {
   final List<ImportIssue> sent = [];
 
   @override
-  Future<void> report(ImportIssue issue) async => sent.add(issue);
+  Future<String?> report(ImportIssue issue) async {
+    sent.add(issue);
+    return 'issue${sent.length}';
+  }
 }

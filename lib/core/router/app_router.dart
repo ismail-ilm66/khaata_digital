@@ -31,6 +31,7 @@ import '../../features/to_pay/presentation/to_pay_screen.dart';
 import '../../features/categories/presentation/categories_screen.dart';
 import '../../features/settings/presentation/about_screen.dart';
 import '../../features/settings/presentation/privacy_screen.dart';
+import '../../features/feedback/presentation/messages_screen.dart';
 
 /// Builds a fresh router.
 ///
@@ -125,6 +126,10 @@ GoRouter createRouter({String initialLocation = Routes.home}) {
       GoRoute(
         path: Routes.toPay,
         builder: (context, state) => const ToPayScreen(),
+      ),
+      GoRoute(
+        path: Routes.messages,
+        builder: (context, state) => const MessagesScreen(),
       ),
       GoRoute(
         path: Routes.backup,

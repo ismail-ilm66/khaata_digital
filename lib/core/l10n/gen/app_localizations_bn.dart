@@ -336,6 +336,12 @@ class AppLocalizationsBn extends AppLocalizations {
   String get addAccount => 'অ্যাকাউন্ট যোগ করুন';
 
   @override
+  String get accountsAsGrid => 'গ্রিডে দেখান';
+
+  @override
+  String get accountsAsRow => 'এক সারিতে দেখান';
+
+  @override
   String get newAccount => 'নতুন অ্যাকাউন্ট';
 
   @override
@@ -1212,6 +1218,10 @@ class AppLocalizationsBn extends AppLocalizations {
       'এটি একটি অ্যাপের ব্যাকআপ (.db), যা ইমপোর্ট করা যায় না। Hysab Kytab-এ More → Export → Export All খুলে একটি Excel ফাইল সেভ করুন, তারপর সেই ফাইলটি এখানে বাছুন।';
 
   @override
+  String get importEncrypted =>
+      'এই ফাইলটি পাসওয়ার্ড দিয়ে সুরক্ষিত। এটি Excel বা Google Sheets-এ খুলুন, পাসওয়ার্ড ছাড়া একটি কপি সেভ করুন, তারপর সেই কপিটি এখানে বেছে নিন।';
+
+  @override
   String get mapColumns => 'কলাম মিলিয়ে নিন';
 
   @override
@@ -1745,6 +1755,10 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get noAds =>
       'কখনো বিজ্ঞাপন নেই। আপনি নিজে ব্যাকআপ না নিলে আপনার ডেটা আপনার ফোনেই থাকে।';
+
+  @override
+  String get logosNotice =>
+      'ব্যাংক ও ওয়ালেটের লোগো তাদের মালিকদের এবং শুধু আপনার অ্যাকাউন্ট সহজে খুঁজে পেতে দেখানো হয়। খরচা এদের কারও সঙ্গে যুক্ত নয়। আপনি এদের কারও প্রতিনিধি হলে এবং লোগো সরাতে চাইলে আমাদের সঙ্গে যোগাযোগ করুন, আমরা সরিয়ে দেব।';
 
   @override
   String get whatsNew => 'নতুন কী আছে';
@@ -2620,7 +2634,8 @@ class AppLocalizationsBn extends AppLocalizations {
   String get feedbackEmail => 'বরং ইমেল করুন';
 
   @override
-  String get feedbackThanks => 'ধন্যবাদ! আমরা প্রতিটি বার্তা পড়ি।';
+  String get feedbackThanks =>
+      'ধন্যবাদ! আমাদের উত্তর আরও → আপনার বার্তা-তে দেখা যাবে।';
 
   @override
   String get feedbackQueued => 'সেভ হয়েছে। ইন্টারনেট এলে পাঠানো হবে।';
@@ -2629,7 +2644,121 @@ class AppLocalizationsBn extends AppLocalizations {
   String get feedbackFailed => 'পাঠানো যায়নি। আবার চেষ্টা করুন, বা ইমেল করুন।';
 
   @override
+  String get feedbackTooMany =>
+      'আপনি ইতিমধ্যে কয়েকটি বার্তা পাঠিয়েছেন। একটু পরে আবার চেষ্টা করুন।';
+
+  @override
+  String get feedbackDuplicate => 'আপনি এই বার্তাটি আগেই পাঠিয়েছেন।';
+
+  @override
+  String get yourMessages => 'আপনার বার্তা';
+
+  @override
+  String get yourMessagesHint => 'খরচা টিমের উত্তর';
+
+  @override
+  String get yourMessagesNew => 'টিম উত্তর দিয়েছে';
+
+  @override
+  String get kharchaTeam => 'খরচা টিম';
+
+  @override
+  String get teamReplied => 'খরচা টিম উত্তর দিয়েছে';
+
+  @override
+  String get messageUpdated => 'আপনার বার্তায় নতুন খবর আছে';
+
+  @override
+  String get openMessages => 'খুলুন';
+
+  @override
+  String get messageYou => 'আপনি';
+
+  @override
+  String get stepSent => 'পাঠানো হয়েছে';
+
+  @override
+  String get stepSeen => 'দেখা হয়েছে';
+
+  @override
+  String get stepReplied => 'উত্তর দেওয়া হয়েছে';
+
+  @override
+  String get stepFixed => 'ঠিক হয়েছে';
+
+  @override
+  String get stepAdded => 'যোগ হয়েছে';
+
+  @override
+  String get stepDone => 'সম্পন্ন';
+
+  @override
+  String get stepClosed => 'বন্ধ';
+
+  @override
+  String get replyAction => 'উত্তর দিন';
+
+  @override
+  String get replyHint => 'উত্তর লিখুন…';
+
+  @override
+  String get replyFull =>
+      'এই কথোপকথন পূর্ণ হয়েছে। মতামত পাঠান থেকে নতুন বার্তা পাঠান।';
+
+  @override
+  String get replyTooSoon =>
+      'আবার উত্তর দেওয়ার আগে কয়েক সেকেন্ড অপেক্ষা করুন।';
+
+  @override
+  String get replyRefused => 'আপনার উত্তর পাঠানো যায়নি।';
+
+  @override
+  String get noMessages => 'এখনও কোনো বার্তা নেই';
+
+  @override
+  String get noMessagesBody =>
+      'আরও → মতামত পাঠান থেকে আমাদের পরামর্শ বা সমস্যা পাঠান, আমাদের উত্তর এখানে দেখা যাবে।';
+
+  @override
   String feedbackSubject(String kind) {
     return 'Kharcha feedback: $kind';
   }
+
+  @override
+  String get sendFileTitle => 'ফাইলটি আমাদের পাঠান';
+
+  @override
+  String get sendFileBody =>
+      'যাতে আমরা দেখতে পারি কেন এটি ইমপোর্ট হয়নি এবং ঠিক করতে পারি। সিদ্ধান্ত আপনার; পাঠান না চাপা পর্যন্ত কিছু যায় না।';
+
+  @override
+  String get sendFileAction => 'পাঠান';
+
+  @override
+  String get sendFileConfirmTitle => 'ফাইলটি Kharcha টিমকে পাঠাবেন?';
+
+  @override
+  String get sendFileConfirmBody =>
+      'ফাইলে আপনার এন্ট্রি আছে: নাম, টাকার পরিমাণ ও নোট। শুধু Kharcha টিম এটি খুলতে পারে। আমরা এটি শুধু এই ইমপোর্ট ঠিক করতে ব্যবহার করি, এবং ঠিক হলে মুছে ফেলি। আগে মোছাতে চাইলে মতামত পাঠান থেকে আমাদের লিখুন।';
+
+  @override
+  String get sendFileConfirm => 'ফাইল পাঠান';
+
+  @override
+  String get sendFileSending => 'পাঠানো হচ্ছে…';
+
+  @override
+  String get sendFileSent =>
+      'পাঠানো হয়েছে। ধন্যবাদ, আমরা দেখে আপডেটে ঠিক করব।';
+
+  @override
+  String get sendFileQueued => 'আপনি অনলাইনে এলে পাঠানো হবে।';
+
+  @override
+  String get sendFileTooLarge =>
+      'ফাইলটি এখান থেকে পাঠানোর জন্য অনেক বড় (4 MB-এর বেশি)। এটি ইমেল করুন।';
+
+  @override
+  String get sendFileFailed =>
+      'পাঠানো যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।';
 }

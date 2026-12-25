@@ -1,6 +1,7 @@
 import 'ordered_accounts.dart';
 import '../../security/presentation/reveal_balances.dart';
 import '../../../core/widgets/pill_button.dart';
+import '../../../core/widgets/fit_end.dart';
 import '../../settings/presentation/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -48,6 +49,7 @@ class AccountsScreen extends StatelessWidget {
 Future<void> addAccount(BuildContext context) async {
   final choice = await showAppSheet<AccountPreset?>(
     context,
+    name: 'add_account',
     title: context.l10n.addAccount,
     builder: (context) => const _PresetGrid(),
   );
@@ -163,16 +165,19 @@ class _AccountsView extends StatelessWidget {
                             style: context.text.titleSmall,
                           ),
                         ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            for (final m in net.values)
-                              AmountText(
-                                m,
-                                masked: masked,
-                                style: context.text.titleMedium,
-                              ),
-                          ],
+                        FitEnd(
+                          fraction: 0.55,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              for (final m in net.values)
+                                AmountText(
+                                  m,
+                                  masked: masked,
+                                  style: context.text.titleMedium,
+                                ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
@@ -387,7 +392,7 @@ class _PresetGrid extends StatelessWidget {
       onTap: onTap,
       radius: 44,
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
           badge,
           const SizedBox(height: AppSpacing.s),
@@ -402,43 +407,62 @@ class _PresetGrid extends StatelessWidget {
     );
 
     final country = context.watch<CountryCubit>().state;
-    final grid = GridView.count(
-      shrinkWrap: true,
-      primary: false,
-      crossAxisCount: 3,
-      childAspectRatio: 1.05,
+    final cells = [
+      for (final p in AccountPresets.forCountry(country.code))
+        cell(
+          key: Key('preset-${p.key}'),
+          badge: AccountBadge(
+            type: p.type,
+            iconKey: p.key,
+            color: p.color,
+            size: 52,
+          ),
+          label: p.name,
+          onTap: () => Navigator.pop(context, p),
+        ),
+      cell(
+        key: const Key('preset-person'),
+        badge: TintedBadge(icon: AppIcons.people.filled, size: 52),
+        label: context.l10n.person,
+        onTap: () => Navigator.pop(context, person),
+      ),
+      cell(
+        key: const Key('preset-custom'),
+        badge: const TintedBadge(icon: AppIcons.plus, size: 52),
+        label: context.l10n.custom,
+        onTap: () => Navigator.pop(context, custom),
+      ),
+    ];
+    // Rows of three that grow with their content: a fixed cell height
+    // clipped icons and labels at large text (#195).
+    final grid = Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.l,
         0,
         AppSpacing.l,
         AppSpacing.xl,
       ),
-      children: [
-        for (final p in AccountPresets.forCountry(country.code))
-          cell(
-            key: Key('preset-${p.key}'),
-            badge: AccountBadge(
-              type: p.type,
-              iconKey: p.key,
-              color: p.color,
-              size: 52,
+      child: Column(
+        children: [
+          for (var i = 0; i < cells.length; i += 3)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var k = i; k < i + 3; k++)
+                  Expanded(
+                    child: k < cells.length
+                        ? Padding(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppSpacing.m,
+                            ),
+                            child: cells[k],
+                          )
+                        : const SizedBox.shrink(),
+                  ),
+              ],
             ),
-            label: p.name,
-            onTap: () => Navigator.pop(context, p),
-          ),
-        cell(
-          key: const Key('preset-person'),
-          badge: TintedBadge(icon: AppIcons.people.filled, size: 52),
-          label: context.l10n.person,
-          onTap: () => Navigator.pop(context, person),
-        ),
-        cell(
-          key: const Key('preset-custom'),
-          badge: const TintedBadge(icon: AppIcons.plus, size: 52),
-          label: context.l10n.custom,
-          onTap: () => Navigator.pop(context, custom),
-        ),
-      ],
+        ],
+      ),
     );
     // Which country's banks: tap to switch (saved as the country).
     return SingleChildScrollView(

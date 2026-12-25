@@ -34,6 +34,7 @@ Future<void> offerBiometrics(BuildContext context) async {
   final name = biometricName(context, kind);
   final yes = await showAppSheet<bool>(
     context,
+    name: 'biometric_offer',
     title: l.offerBiometricTitle(name),
     builder: (sheet) => Padding(
       padding: const EdgeInsets.fromLTRB(

@@ -66,6 +66,22 @@ class AboutScreen extends StatelessWidget {
                   ),
                 ],
               ),
+              // Bank logos are borrowed, and go if a bank asks (#199).
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xs,
+                  AppSpacing.m,
+                  AppSpacing.xs,
+                  0,
+                ),
+                child: Text(
+                  l.logosNotice,
+                  key: const Key('logosNotice'),
+                  style: context.text.bodySmall!.copyWith(
+                    color: context.colors.inkMuted,
+                  ),
+                ),
+              ),
               const SizedBox(height: AppSpacing.xl),
               Section(
                 title: l.whatsNew,

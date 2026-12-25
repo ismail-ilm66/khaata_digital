@@ -19,10 +19,15 @@ import 'package:khaata_digital/core/db/app_database.dart' as _i577;
 import 'package:khaata_digital/core/di/database_module.dart' as _i503;
 import 'package:khaata_digital/core/files/file_gateway.dart' as _i635;
 import 'package:khaata_digital/core/telemetry/telemetry.dart' as _i943;
+import 'package:khaata_digital/core/telemetry/usage_profile.dart' as _i41;
 import 'package:khaata_digital/core/update/app_update.dart' as _i948;
 import 'package:khaata_digital/features/accounts/data/accounts_repository_impl.dart'
     as _i546;
+import 'package:khaata_digital/features/accounts/data/firestore_logo_switch.dart'
+    as _i445;
 import 'package:khaata_digital/features/accounts/domain/account.dart' as _i720;
+import 'package:khaata_digital/features/accounts/domain/account_logos.dart'
+    as _i50;
 import 'package:khaata_digital/features/accounts/presentation/account_form_cubit.dart'
     as _i698;
 import 'package:khaata_digital/features/accounts/presentation/accounts_bloc.dart'
@@ -58,10 +63,16 @@ import 'package:khaata_digital/features/feedback/data/firebase_inbox.dart'
 import 'package:khaata_digital/features/feedback/data/firestore_feedback.dart'
     as _i357;
 import 'package:khaata_digital/features/feedback/domain/feedback.dart' as _i127;
+import 'package:khaata_digital/features/feedback/domain/feedback_thread.dart'
+    as _i160;
+import 'package:khaata_digital/features/feedback/presentation/feedback_threads_cubit.dart'
+    as _i239;
 import 'package:khaata_digital/features/home/presentation/home_cubit.dart'
     as _i24;
 import 'package:khaata_digital/features/import_export/data/export_service.dart'
     as _i644;
+import 'package:khaata_digital/features/import_export/data/firestore_import_files.dart'
+    as _i602;
 import 'package:khaata_digital/features/import_export/data/firestore_import_issues.dart'
     as _i321;
 import 'package:khaata_digital/features/import_export/data/import_service.dart'
@@ -161,6 +172,14 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i420.MemoryFeedbackInbox(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i819.ImportFiles>(
+      () => _i602.RecordingImportFiles(),
+      registerFor: {_test},
+    );
+    gh.lazySingleton<_i160.FeedbackThreads>(
+      () => _i357.FakeFeedbackThreads(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i819.ImportIssues>(
       () => _i321.RecordingImportIssues(),
       registerFor: {_test},
@@ -171,6 +190,10 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i948.AppUpdate>(
       () => _i948.NoAppUpdate(),
+      registerFor: {_test},
+    );
+    gh.lazySingleton<_i50.LogoSwitch>(
+      () => _i445.FixedLogoSwitch(),
       registerFor: {_test},
     );
     gh.lazySingleton<_i115.AppStore>(
@@ -206,12 +229,20 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i511.ImportService>(
       () => _i511.ImportService(gh<_i577.AppDatabase>()),
     );
+    gh.lazySingleton<_i50.LogoSwitch>(
+      () => _i445.FirestoreLogoSwitch(),
+      registerFor: {_prod},
+    );
     gh.lazySingleton<_i234.DeviceAuth>(
       () => _i36.LocalDeviceAuth(),
       registerFor: {_prod},
     );
     gh.lazySingleton<_i635.FileGateway>(
       () => _i635.SystemFileGateway(),
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i160.FeedbackThreads>(
+      () => _i357.FirestoreFeedbackThreads(),
       registerFor: {_prod},
     );
     gh.lazySingleton<_i115.AppStore>(
@@ -252,6 +283,21 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i357.FirestoreFeedback(),
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i109.SettingsRepository>(
+      () => _i744.SettingsRepositoryImpl(
+        gh<_i577.AppDatabase>(),
+        telemetry: gh<_i943.Telemetry>(),
+      ),
+    );
+    gh.lazySingleton<_i795.HideBalanceCubit>(
+      () => _i795.HideBalanceCubit(gh<_i109.SettingsRepository>()),
+    );
+    gh.lazySingleton<_i397.AppStart>(
+      () => _i397.AppStart(
+        gh<_i109.SettingsRepository>(),
+        gh<_i577.AppDatabase>(),
+      ),
+    );
     gh.lazySingleton<_i756.Diagnostics>(
       () => _i756.Diagnostics(
         gh<_i122.BackupService>(),
@@ -260,8 +306,40 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i943.Telemetry>(),
       ),
     );
-    gh.lazySingleton<_i109.SettingsRepository>(
-      () => _i744.SettingsRepositoryImpl(gh<_i577.AppDatabase>()),
+    gh.lazySingleton<_i746.AutoBackup>(
+      () => _i746.AutoBackup(
+        gh<_i122.BackupService>(),
+        gh<_i597.CloudBackupStore>(),
+        gh<_i109.SettingsRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i115.RatingPrompt>(
+      () => _i115.RatingPrompt(
+        gh<_i577.AppDatabase>(),
+        gh<_i109.SettingsRepository>(),
+      ),
+    );
+    gh.factory<_i102.BackupBloc>(
+      () => _i102.BackupBloc(
+        gh<_i122.BackupService>(),
+        gh<_i597.CloudBackupStore>(),
+        gh<_i109.SettingsRepository>(),
+        gh<_i635.FileGateway>(),
+      ),
+    );
+    gh.lazySingleton<_i239.FeedbackThreadsCubit>(
+      () => _i239.FeedbackThreadsCubit(
+        gh<_i109.SettingsRepository>(),
+        gh<_i160.FeedbackThreads>(),
+        gh<_i943.Telemetry>(),
+      ),
+    );
+    gh.lazySingleton<_i41.UsageProfile>(
+      () => _i41.UsageProfile(
+        gh<_i577.AppDatabase>(),
+        gh<_i109.SettingsRepository>(),
+        gh<_i943.Telemetry>(),
+      ),
     );
     gh.lazySingleton<_i246.LockCubit>(
       () => _i246.LockCubit(
@@ -296,6 +374,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i795.NetWorthLoansCubit>(
       () => _i795.NetWorthLoansCubit(gh<_i109.SettingsRepository>()),
     );
+    gh.lazySingleton<_i795.HomeAccountsGridCubit>(
+      () => _i795.HomeAccountsGridCubit(gh<_i109.SettingsRepository>()),
+    );
     gh.lazySingleton<_i260.PeopleRepository>(
       () => _i733.PeopleRepositoryImpl(
         gh<_i577.AppDatabase>(),
@@ -319,6 +400,10 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i163.FlutterLocalNotificationsPlugin>(),
         gh<_i109.SettingsRepository>(),
       ),
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i819.ImportFiles>(
+      () => _i602.FirestoreImportFiles(gh<_i756.Diagnostics>()),
       registerFor: {_prod},
     );
     gh.factory<_i589.BudgetsBloc>(
@@ -345,13 +430,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i457.DailyReminderCubit>(
       () => _i457.DailyReminderCubit(gh<_i394.DailyReminders>()),
     );
-    gh.lazySingleton<_i795.HideBalanceCubit>(
-      () => _i795.HideBalanceCubit(gh<_i109.SettingsRepository>()),
-    );
-    gh.lazySingleton<_i397.AppStart>(
-      () => _i397.AppStart(
-        gh<_i109.SettingsRepository>(),
-        gh<_i577.AppDatabase>(),
+    gh.factory<_i178.ImportBloc>(
+      () => _i178.ImportBloc(
+        gh<_i511.ImportService>(),
+        gh<_i122.BackupService>(),
+        gh<_i795.CurrencyCubit>(),
+        gh<_i720.AccountsRepository>(),
+        gh<_i819.ImportIssues>(),
+        gh<_i819.ImportFiles>(),
       ),
     );
     gh.factory<_i395.AccountPersonConverter>(
@@ -374,31 +460,10 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i795.CurrencyCubit>(),
       ),
     );
-    gh.lazySingleton<_i746.AutoBackup>(
-      () => _i746.AutoBackup(
-        gh<_i122.BackupService>(),
-        gh<_i597.CloudBackupStore>(),
-        gh<_i109.SettingsRepository>(),
-      ),
-    );
     gh.factory<_i693.AccountsBloc>(
       () => _i693.AccountsBloc(
         gh<_i720.AccountsRepository>(),
         gh<_i260.PeopleRepository>(),
-      ),
-    );
-    gh.lazySingleton<_i115.RatingPrompt>(
-      () => _i115.RatingPrompt(
-        gh<_i577.AppDatabase>(),
-        gh<_i109.SettingsRepository>(),
-      ),
-    );
-    gh.factory<_i102.BackupBloc>(
-      () => _i102.BackupBloc(
-        gh<_i122.BackupService>(),
-        gh<_i597.CloudBackupStore>(),
-        gh<_i109.SettingsRepository>(),
-        gh<_i635.FileGateway>(),
       ),
     );
     gh.factory<_i276.CategoriesCubit>(
@@ -410,28 +475,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i795.CurrencyCubit>(),
       ),
     );
-    gh.factory<_i178.ImportBloc>(
-      () => _i178.ImportBloc(
-        gh<_i511.ImportService>(),
-        gh<_i122.BackupService>(),
-        gh<_i795.CurrencyCubit>(),
-        gh<_i720.AccountsRepository>(),
-        gh<_i819.ImportIssues>(),
-      ),
-    );
     gh.factory<_i556.ReportsBloc>(
       () => _i556.ReportsBloc(
         gh<_i318.ReportsRepository>(),
         gh<_i795.BudgetCycleCubit>(),
         gh<_i795.CurrencyCubit>(),
-      ),
-    );
-    gh.factory<_i109.OnboardingCubit>(
-      () => _i109.OnboardingCubit(
-        gh<_i795.CurrencyCubit>(),
-        gh<_i795.BudgetCycleCubit>(),
-        gh<_i720.AccountsRepository>(),
-        gh<_i397.AppStart>(),
       ),
     );
     gh.lazySingleton<_i825.AppRefresh>(
@@ -446,8 +494,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i795.CountryCubit>(),
         gh<_i795.AccountsByUseCubit>(),
         gh<_i795.NetWorthLoansCubit>(),
+        gh<_i795.HomeAccountsGridCubit>(),
         gh<_i295.RecurringRepository>(),
         gh<_i295.ReminderScheduler>(),
+      ),
+    );
+    gh.factory<_i109.OnboardingCubit>(
+      () => _i109.OnboardingCubit(
+        gh<_i795.CurrencyCubit>(),
+        gh<_i795.BudgetCycleCubit>(),
+        gh<_i720.AccountsRepository>(),
+        gh<_i397.AppStart>(),
       ),
     );
     gh.factory<_i595.TransactionFormBloc>(

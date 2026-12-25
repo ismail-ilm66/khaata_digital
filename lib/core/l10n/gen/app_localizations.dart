@@ -710,6 +710,18 @@ abstract class AppLocalizations {
   /// **'Add account'**
   String get addAccount;
 
+  /// No description provided for @accountsAsGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as a grid'**
+  String get accountsAsGrid;
+
+  /// No description provided for @accountsAsRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in a row'**
+  String get accountsAsRow;
+
   /// No description provided for @newAccount.
   ///
   /// In en, this message translates to:
@@ -2264,6 +2276,12 @@ abstract class AppLocalizations {
   /// **'This is an app backup (.db), which can\'t be imported. In Hysab Kytab, open More → Export → Export All to save an Excel file, then choose that file here.'**
   String get importBackupFile;
 
+  /// No description provided for @importEncrypted.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is password-protected. Open it in Excel or Google Sheets, save a copy without the password, then choose that copy here.'**
+  String get importEncrypted;
+
   /// No description provided for @mapColumns.
   ///
   /// In en, this message translates to:
@@ -3145,6 +3163,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No ads, ever. Your data stays on your phone unless you back it up.'**
   String get noAds;
+
+  /// No description provided for @logosNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank and wallet logos belong to their owners and are used only to help you find your accounts. Kharcha isn\'t affiliated with any of them. If you represent one and would like its logo removed, contact us and we\'ll take it down.'**
+  String get logosNotice;
 
   /// No description provided for @whatsNew.
   ///
@@ -4445,7 +4469,7 @@ abstract class AppLocalizations {
   /// No description provided for @feedbackThanks.
   ///
   /// In en, this message translates to:
-  /// **'Thanks! We read every message.'**
+  /// **'Thanks! Our reply will show in More → Your messages.'**
   String get feedbackThanks;
 
   /// No description provided for @feedbackQueued.
@@ -4460,11 +4484,221 @@ abstract class AppLocalizations {
   /// **'Couldn\'t send it. Try again, or email us.'**
   String get feedbackFailed;
 
+  /// No description provided for @feedbackTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve sent a few messages already. Please try again a little later.'**
+  String get feedbackTooMany;
+
+  /// No description provided for @feedbackDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve already sent this message.'**
+  String get feedbackDuplicate;
+
+  /// No description provided for @yourMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Your messages'**
+  String get yourMessages;
+
+  /// No description provided for @yourMessagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Replies from the Kharcha team'**
+  String get yourMessagesHint;
+
+  /// No description provided for @yourMessagesNew.
+  ///
+  /// In en, this message translates to:
+  /// **'The team replied'**
+  String get yourMessagesNew;
+
+  /// No description provided for @kharchaTeam.
+  ///
+  /// In en, this message translates to:
+  /// **'Kharcha team'**
+  String get kharchaTeam;
+
+  /// No description provided for @teamReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'The Kharcha team replied'**
+  String get teamReplied;
+
+  /// No description provided for @messageUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'There\'s an update on your message'**
+  String get messageUpdated;
+
+  /// No description provided for @openMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get openMessages;
+
+  /// No description provided for @messageYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get messageYou;
+
+  /// No description provided for @stepSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get stepSent;
+
+  /// No description provided for @stepSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen'**
+  String get stepSeen;
+
+  /// No description provided for @stepReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Replied'**
+  String get stepReplied;
+
+  /// No description provided for @stepFixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed'**
+  String get stepFixed;
+
+  /// No description provided for @stepAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get stepAdded;
+
+  /// No description provided for @stepDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get stepDone;
+
+  /// No description provided for @stepClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get stepClosed;
+
+  /// No description provided for @replyAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get replyAction;
+
+  /// No description provided for @replyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a reply…'**
+  String get replyHint;
+
+  /// No description provided for @replyFull.
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation is full. Send a new message from Send feedback.'**
+  String get replyFull;
+
+  /// No description provided for @replyTooSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait a few seconds before replying again.'**
+  String get replyTooSoon;
+
+  /// No description provided for @replyRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send your reply.'**
+  String get replyRefused;
+
+  /// No description provided for @noMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet'**
+  String get noMessages;
+
+  /// No description provided for @noMessagesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Send us an idea or a problem from More → Send feedback, and our replies will show here.'**
+  String get noMessagesBody;
+
   /// No description provided for @feedbackSubject.
   ///
   /// In en, this message translates to:
   /// **'Kharcha feedback: {kind}'**
   String feedbackSubject(String kind);
+
+  /// No description provided for @sendFileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send us this file'**
+  String get sendFileTitle;
+
+  /// No description provided for @sendFileBody.
+  ///
+  /// In en, this message translates to:
+  /// **'So we can see why it didn\'t import and fix it. Only you decide; nothing is sent unless you tap Send.'**
+  String get sendFileBody;
+
+  /// No description provided for @sendFileAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get sendFileAction;
+
+  /// No description provided for @sendFileConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Send this file to the Kharcha team?'**
+  String get sendFileConfirmTitle;
+
+  /// No description provided for @sendFileConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The file has your entries: names, amounts and notes. Only the Kharcha team can open it. We use it only to fix this import, and delete it once it\'s fixed. To have it deleted sooner, write to us from Send feedback.'**
+  String get sendFileConfirmBody;
+
+  /// No description provided for @sendFileConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Send file'**
+  String get sendFileConfirm;
+
+  /// No description provided for @sendFileSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get sendFileSending;
+
+  /// No description provided for @sendFileSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent. Thank you, we\'ll look at it and fix it in an update.'**
+  String get sendFileSent;
+
+  /// No description provided for @sendFileQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be sent when you\'re online.'**
+  String get sendFileQueued;
+
+  /// No description provided for @sendFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is too big to send here (over 4 MB). Email it to us instead.'**
+  String get sendFileTooLarge;
+
+  /// No description provided for @sendFileFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t send it. Check your internet and try again.'**
+  String get sendFileFailed;
 }
 
 class _AppLocalizationsDelegate

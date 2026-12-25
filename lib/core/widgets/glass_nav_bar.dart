@@ -9,11 +9,18 @@ import '../feedback/haptics.dart';
 
 @immutable
 class GlassNavItem {
-  const GlassNavItem({required this.icon, required this.label});
+  const GlassNavItem({
+    required this.icon,
+    required this.label,
+    this.dot = false,
+  });
 
   /// Regular weight at rest, filled when selected.
   final AppIcon icon;
   final String label;
+
+  /// A red dot on the icon: something new inside (e.g. a reply, #197).
+  final bool dot;
 }
 
 /// A floating frosted-glass tab bar with a raised primary action in the
@@ -154,10 +161,31 @@ class _NavTab extends StatelessWidget {
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(15),
                 ),
-                child: Icon(
-                  selected ? item.icon.filled : item.icon.regular,
-                  size: 22,
-                  color: selected ? c.brand : c.inkMuted,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(
+                      selected ? item.icon.filled : item.icon.regular,
+                      size: 22,
+                      color: selected ? c.brand : c.inkMuted,
+                    ),
+                    if (item.dot)
+                      PositionedDirectional(
+                        top: 3,
+                        end: selected ? 12 : 4,
+                        child: Container(
+                          key: Key('navDot-${item.label}'),
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: c.danger,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: c.surface, width: 1.5),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
               const SizedBox(height: 3),

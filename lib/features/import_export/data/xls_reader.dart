@@ -7,6 +7,10 @@ import 'dart:typed_data';
 /// (RK, MULRK, NUMBER), formula results and booleans. Formatting, merged
 /// cells and charts are ignored.
 abstract final class XlsReader {
+  /// [FormatException.message] for a password-protected Office file:
+  /// Excel stores an encrypted `.xlsx` in this same container (#198).
+  static const encrypted = 'encrypted';
+
   static const _magic = [0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1];
 
   /// True when [bytes] start with the Compound File signature.
@@ -29,6 +33,11 @@ abstract final class XlsReader {
         _CompoundFile(data).stream('Workbook') ??
         _CompoundFile(data).stream('Book');
     if (stream == null) {
+      final file = _CompoundFile(data);
+      if (file.stream('EncryptionInfo') != null ||
+          file.stream('EncryptedPackage') != null) {
+        throw const FormatException(encrypted);
+      }
       throw const FormatException('No workbook inside this .xls file');
     }
     return _Biff8(stream).sheets();

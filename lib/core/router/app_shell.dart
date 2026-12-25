@@ -10,6 +10,11 @@ import '../../features/transactions/presentation/form/entry_editor_screen.dart';
 import '../theme/context_x.dart';
 import '../widgets/app_icons.dart';
 import '../widgets/glass_nav_bar.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../features/feedback/presentation/feedback_threads_cubit.dart';
+import 'routes.dart';
+import '../widgets/feedback.dart';
+import 'dart:async';
 
 /// Tab shell: Home · Transactions · (+) · Reports · More.
 ///
@@ -20,6 +25,21 @@ class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.shell});
 
   final StatefulNavigationShell shell;
+
+  void _announce(BuildContext context, FeedbackThreadsState state) {
+    final cubit = context.read<FeedbackThreadsCubit>();
+    final router = GoRouter.of(context);
+    final reply = state.news!;
+    unawaited(cubit.announced());
+    // Already reading them.
+    if (router.state.uri.path == Routes.messages) return;
+    final l10n = context.l10n;
+    ScaffoldMessenger.of(context).toastWithAction(
+      message: reply ? l10n.teamReplied : l10n.messageUpdated,
+      label: l10n.openMessages,
+      onPressed: () => router.push(Routes.messages),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +70,13 @@ class AppShell extends StatelessWidget {
             const NavigationNotification(canHandlePop: true).dispatch(context);
             return true;
           },
-          child: GlassNavBarScope(child: shell),
+          // A reply from the team, once, when the app opens or comes
+          // back (#197).
+          child: BlocListener<FeedbackThreadsCubit, FeedbackThreadsState>(
+            listenWhen: (_, now) => now.news != null,
+            listener: _announce,
+            child: GlassNavBarScope(child: shell),
+          ),
         ),
         bottomNavigationBar: GlassNavBar(
           selectedIndex: shell.currentIndex,
@@ -67,7 +93,13 @@ class AppShell extends StatelessWidget {
               label: l10n.navTransactions,
             ),
             GlassNavItem(icon: AppIcons.reports, label: l10n.navReports),
-            GlassNavItem(icon: AppIcons.more, label: l10n.navMore),
+            GlassNavItem(
+              icon: AppIcons.more,
+              label: l10n.navMore,
+              dot: context.select(
+                (FeedbackThreadsCubit c) => c.state.unread > 0,
+              ),
+            ),
           ],
         ),
       ),

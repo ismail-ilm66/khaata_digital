@@ -1,17 +1,32 @@
 rules_version = '2';
 
-// Send feedback (DECISIONS #182): anyone may add a well-formed message.
+// Send feedback (DECISIONS #182): anyone may add a well-formed message,
+// read it back by its id and reply to it (#197; docs/feedback-replies.md).
 // Import issues (#189) likewise; the apps list (#191) is public to read.
 // Only the admins below, signed in with Google (#184), may read it, mark
 // it done or delete it. Everything else is closed.
 service cloud.firestore {
   match /databases/{database}/documents {
     match /feedback/{id} {
-      allow create: if isFeedback(request.resource.data);
-      allow read, delete: if isAdmin();
-      allow update: if isAdmin()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done'])
-        && request.resource.data.done is bool;
+      // Replies (#197): the phone that sent a message keeps its random id
+      // and may read it by id; nobody but an admin can list.
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create: if isFeedback(request.resource.data)
+        && !isBlocked(request.resource.data.get('sender', ''));
+      allow delete: if isAdmin();
+      allow update: if isAdminUpdate() || isUserReplyCount(id);
+
+      match /messages/{mid} {
+        allow read: if true;
+        allow create: if isTeamMessage() || isUserReply(id, mid);
+        allow delete: if isAdmin();
+      }
+    }
+
+    // Senders who may not write (#197): admins only.
+    match /blocked/{sender} {
+      allow read, write: if isAdmin();
     }
 
     // Why an import didn't fully work (#189): the file's shape only.
@@ -23,7 +38,37 @@ service cloud.firestore {
         && request.resource.data.done is bool;
     }
 
+    // A file the user agreed to send (DECISIONS #200): its details here,
+    // its bytes in chunks of at most 900 KiB, all added in one batch.
+    // Nothing can be added to it later; only the admins read or delete.
+    match /importFiles/{id} {
+      allow create: if isImportFile(request.resource.data);
+      allow read, delete: if isAdmin();
+
+      match /chunks/{i} {
+        allow create: if !exists(/databases/$(database)/documents/importFiles/$(id))
+          && existsAfter(/databases/$(database)/documents/importFiles/$(id))
+          && request.resource.data.keys().hasOnly(['i', 'data'])
+          && request.resource.data.i is int
+          && request.resource.data.i >= 0
+          && request.resource.data.i < getAfter(/databases/$(database)/documents/importFiles/$(id)).data.chunks
+          && i == string(request.resource.data.i)
+          && request.resource.data.data is bytes
+          && request.resource.data.data.size() <= 921600;
+        allow read, delete: if isAdmin();
+      }
+    }
+
     // The team's other apps, listed on More (#191): public, admins edit.
+    // Bank logos taken down (DECISIONS #199): { hidden: [preset keys] }.
+    match /config/logos {
+      allow read: if true;
+      allow write: if isAdmin()
+        && request.resource.data.keys().hasOnly(['hidden'])
+        && request.resource.data.hidden is list
+        && request.resource.data.hidden.size() <= 300;
+    }
+
     match /apps/{id} {
       allow read: if true;
       allow create, update: if isAdmin() && isPromotedApp(request.resource.data);
@@ -43,7 +88,9 @@ service cloud.firestore {
 
     function isFeedback(d) {
       return d.keys().hasOnly(['kind', 'text', 'contact', 'appVersion',
-                               'system', 'language', 'country', 'createdAt'])
+                               'system', 'language', 'country', 'createdAt',
+                               'sender'])
+        && d.get('sender', '') is string && d.get('sender', '').size() <= 40
         && d.keys().hasAll(['kind', 'text', 'createdAt'])
         && d.kind in ['idea', 'problem', 'other']
         && d.text is string && d.text.size() > 0 && d.text.size() <= 2000
@@ -90,6 +137,74 @@ service cloud.firestore {
         && d.get('header', []) is list && d.get('header', []).size() <= 30
         && count(d, 'headerRow') && count(d, 'rows') && count(d, 'records')
         && count(d, 'unreadable') && count(d, 'unpaired')
+        && d.createdAt == request.time;
+    }
+
+    // ---- Replies (#197) ----
+
+    function isBlocked(sender) {
+      return sender != ''
+        && exists(/databases/$(database)/documents/blocked/$(sender));
+    }
+
+    function isImportFile(d) {
+      return d.keys().hasOnly(['name', 'extension', 'size', 'chunks', 'issueId',
+          'format', 'appVersion', 'createdAt'])
+        && d.name is string && d.name.size() <= 120
+        && d.extension is string && d.extension.size() <= 10
+        && d.size is int && d.size > 0 && d.size <= 4194304
+        && d.chunks is int && d.chunks >= 1 && d.chunks <= 5
+        && d.issueId is string && d.issueId.size() <= 40
+        && d.format is string && d.format.size() <= 20
+        && d.appVersion is string && d.appVersion.size() <= 40
+        && d.createdAt == request.time;
+    }
+
+    function isAdminUpdate() {
+      return isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['done', 'resolution', 'status', 'seenAt', 'lastTeamAt', 'teamCount'])
+        && request.resource.data.get('done', false) is bool
+        && request.resource.data.get('resolution', 'fixed') in ['fixed', 'added', 'closed']
+        && request.resource.data.get('status', 'seen') in ['seen', 'replied'];
+    }
+
+    // The parent half of a user's reply: the count goes up by one (at
+    // most 20), at least 15 seconds after their last, and the reply with
+    // that number is written in the same batch.
+    function isUserReplyCount(id) {
+      let before = resource.data;
+      let after = request.resource.data;
+      let n = before.get('userCount', 0) + 1;
+      return after.diff(before).affectedKeys().hasOnly(['userCount', 'lastUserAt'])
+        && after.userCount == n
+        && n <= 20
+        && after.lastUserAt == request.time
+        && request.time > before.get('lastUserAt', before.createdAt) + duration.value(15, 's')
+        && !isBlocked(before.get('sender', ''))
+        && existsAfter(/databases/$(database)/documents/feedback/$(id)/messages/$('u' + string(n)));
+    }
+
+    // The message half: numbered after the parent's new count.
+    function isUserReply(id, mid) {
+      let path = /databases/$(database)/documents/feedback/$(id);
+      let before = get(path).data;
+      let after = getAfter(path).data;
+      let d = request.resource.data;
+      return after.get('userCount', 0) == before.get('userCount', 0) + 1
+        && mid == 'u' + string(after.userCount)
+        && d.keys().hasOnly(['from', 'text', 'createdAt'])
+        && d.from == 'user'
+        && d.text is string && d.text.size() > 0 && d.text.size() <= 1000
+        && d.createdAt == request.time;
+    }
+
+    function isTeamMessage() {
+      let d = request.resource.data;
+      return isAdmin()
+        && d.keys().hasOnly(['from', 'text', 'createdAt'])
+        && d.from == 'team'
+        && d.text is string && d.text.size() > 0 && d.text.size() <= 2000
         && d.createdAt == request.time;
     }
   }

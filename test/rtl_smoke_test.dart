@@ -96,6 +96,7 @@ void main() {
     Routes.person(personId): () => null,
     Routes.recurring: () => null,
     Routes.toPay: () => null,
+    Routes.messages: () => null,
     Routes.addEntry: () => null,
     Routes.editEntry(entryId): () => null,
     Routes.backup: () => null,

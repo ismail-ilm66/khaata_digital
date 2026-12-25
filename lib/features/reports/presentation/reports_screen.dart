@@ -26,6 +26,7 @@ import '../../transactions/presentation/list/filter_bar.dart';
 import '../domain/report.dart';
 import 'report_charts.dart';
 import 'reports_bloc.dart';
+import '../../../core/telemetry/telemetry.dart';
 
 /// Reports tab (spec 3.2 #8): the same period card as Transactions — the
 /// name opens Day / Week / Month / Year / All time / a custom range — with
@@ -96,6 +97,7 @@ class _ReportsViewState extends State<_ReportsView> {
       ],
     );
     if (pick == null || !mounted) return;
+    _report('period', pick.name);
     if (pick == _Pick.custom) return _chooseCustom(q);
     bloc.add(
       PeriodKindChanged(switch (pick) {
@@ -200,12 +202,16 @@ class _ReportsViewState extends State<_ReportsView> {
               label: _periodLabel(state),
               onLabelTap: () => _choosePeriod(q),
               onPrevious: q.period.canStep
-                  ? () =>
-                        context.read<ReportsBloc>().add(const PeriodStepped(-1))
+                  ? () {
+                      _report('step', 'back');
+                      context.read<ReportsBloc>().add(const PeriodStepped(-1));
+                    }
                   : null,
               onNext: q.period.canStep
-                  ? () =>
-                        context.read<ReportsBloc>().add(const PeriodStepped(1))
+                  ? () {
+                      _report('step', 'forward');
+                      context.read<ReportsBloc>().add(const PeriodStepped(1));
+                    }
                   : null,
               spent: data?.expense,
               income: data?.income,
@@ -251,7 +257,10 @@ class _ReportsViewState extends State<_ReportsView> {
                     onTap: () async {
                       final bloc = context.read<ReportsBloc>();
                       final next = await pickMoreFilters(context, q.filters);
-                      if (next != null) bloc.add(ReportFiltersChanged(next));
+                      if (next != null) {
+                        _report('filters', 'changed');
+                        bloc.add(ReportFiltersChanged(next));
+                      }
                     },
                   ),
                   const SizedBox(width: AppSpacing.s),
@@ -259,14 +268,20 @@ class _ReportsViewState extends State<_ReportsView> {
                     key: const Key('showSpending'),
                     label: l.kindSpending,
                     selected: !_income,
-                    onTap: () => setState(() => _income = false),
+                    onTap: () {
+                      _report('show', 'spending');
+                      setState(() => _income = false);
+                    },
                   ),
                   const SizedBox(width: AppSpacing.s),
                   PillButton(
                     key: const Key('showIncome'),
                     label: l.typeIncome,
                     selected: _income,
-                    onTap: () => setState(() => _income = true),
+                    onTap: () {
+                      _report('show', 'income');
+                      setState(() => _income = true);
+                    },
                   ),
                 ],
               ),
@@ -306,7 +321,10 @@ class _ReportsViewState extends State<_ReportsView> {
                     slices: _income ? data.earning : data.spending,
                     total: _income ? data.income : data.expense,
                     noCategoryLabel: l.noCategory,
-                    onCategoryTap: (c) => _drillDown(state, c),
+                    onCategoryTap: (c) {
+                      _report('open', 'category');
+                      _drillDown(state, c);
+                    },
                   ),
                 ),
                 if (data.flow.length > 1) ...[
@@ -457,3 +475,8 @@ class _WriteOffLines extends StatelessWidget {
     );
   }
 }
+
+/// How Reports is used (#196): `report_used` with what was done
+/// ("period", "step", "filters", "show") and to what.
+void _report(String action, String value) =>
+    getIt<Telemetry>().event('report_used', {'action': action, 'value': value});

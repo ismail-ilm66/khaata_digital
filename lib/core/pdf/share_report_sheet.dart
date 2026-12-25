@@ -51,28 +51,38 @@ abstract interface class ShareReport {
 
 /// Share report: pick a period (and, for a person, optionally put your
 /// name on it), then share or save [report] as a PDF.
+/// [initial]: the period to start on (an account's page: the month it
+/// shows, #193); all time without one.
 Future<void> showShareReportSheet(
   BuildContext context,
-  ShareReport report,
-) async {
+  ShareReport report, {
+  DateRange? initial,
+}) async {
   final name = report.asksName
       ? await getIt<SettingsRepository>().read(SettingKey.reportName)
       : '';
   if (!context.mounted) return;
   await showAppSheet<void>(
     context,
+    name: 'share_statement',
     title: context.l10n.shareReport,
-    builder: (_) => _ShareReportSheet(report: report, name: name),
+    builder: (_) =>
+        _ShareReportSheet(report: report, name: name, initial: initial),
   );
 }
 
 enum _Period { all, week, month, lastMonth, last3Months, year, custom }
 
 class _ShareReportSheet extends StatefulWidget {
-  const _ShareReportSheet({required this.report, required this.name});
+  const _ShareReportSheet({
+    required this.report,
+    required this.name,
+    this.initial,
+  });
 
   final ShareReport report;
   final String name;
+  final DateRange? initial;
 
   @override
   State<_ShareReportSheet> createState() => _ShareReportSheetState();
@@ -86,6 +96,20 @@ class _ShareReportSheetState extends State<_ShareReportSheet> {
   bool _busy = false;
 
   DateTime get _today => DateUtils.dateOnly(DateTime.now());
+
+  @override
+  void initState() {
+    super.initState();
+    final initial = widget.initial;
+    if (initial == null) return;
+    for (final p in [_Period.month, _Period.lastMonth]) {
+      _period = p;
+      if (_range() == initial) return;
+    }
+    _period = _Period.custom;
+    _from = initial.start;
+    _to = initial.lastDay;
+  }
 
   @override
   void dispose() {

@@ -16,6 +16,7 @@ import '../../categories/presentation/category_badge.dart';
 import '../../settings/presentation/cubit/preference_cubits.dart';
 import '../../transactions/presentation/form/entry_editor_screen.dart';
 import '../domain/planned_payment.dart';
+import '../../../core/widgets/fit_end.dart';
 
 /// "Due Fri, 25 Oct", "Due today", "Overdue since Mon, 7 Oct", or nothing.
 String dueLabel(BuildContext context, PlannedPayment p, CalendarDay today) {
@@ -103,25 +104,27 @@ class ToPayRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.s),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                AmountText(item.amount, style: context.text.titleSmall),
-                const SizedBox(height: AppSpacing.xs),
-                FilledButton.tonal(
-                  key: Key('pay-${item.title}'),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 30),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.m,
+            FitEnd(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  AmountText(item.amount, style: context.text.titleSmall),
+                  const SizedBox(height: AppSpacing.xs),
+                  FilledButton.tonal(
+                    key: Key('pay-${item.title}'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 30),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.m,
+                      ),
+                      visualDensity: VisualDensity.compact,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
-                    visualDensity: VisualDensity.compact,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    onPressed: () => EntryEditor.pay(context, item),
+                    child: Text(context.l10n.pay),
                   ),
-                  onPressed: () => EntryEditor.pay(context, item),
-                  child: Text(context.l10n.pay),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
@@ -146,11 +149,16 @@ class ToPayTotal extends StatelessWidget {
         Text(context.l10n.stillToPay, style: context.text.bodySmall),
         const SizedBox(height: AppSpacing.xs),
         for (final total in PlannedPayment.totals(items).values)
-          AmountText(
-            total,
-            key: Key('toPayTotal-${total.currency.code}'),
-            masked: masked,
-            style: big ? context.text.headlineMedium : context.text.titleLarge,
+          ShrinkToFit(
+            alignment: AlignmentDirectional.centerStart,
+            child: AmountText(
+              total,
+              key: Key('toPayTotal-${total.currency.code}'),
+              masked: masked,
+              style: big
+                  ? context.text.headlineMedium
+                  : context.text.titleLarge,
+            ),
           ),
       ],
     );

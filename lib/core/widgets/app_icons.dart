@@ -33,6 +33,10 @@ abstract final class AppIcons {
   );
   static const IconData add = PhosphorIconsBold.plus;
 
+  /// Home's accounts: switch to a grid, or to a scrolling row.
+  static const IconData accountsGrid = PhosphorIconsRegular.gridFour;
+  static const IconData accountsRow = PhosphorIconsRegular.slideshow;
+
   // Settings & states
   static const theme = AppIcon(
     PhosphorIconsRegular.circleHalf,

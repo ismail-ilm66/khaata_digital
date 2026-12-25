@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/context_x.dart';
 import '../../../core/widgets/amount_text.dart';
+import '../../../core/widgets/fit_end.dart';
 import '../domain/budget.dart';
 
 extension BudgetStatusColor on BudgetStatus {
@@ -89,10 +90,12 @@ class BudgetLineView extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.s),
-            AmountText(
-              line.spent,
-              masked: masked,
-              style: context.text.titleSmall,
+            FitEnd(
+              child: AmountText(
+                line.spent,
+                masked: masked,
+                style: context.text.titleSmall,
+              ),
             ),
           ],
         ),
@@ -128,8 +131,20 @@ class BudgetLeftRow extends StatelessWidget {
             ),
           ),
         ),
-        Text('/ ', style: context.text.bodySmall),
-        AmountText(line.limit, masked: masked, style: context.text.bodySmall),
+        FitEnd(
+          fraction: 0.4,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text('/ ', style: context.text.bodySmall),
+              AmountText(
+                line.limit,
+                masked: masked,
+                style: context.text.bodySmall,
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }

@@ -24,6 +24,7 @@ import 'widgets/entry_tile.dart';
 import 'widgets/receipts.dart';
 import '../../../core/widgets/watch.dart';
 import '../../../core/widgets/app_sheet.dart';
+import '../../../core/widgets/fit_end.dart';
 
 /// One transaction in full, with its receipts (spec 3.2 #4 "tap → detail").
 class EntryDetailScreen extends StatelessWidget {
@@ -120,13 +121,17 @@ class _Detail extends StatelessWidget {
                           ? TintedBadge(icon: AppIcons.transfer, size: 56)
                           : CategoryBadge(view.category, size: 56),
                       const SizedBox(height: AppSpacing.m),
-                      EntryAmount(e, style: context.text.displaySmall),
+                      ShrinkToFit(
+                        child: EntryAmount(e, style: context.text.displaySmall),
+                      ),
                       if (e.toAmount != null) ...[
                         const SizedBox(height: AppSpacing.xs),
-                        AmountText(
-                          e.toAmount!,
-                          style: context.text.titleMedium!.copyWith(
-                            color: c.inkMuted,
+                        ShrinkToFit(
+                          child: AmountText(
+                            e.toAmount!,
+                            style: context.text.titleMedium!.copyWith(
+                              color: c.inkMuted,
+                            ),
                           ),
                         ),
                       ],
@@ -232,12 +237,16 @@ class _Detail extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: AppSpacing.m),
-                  TextButton.icon(
-                    key: const Key('deleteEntry'),
-                    style: TextButton.styleFrom(foregroundColor: c.danger),
-                    onPressed: () => _delete(context),
-                    icon: const Icon(AppIcons.delete, size: 18),
-                    label: Text(l.delete),
+                  // Shrinks rather than leave the screen at large text.
+                  FitEnd(
+                    fraction: 0.4,
+                    child: TextButton.icon(
+                      key: const Key('deleteEntry'),
+                      style: TextButton.styleFrom(foregroundColor: c.danger),
+                      onPressed: () => _delete(context),
+                      icon: const Icon(AppIcons.delete, size: 18),
+                      label: Text(l.delete),
+                    ),
                   ),
                 ],
               ),

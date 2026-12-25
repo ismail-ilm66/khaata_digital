@@ -42,6 +42,7 @@ Future<WriteOffSheetResult?> showWriteOffSheet(
   final l = context.l10n;
   return showAppSheet<WriteOffSheetResult>(
     context,
+    name: 'write_off',
     title: forgiven
         ? (existing == null ? l.theyLetItGo : l.forgiven)
         : (existing == null ? l.writeOff : l.writtenOff),

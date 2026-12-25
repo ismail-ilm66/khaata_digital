@@ -67,7 +67,10 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('saveEntry')));
     await t.pumpAndSettle();
-    expect(sent.sent, contains('entry_added {type: expense}'));
+    final added = sent.sent.firstWhere((e) => e.startsWith('entry_added'));
+    expect(added, startsWith('entry_added {type: expense, seconds: '));
+    expect(added, contains('has_note: no'));
+    expect(added, contains('backdated: no'));
     expect(sent.sent.join('\n'), isNot(contains('1250')));
     expect(sent.sent.join('\n'), isNot(contains('1,250')));
   });
@@ -100,6 +103,7 @@ void main() {
     await start(t);
     await t.tap(find.byKey(const Key('onboardingSkip')));
     await t.pumpAndSettle();
-    expect(sent.sent, contains('onboarding_done {how: skipped}'));
+    expect(sent.sent, contains('onboarding_step {step: 1, name: promise}'));
+    expect(sent.sent, contains('onboarding_done {how: skipped, step: 1}'));
   });
 }

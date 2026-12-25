@@ -335,6 +335,12 @@ class AppLocalizationsUr extends AppLocalizations {
   String get addAccount => 'اکاؤنٹ شامل کریں';
 
   @override
+  String get accountsAsGrid => 'گرڈ میں دکھائیں';
+
+  @override
+  String get accountsAsRow => 'ایک قطار میں دکھائیں';
+
+  @override
   String get newAccount => 'نیا اکاؤنٹ';
 
   @override
@@ -1209,6 +1215,10 @@ class AppLocalizationsUr extends AppLocalizations {
       'یہ کسی ایپ کا بیک اپ (.db) ہے جو امپورٹ نہیں ہو سکتا۔ حساب کتاب میں More → Export → Export All سے Excel فائل بنائیں، پھر وہ فائل یہاں منتخب کریں۔';
 
   @override
+  String get importEncrypted =>
+      'یہ فائل پاس ورڈ سے محفوظ ہے۔ اسے Excel یا Google Sheets میں کھولیں، پاس ورڈ کے بغیر ایک کاپی محفوظ کریں، پھر وہ کاپی یہاں منتخب کریں۔';
+
+  @override
   String get mapColumns => 'کالم ملائیں';
 
   @override
@@ -1741,6 +1751,10 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get noAds =>
       'کبھی اشتہار نہیں۔ آپ کا ڈیٹا آپ کے فون پر رہتا ہے، جب تک آپ خود بیک اپ نہ کریں۔';
+
+  @override
+  String get logosNotice =>
+      'بینکوں اور والیٹس کے لوگو ان کے مالکان کی ملکیت ہیں اور صرف آپ کے اکاؤنٹس آسانی سے ڈھونڈنے کے لیے دکھائے جاتے ہیں۔ خرچہ کا ان میں سے کسی سے کوئی تعلق نہیں۔ اگر آپ ان میں سے کسی کی نمائندگی کرتے ہیں اور اس کا لوگو ہٹوانا چاہتے ہیں تو ہم سے رابطہ کریں، ہم اسے ہٹا دیں گے۔';
 
   @override
   String get whatsNew => 'نیا کیا ہے';
@@ -2612,7 +2626,8 @@ class AppLocalizationsUr extends AppLocalizations {
   String get feedbackEmail => 'اس کے بجائے ای میل کریں';
 
   @override
-  String get feedbackThanks => 'شکریہ! ہم ہر پیغام پڑھتے ہیں۔';
+  String get feedbackThanks =>
+      'شکریہ! ہمارا جواب مزید ← آپ کے پیغامات میں نظر آئے گا۔';
 
   @override
   String get feedbackQueued => 'محفوظ ہو گیا۔ انٹرنیٹ آنے پر بھیج دیا جائے گا۔';
@@ -2622,7 +2637,120 @@ class AppLocalizationsUr extends AppLocalizations {
       'نہیں بھیجا جا سکا۔ دوبارہ کوشش کریں یا ای میل کریں۔';
 
   @override
+  String get feedbackTooMany =>
+      'آپ پہلے ہی کچھ پیغامات بھیج چکے ہیں۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔';
+
+  @override
+  String get feedbackDuplicate => 'آپ یہ پیغام پہلے ہی بھیج چکے ہیں۔';
+
+  @override
+  String get yourMessages => 'آپ کے پیغامات';
+
+  @override
+  String get yourMessagesHint => 'خرچہ ٹیم کے جوابات';
+
+  @override
+  String get yourMessagesNew => 'ٹیم نے جواب دیا';
+
+  @override
+  String get kharchaTeam => 'خرچہ ٹیم';
+
+  @override
+  String get teamReplied => 'خرچہ ٹیم نے جواب دیا';
+
+  @override
+  String get messageUpdated => 'آپ کے پیغام پر نئی اطلاع ہے';
+
+  @override
+  String get openMessages => 'کھولیں';
+
+  @override
+  String get messageYou => 'آپ';
+
+  @override
+  String get stepSent => 'بھیجا گیا';
+
+  @override
+  String get stepSeen => 'دیکھا گیا';
+
+  @override
+  String get stepReplied => 'جواب دیا';
+
+  @override
+  String get stepFixed => 'ٹھیک ہو گیا';
+
+  @override
+  String get stepAdded => 'شامل ہو گیا';
+
+  @override
+  String get stepDone => 'مکمل';
+
+  @override
+  String get stepClosed => 'بند';
+
+  @override
+  String get replyAction => 'جواب دیں';
+
+  @override
+  String get replyHint => 'جواب لکھیں…';
+
+  @override
+  String get replyFull =>
+      'یہ گفتگو بھر چکی ہے۔ رائے بھیجیں سے نیا پیغام بھیجیں۔';
+
+  @override
+  String get replyTooSoon => 'دوبارہ جواب دینے سے پہلے چند سیکنڈ انتظار کریں۔';
+
+  @override
+  String get replyRefused => 'آپ کا جواب نہیں بھیجا جا سکا۔';
+
+  @override
+  String get noMessages => 'ابھی کوئی پیغام نہیں';
+
+  @override
+  String get noMessagesBody =>
+      'مزید ← رائے بھیجیں سے ہمیں کوئی تجویز یا مسئلہ بھیجیں، ہمارے جوابات یہاں نظر آئیں گے۔';
+
+  @override
   String feedbackSubject(String kind) {
     return 'Kharcha feedback: $kind';
   }
+
+  @override
+  String get sendFileTitle => 'یہ فائل ہمیں بھیجیں';
+
+  @override
+  String get sendFileBody =>
+      'تاکہ ہم دیکھ سکیں یہ امپورٹ کیوں نہیں ہوئی اور اسے ٹھیک کریں۔ فیصلہ آپ کا ہے؛ بھیجیں دبانے تک کچھ نہیں جاتا۔';
+
+  @override
+  String get sendFileAction => 'بھیجیں';
+
+  @override
+  String get sendFileConfirmTitle => 'یہ فائل خرچہ ٹیم کو بھیجیں؟';
+
+  @override
+  String get sendFileConfirmBody =>
+      'اس فائل میں آپ کے اندراجات ہیں: نام، رقم اور نوٹس۔ اسے صرف خرچہ ٹیم کھول سکتی ہے۔ ہم اسے صرف یہ امپورٹ ٹھیک کرنے کے لیے استعمال کریں گے، اور ٹھیک ہونے پر مٹا دیں گے۔ پہلے مٹوانے کے لیے رائے بھیجیں سے ہمیں لکھیں۔';
+
+  @override
+  String get sendFileConfirm => 'فائل بھیجیں';
+
+  @override
+  String get sendFileSending => 'بھیجی جا رہی ہے…';
+
+  @override
+  String get sendFileSent =>
+      'بھیج دی گئی۔ شکریہ، ہم اسے دیکھ کر اپڈیٹ میں ٹھیک کریں گے۔';
+
+  @override
+  String get sendFileQueued => 'آپ کے آن لائن ہونے پر بھیج دی جائے گی۔';
+
+  @override
+  String get sendFileTooLarge =>
+      'یہ فائل یہاں سے بھیجنے کے لیے بہت بڑی ہے (4 MB سے زیادہ)۔ اسے ای میل کر دیں۔';
+
+  @override
+  String get sendFileFailed =>
+      'بھیجی نہیں جا سکی۔ انٹرنیٹ دیکھ کر دوبارہ کوشش کریں۔';
 }

@@ -24,6 +24,9 @@ import 'features/recurring/domain/recurring_rule.dart';
 import 'features/reminders/data/daily_reminders.dart';
 import 'features/transactions/presentation/form/entry_editor_screen.dart';
 import 'features/to_pay/domain/planned_payment.dart';
+import 'core/telemetry/usage_profile.dart';
+import 'features/feedback/presentation/feedback_threads_cubit.dart';
+import 'features/accounts/domain/account_logos.dart';
 
 class KharchaApp extends StatefulWidget {
   const KharchaApp({super.key});
@@ -64,6 +67,12 @@ class _KharchaAppState extends State<KharchaApp> {
         .where((s) => s.locked)
         .listen((_) => getIt<HideBalanceCubit>().relocked());
     _router.routerDelegate.addListener(_reportScreen);
+    // Who's using the app, for Analytics (DECISIONS #196).
+    unawaited(getIt<UsageProfile>().refresh());
+    // Replies to what the user sent (#197).
+    unawaited(getIt<FeedbackThreadsCubit>().load());
+    // Bank logos taken down from the server, if any (#199).
+    getIt<LogoSwitch>().start();
     final reminders = getIt<ReminderScheduler>();
     _toPayReminders = getIt<ToPayRepository>()
         .watchOpen()
@@ -84,6 +93,8 @@ class _KharchaAppState extends State<KharchaApp> {
       switch (tap.kind) {
         case ReminderKind.toPay:
           _router.push(Routes.toPay);
+        case ReminderKind.reply:
+          _router.push(Routes.messages);
         case ReminderKind.recurring:
           _router.push(Routes.recurring);
         // Saved from here, the entry reports it came from a reminder.
@@ -98,6 +109,8 @@ class _KharchaAppState extends State<KharchaApp> {
     _lifecycle = AppLifecycleListener(
       onResume: () {
         catchUpRecurring();
+        unawaited(getIt<UsageProfile>().refresh());
+        unawaited(getIt<FeedbackThreadsCubit>().refresh());
         runAutoBackup();
         getIt<DailyReminders>().sync();
       },
@@ -145,6 +158,8 @@ class _KharchaAppState extends State<KharchaApp> {
         BlocProvider.value(value: getIt<CountryCubit>()),
         BlocProvider.value(value: getIt<AccountsByUseCubit>()),
         BlocProvider.value(value: getIt<NetWorthLoansCubit>()),
+        BlocProvider.value(value: getIt<HomeAccountsGridCubit>()),
+        BlocProvider.value(value: getIt<FeedbackThreadsCubit>()),
       ],
       child: Builder(
         builder: (context) {

@@ -4,6 +4,8 @@ import 'package:csv/csv.dart';
 import 'package:excel/excel.dart';
 
 import 'xls_reader.dart';
+import 'xlsx_reader.dart';
+import 'package:archive/archive.dart';
 
 /// A named table of text cells (first row = header).
 typedef Sheet = ({String name, List<List<String>> rows});
@@ -70,11 +72,7 @@ abstract final class SpreadsheetCodec {
     }
     if (XlsReader.looksLikeXls(bytes)) return XlsReader.read(bytes);
     if (bytes.length > 2 && bytes[0] == 0x50 && bytes[1] == 0x4B) {
-      try {
-        return decodeXlsx(bytes);
-      } catch (e) {
-        throw FormatException('Unreadable Excel file: $e');
-      }
+      return _decodeZip(bytes);
     }
     final rows = decodeCsv(bytes);
     // Binary that isn't a spreadsheet decodes to junk "text"; a real CSV
@@ -83,6 +81,78 @@ abstract final class SpreadsheetCodec {
       throw const FormatException('Not a spreadsheet or CSV');
     }
     return [(name: activitiesSheet, rows: rows)];
+  }
+
+  /// An `.xlsx` (by the `excel` package, else [XlsxReader]), or a plain
+  /// zip holding spreadsheets, such as an export sent by email (#198).
+  /// Failure messages name only error types, never the file's contents:
+  /// they go into import problem reports.
+  static List<Sheet> _decodeZip(List<int> bytes) {
+    Object first;
+    try {
+      return decodeXlsx(bytes);
+    } catch (e) {
+      first = e;
+    }
+    final Archive zip;
+    try {
+      zip = ZipDecoder().decodeBytes(bytes);
+    } catch (e) {
+      throw FormatException('zip: ${e.runtimeType}');
+    }
+    if (zip.findFile('xl/workbook.xml') != null) {
+      try {
+        return XlsxReader.read(zip);
+      } catch (e) {
+        throw FormatException('xlsx: ${first.runtimeType}, ${e.runtimeType}');
+      }
+    }
+    // Spreadsheets inside: Excel files first, then CSVs named after the
+    // file ("activities.csv" → ACTIVITIES).
+    final sheets = <Sheet>[];
+    final files =
+        zip.files.where((f) {
+          final name = f.name.split('/').last;
+          return f.isFile &&
+              !f.name.startsWith('__MACOSX/') &&
+              !name.startsWith('.') &&
+              RegExp(r'\.(xlsx|xls|csv)$', caseSensitive: false).hasMatch(name);
+        }).toList()..sort(
+          (a, b) => (a.name.toLowerCase().endsWith('.csv') ? 1 : 0).compareTo(
+            b.name.toLowerCase().endsWith('.csv') ? 1 : 0,
+          ),
+        );
+    for (final f in files) {
+      final content = f.content as List<int>;
+      final name = f.name.split('/').last;
+      try {
+        if (name.toLowerCase().endsWith('.csv')) {
+          sheets.add((
+            name: name.substring(0, name.length - 4).toUpperCase(),
+            rows: decodeCsv(content),
+          ));
+        } else if (XlsReader.looksLikeXls(content)) {
+          sheets.addAll(XlsReader.read(content));
+        } else {
+          final inner = ZipDecoder().decodeBytes(content);
+          sheets.addAll(_tryXlsx(content, inner));
+        }
+      } on FormatException catch (e) {
+        if (e.message == XlsReader.encrypted) rethrow;
+      } catch (_) {
+        // One bad file among several: use the rest.
+      }
+    }
+    if (sheets.isEmpty) throw const FormatException('zip: no spreadsheet');
+    return sheets;
+  }
+
+  static List<Sheet> _tryXlsx(List<int> bytes, Archive zip) {
+    try {
+      return decodeXlsx(bytes);
+    } catch (_) {
+      return XlsxReader.read(zip);
+    }
   }
 
   /// [FormatException.message] for a database file (an app's own backup,

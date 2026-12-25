@@ -1,5 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
+import '../di/injection.dart';
+import '../telemetry/telemetry.dart';
 import '../theme/app_tokens.dart';
 import '../theme/context_x.dart';
 import 'app_icons.dart';
@@ -8,6 +12,9 @@ import '../feedback/haptics.dart';
 /// Opens a modal bottom sheet with the app's standard chrome: drag handle,
 /// optional [title], safe-area padding, and keyboard avoidance.
 ///
+/// With [name] (snake_case), Analytics counts the sheet as a screen
+/// while it's open (DECISIONS #196).
+///
 /// Sheets always open on the root navigator so they cover the floating
 /// glass nav bar, whichever tab they're opened from.
 Future<T?> showAppSheet<T>(
@@ -15,7 +22,23 @@ Future<T?> showAppSheet<T>(
   String? title,
   required WidgetBuilder builder,
   bool expand = false,
-}) {
+  String? name,
+}) async {
+  final telemetry = name == null ? null : getIt<Telemetry>();
+  telemetry?.sheet(name!);
+  try {
+    return await _showSheet<T>(context, title, builder, expand);
+  } finally {
+    telemetry?.sheetClosed();
+  }
+}
+
+Future<T?> _showSheet<T>(
+  BuildContext context,
+  String? title,
+  WidgetBuilder builder,
+  bool expand,
+) {
   return showModalBottomSheet<T>(
     context: context,
     useRootNavigator: true,
@@ -40,8 +63,12 @@ Future<T?> showAppSheet<T>(
           Flexible(child: builder(sheetContext)),
         ],
       );
+      // Above the keyboard, or else above the phone's navigation bar,
+      // which edge-to-edge Android draws over the app (#195).
       return Padding(
-        padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+        padding: EdgeInsets.only(
+          bottom: math.max(media.viewInsets.bottom, media.viewPadding.bottom),
+        ),
         child: expand
             ? SizedBox(height: media.size.height * 0.92, child: body)
             : ConstrainedBox(

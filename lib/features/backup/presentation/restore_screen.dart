@@ -20,6 +20,7 @@ import '../domain/backup.dart';
 import 'backup_labels.dart';
 import 'restore_bloc.dart';
 import '../../../core/feedback/haptics.dart';
+import '../../../core/telemetry/usage_profile.dart';
 
 /// The restore wizard for one backup file.
 class RestoreScreen extends StatelessWidget {
@@ -36,6 +37,8 @@ class RestoreScreen extends StatelessWidget {
         if (s.status == RestoreStatus.done) {
           unawaited(Haptics.success());
           getIt<Telemetry>().event('restore');
+          // Another phone's data: its milestones aren't news.
+          unawaited(getIt<UsageProfile>().checkMilestones(null, true));
         }
         if (s.failure != null) Haptics.warning();
       },

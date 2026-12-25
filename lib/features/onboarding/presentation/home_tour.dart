@@ -8,6 +8,7 @@ import '../../../core/theme/context_x.dart';
 import '../../../core/widgets/coach_tour.dart';
 import '../../settings/domain/setting_key.dart';
 import '../../settings/domain/settings_repository.dart';
+import '../../../core/telemetry/telemetry.dart';
 
 /// What the how-to tour points at, attached by Home and the tab bar.
 abstract final class TourTargets {
@@ -42,15 +43,16 @@ Future<void> replayHomeTour(BuildContext context) async {
     await Future<void>.delayed(const Duration(milliseconds: 16));
   }
   final home = TourTargets.summary.currentContext;
-  if (home != null && home.mounted) await startHomeTour(home);
+  if (home != null && home.mounted) await startHomeTour(home, replay: true);
 }
 
-Future<void> startHomeTour(BuildContext context) async {
+/// [replay]: from More → How to use Kharcha, rather than a first visit.
+Future<void> startHomeTour(BuildContext context, {bool replay = false}) async {
   if (_running) return;
   _running = true;
   try {
     final l = context.l10n;
-    await showCoachTour(
+    final finished = await showCoachTour(
       context,
       labels: CoachLabels(
         next: l.next,
@@ -96,6 +98,10 @@ Future<void> startHomeTour(BuildContext context) async {
         ),
       ],
     );
+    getIt<Telemetry>().event('home_tour', {
+      'how': finished ? 'finished' : 'skipped',
+      'replay': replay ? 'yes' : 'no',
+    });
     await getIt<SettingsRepository>().write(SettingKey.tourDone, 'true');
     // Back to the top of Home, where the tour began.
     final top = TourTargets.eye.currentContext;

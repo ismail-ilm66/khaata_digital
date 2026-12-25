@@ -181,6 +181,19 @@ class AccountStatement extends Equatable {
     return (opening: opening, lines: lines);
   }
 
+  /// What the account opened at over [range] and what it closed at
+  /// (#193: an account's page, a month at a time).
+  ({Money opened, Money closed}) bounds(DateRange range) {
+    final o = over(range);
+    return (
+      opened: o.opening,
+      closed: o.lines.isEmpty ? o.opening : o.lines.last.after,
+    );
+  }
+
+  /// When its oldest entry happened; null with none.
+  DateTime? get firstAt => moves.isEmpty ? null : moves.first.at;
+
   Money _sum(DateRange range, bool Function(int) take) => Money(
     moves
         .where((m) => take(m.delta) && range.contains(m.at))

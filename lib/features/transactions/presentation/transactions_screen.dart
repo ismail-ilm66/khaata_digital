@@ -26,6 +26,8 @@ import 'list/entry_list.dart';
 import 'list/filter_bar.dart';
 import 'list/kind_pills.dart';
 import 'list/transaction_list_bloc.dart';
+import '../../../core/widgets/pick_month.dart';
+import '../../../core/widgets/month_swipe.dart';
 
 /// Transactions tab (spec 3.2 #4): one budget cycle at a time, like a
 /// statement. ‹ › steps through cycles (forward as far as the newest entry,
@@ -128,10 +130,11 @@ class _TransactionsViewState extends State<_TransactionsView> {
       case _Pick.thisMonth:
         _show(null);
       case _Pick.allTime:
+        reportMonthChange('transactions', 'all_time');
         _show(null, allTime: true);
       case _Pick.month:
         CycleId later(CycleId a, CycleId b) => a.compareTo(b) >= 0 ? a : b;
-        var id = span == null
+        final newest = span == null
             ? current
             : later(current, cycle.idFor(span.last.toLocal()));
         final first = span == null
@@ -140,24 +143,15 @@ class _TransactionsViewState extends State<_TransactionsView> {
                 current,
                 cycle.idFor(span.first.toLocal()),
               ].reduce((a, b) => a.compareTo(b) <= 0 ? a : b);
-        final months = <CycleId>[];
-        while (id.compareTo(first) >= 0) {
-          months.add(id);
-          id = id.previous;
-        }
-        final picked = await pickOne<CycleId>(
+        final picked = await pickMonth(
           context,
-          title: l.pickMonth,
+          cycle: cycle,
+          first: first,
+          last: newest,
           selected: _allTime ? null : _shown ?? current,
-          items: [
-            for (final m in months)
-              PickItem(
-                value: m,
-                title: cycle.label(m, locale: locale),
-              ),
-          ],
         );
         if (picked != null && mounted) {
+          reportMonthChange('transactions', 'pick');
           _show(picked == current ? null : picked);
         }
     }
@@ -231,12 +225,18 @@ class _TransactionsViewState extends State<_TransactionsView> {
                         onLabelTap: () => _choosePeriod(cycle, current, span),
                         onPrevious: _allTime
                             ? null
-                            : () => _show(shown.previous),
+                            : () {
+                                reportMonthChange('transactions', 'arrow');
+                                _show(shown.previous);
+                              },
                         onNext: _allTime || shown.compareTo(last) >= 0
                             ? null
-                            : () => _show(
-                                shown.next == current ? null : shown.next,
-                              ),
+                            : () {
+                                reportMonthChange('transactions', 'arrow');
+                                _show(
+                                  shown.next == current ? null : shown.next,
+                                );
+                              },
                         // Udhaar is left out, as on Home; hidden with the
                         // balances.
                         spent: totals?.expenseIn(currency),
