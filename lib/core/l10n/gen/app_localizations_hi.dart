@@ -2761,4 +2761,11 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get sendFileFailed =>
       'भेजी नहीं जा सकी। इंटरनेट देखकर फिर कोशिश करें।';
+
+  @override
+  String get importKharchaBackup =>
+      'यह Kharcha का बैकअप है। बैकअप इम्पोर्ट नहीं, रीस्टोर होता है: रीस्टोर करने पर ऐप में जो है, वह बैकअप से बदल जाता है।';
+
+  @override
+  String get restoreThisBackup => 'यह बैकअप रीस्टोर करें';
 }

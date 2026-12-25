@@ -2753,4 +2753,11 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get sendFileFailed =>
       'بھیجی نہیں جا سکی۔ انٹرنیٹ دیکھ کر دوبارہ کوشش کریں۔';
+
+  @override
+  String get importKharchaBackup =>
+      'یہ خرچہ کا بیک اپ ہے۔ بیک اپ امپورٹ نہیں، ریسٹور ہوتا ہے: ریسٹور کرنے سے ایپ میں موجود سب کچھ بیک اپ سے بدل جاتا ہے۔';
+
+  @override
+  String get restoreThisBackup => 'یہ بیک اپ ریسٹور کریں';
 }

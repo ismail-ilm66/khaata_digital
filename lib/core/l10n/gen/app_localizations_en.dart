@@ -2762,4 +2762,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sendFileFailed =>
       'Couldn\'t send it. Check your internet and try again.';
+
+  @override
+  String get importKharchaBackup =>
+      'This is a Kharcha backup. Backups are restored, not imported: restoring replaces what\'s in the app with the backup.';
+
+  @override
+  String get restoreThisBackup => 'Restore this backup';
 }

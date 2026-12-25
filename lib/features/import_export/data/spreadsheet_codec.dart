@@ -100,6 +100,12 @@ abstract final class SpreadsheetCodec {
     } catch (e) {
       throw FormatException('zip: ${e.runtimeType}');
     }
+    // Kharcha's own backup is a zip too: it belongs in Restore.
+    if (zip.findFile('manifest.json') != null &&
+        (zip.findFile('data.db') != null ||
+            zip.findFile('payload.bin') != null)) {
+      throw const FormatException(kharchaBackup);
+    }
     if (zip.findFile('xl/workbook.xml') != null) {
       try {
         return XlsxReader.read(zip);
@@ -158,6 +164,10 @@ abstract final class SpreadsheetCodec {
   /// [FormatException.message] for a database file (an app's own backup,
   /// such as Hysab Kytab's .db), which can't be imported directly.
   static const databaseFile = 'database';
+
+  /// [FormatException.message] for a `.kharcha` backup, which is restored,
+  /// not imported.
+  static const kharchaBackup = 'kharcha backup';
 
   /// SQLite files start with "SQLite format 3" and a NUL.
   static bool looksLikeDatabase(List<int> bytes) {

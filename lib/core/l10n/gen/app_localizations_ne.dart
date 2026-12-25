@@ -2759,4 +2759,11 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get sendFileFailed =>
       'पठाउन सकिएन। इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।';
+
+  @override
+  String get importKharchaBackup =>
+      'यो Kharcha को ब्याकअप हो। ब्याकअप इम्पोर्ट होइन, रिस्टोर गरिन्छ: रिस्टोर गर्दा एपमा भएको सबै ब्याकअपले बदलिन्छ।';
+
+  @override
+  String get restoreThisBackup => 'यो ब्याकअप रिस्टोर गर्नुहोस्';
 }

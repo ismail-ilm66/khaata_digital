@@ -75,6 +75,7 @@ class _ImportView extends StatelessWidget {
       ImportProblem.failed => l.importFailed,
       ImportProblem.backupFile => l.importBackupFile,
       ImportProblem.encrypted => l.importEncrypted,
+      ImportProblem.kharchaBackup => l.importKharchaBackup,
       null => null,
     };
 
@@ -96,6 +97,23 @@ class _ImportView extends StatelessWidget {
                         key: const Key('importProblem'),
                         style: context.text.bodyMedium!.copyWith(
                           color: context.colors.danger,
+                        ),
+                      ),
+                    ),
+                  if (s.problem == ImportProblem.kharchaBackup &&
+                      bloc.picked != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: AppSpacing.l),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: FilledButton.tonal(
+                          key: const Key('importRestoreInstead'),
+                          style: FilledButton.styleFrom(
+                            minimumSize: const Size(0, 44),
+                          ),
+                          onPressed: () =>
+                              context.push(Routes.restore, extra: bloc.picked),
+                          child: Text(l.restoreThisBackup),
                         ),
                       ),
                     ),

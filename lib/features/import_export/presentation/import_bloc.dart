@@ -59,7 +59,14 @@ class _ImportReported extends ImportEvent {
 
 enum ImportStep { pick, reading, mapping, preview, running, report }
 
-enum ImportProblem { unreadable, empty, failed, backupFile, encrypted }
+enum ImportProblem {
+  unreadable,
+  empty,
+  failed,
+  backupFile,
+  encrypted,
+  kharchaBackup,
+}
 
 /// Sending the file itself, offered once a problem was reported (#200).
 enum FileSend { none, offer, sending, sent, queued, tooLarge, failed }
@@ -162,8 +169,10 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
   final ImportIssues _issues;
   final ImportFiles _files;
 
-  /// The chosen file, kept only to send it if the user agrees (#200).
+  /// The chosen file, kept only to send it if the user agrees (#200),
+  /// or to restore it when it's a Kharcha backup.
   PickedFile? _picked;
+  PickedFile? get picked => _picked;
 
   /// The last report's id, so the file sent points to it.
   Future<String?>? _issueId;
@@ -279,7 +288,8 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
         ),
       );
     } on FormatException catch (f) {
-      if (f.message != SpreadsheetCodec.databaseFile) {
+      if (f.message != SpreadsheetCodec.databaseFile &&
+          f.message != SpreadsheetCodec.kharchaBackup) {
         // Our own messages: fixed text and error types, no file contents.
         _report(
           f.message == 'empty' ? 'empty' : 'unreadable',
@@ -295,6 +305,7 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
           problem: () => switch (f.message) {
             'empty' => ImportProblem.empty,
             SpreadsheetCodec.databaseFile => ImportProblem.backupFile,
+            SpreadsheetCodec.kharchaBackup => ImportProblem.kharchaBackup,
             XlsReader.encrypted => ImportProblem.encrypted,
             _ => ImportProblem.unreadable,
           },

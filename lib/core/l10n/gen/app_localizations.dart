@@ -4699,6 +4699,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t send it. Check your internet and try again.'**
   String get sendFileFailed;
+
+  /// No description provided for @importKharchaBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a Kharcha backup. Backups are restored, not imported: restoring replaces what\'s in the app with the backup.'**
+  String get importKharchaBackup;
+
+  /// No description provided for @restoreThisBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore this backup'**
+  String get restoreThisBackup;
 }
 
 class _AppLocalizationsDelegate

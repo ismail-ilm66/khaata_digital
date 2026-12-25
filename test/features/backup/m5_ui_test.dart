@@ -11,6 +11,7 @@ import 'package:khaata_digital/features/backup/data/backup_archive.dart';
 import 'package:khaata_digital/features/backup/data/backup_service.dart';
 import 'package:khaata_digital/features/backup/presentation/backup_screen.dart';
 import 'package:khaata_digital/features/import_export/data/firestore_import_files.dart';
+import 'package:khaata_digital/features/import_export/data/firestore_import_issues.dart';
 import 'package:khaata_digital/features/import_export/domain/import_issue.dart';
 import 'package:khaata_digital/features/import_export/presentation/import_screen.dart';
 
@@ -201,6 +202,34 @@ void main() {
     expect(names, {'Cash', 'Meezan Bank', 'Nayapay', 'Sami'});
     final people = (await t.runAsync(() => db.peopleDao.balances()))!;
     expect(people.map((p) => p.person.name), ['Mudassir Bhai']);
+  });
+
+  testWidgets('a Kharcha backup picked in Import offers Restore instead', (
+    t,
+  ) async {
+    final other = testDb();
+    final otherBackups = BackupService(other, testReceiptStore())
+      ..appVersion = (() async => '1.0.0+1')
+      ..iterations = 1000;
+    final bytes = (await t.runAsync(() async {
+      await TestLedger(other).account('Meezan Bank', opening: 1000000);
+      final file = await otherBackups.create();
+      await other.close();
+      return file.bytes;
+    }))!;
+    await start(t);
+    await openMore(t, 'backupTile');
+    await revealAndTap(t, find.byKey(const Key('importTile')));
+    files.next = (name: 'Kharcha 2026-12-24.kharcha', bytes: bytes);
+    await t.tap(find.byKey(const Key('importChoose')));
+    await waitFor(t, find.byKey(const Key('importRestoreInstead')));
+    expect(find.textContaining('Kharcha backup'), findsOneWidget);
+    // Not an import problem: no report, nothing to send.
+    expect(find.byKey(const Key('sendFile')), findsNothing);
+    expect((getIt<ImportIssues>() as RecordingImportIssues).sent, isEmpty);
+    await t.tap(find.byKey(const Key('importRestoreInstead')));
+    await waitFor(t, find.byKey(const Key('restoreConfirm')));
+    expect(find.text('v1.0.0+1'), findsOneWidget);
   });
 
   testWidgets('a file that fails can be sent to the team, after asking', (

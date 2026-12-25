@@ -1762,5 +1762,7 @@
   "sendFileSent": "Sent. Thank you, we'll look at it and fix it in an update.",
   "sendFileQueued": "It will be sent when you're online.",
   "sendFileTooLarge": "This file is too big to send here (over 4 MB). Email it to us instead.",
-  "sendFileFailed": "Couldn't send it. Check your internet and try again."
+  "sendFileFailed": "Couldn't send it. Check your internet and try again.",
+  "importKharchaBackup": "This is a Kharcha backup. Backups are restored, not imported: restoring replaces what's in the app with the backup.",
+  "restoreThisBackup": "Restore this backup"
 }
