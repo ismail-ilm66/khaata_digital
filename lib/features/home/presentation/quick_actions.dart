@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/telemetry/telemetry.dart';
 import '../../../core/di/injection.dart';
+import '../../../core/l10n/gen/app_localizations.dart';
 import '../../../core/feedback/haptics.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/chart_palette.dart';
@@ -14,17 +15,19 @@ import '../../accounts/domain/account_type.dart';
 import '../../people/domain/person.dart';
 import '../../transactions/domain/transaction_type.dart';
 import '../../transactions/presentation/form/entry_editor_screen.dart';
+import '../domain/home_layout.dart';
 
 /// Home's row of shortcuts under the main card: the editor opened straight
 /// on Expense, Income, Transfer, a loan ("I gave"), or a transfer into
-/// savings. The bar's + still opens a plain expense.
+/// savings; the ones chosen while arranging Home (#204). The bar's + still
+/// opens a plain expense.
 class QuickActions extends StatelessWidget {
-  const QuickActions({super.key});
+  const QuickActions({super.key, this.actions = QuickAction.values});
+
+  final List<QuickAction> actions;
 
   @override
   Widget build(BuildContext context) {
-    final l = context.l10n;
-    final p = ChartPalette.of(context);
     return SurfaceCard(
       key: const Key('quickActions'),
       padding: const EdgeInsets.symmetric(
@@ -35,53 +38,69 @@ class QuickActions extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _Action(
-              name: 'expense',
-              icon: AppIcons.arrowUpRight,
-              color: p[7],
-              label: l.typeExpense,
-              onTap: () => EntryEditor.start(context),
-            ),
-            _Action(
-              name: 'income',
-              icon: AppIcons.arrowDownLeft,
-              color: context.colors.income,
-              label: l.typeIncome,
-              onTap: () =>
-                  EntryEditor.start(context, type: TransactionType.income),
-            ),
-            _Action(
-              name: 'transfer',
-              icon: AppIcons.transfer,
-              color: p[0],
-              label: l.typeTransfer,
-              onTap: () =>
-                  EntryEditor.start(context, type: TransactionType.transfer),
-            ),
-            _Action(
-              name: 'loan',
-              icon: AppIcons.loan,
-              color: p[6],
-              label: l.actionLoan,
-              onTap: () =>
-                  EntryEditor.start(context, udhaar: UdhaarDirection.gave),
-            ),
-            _Action(
-              name: 'invest',
-              icon: AppIcons.invest,
-              color: p[3],
-              label: l.actionInvest,
-              onTap: () => EntryEditor.start(
-                context,
-                type: TransactionType.transfer,
-                toAccountType: AccountType.savings,
+            for (final a in actions)
+              _Action(
+                name: a.name,
+                icon: a.icon,
+                color: a.color(context),
+                label: a.label(context.l10n),
+                onTap: () => a.open(context),
               ),
-            ),
           ],
         ),
       ],
     );
   }
+}
+
+extension QuickActionLook on QuickAction {
+  IconData get icon => switch (this) {
+    QuickAction.expense => AppIcons.arrowUpRight,
+    QuickAction.income => AppIcons.arrowDownLeft,
+    QuickAction.transfer => AppIcons.transfer,
+    QuickAction.loan => AppIcons.loan,
+    QuickAction.invest => AppIcons.invest,
+  };
+
+  Color color(BuildContext context) {
+    final p = ChartPalette.of(context);
+    return switch (this) {
+      QuickAction.expense => p[7],
+      QuickAction.income => context.colors.income,
+      QuickAction.transfer => p[0],
+      QuickAction.loan => p[6],
+      QuickAction.invest => p[3],
+    };
+  }
+
+  String label(AppLocalizations l) => switch (this) {
+    QuickAction.expense => l.typeExpense,
+    QuickAction.income => l.typeIncome,
+    QuickAction.transfer => l.typeTransfer,
+    QuickAction.loan => l.actionLoan,
+    QuickAction.invest => l.actionInvest,
+  };
+
+  Future<void> open(BuildContext context) => switch (this) {
+    QuickAction.expense => EntryEditor.start(context),
+    QuickAction.income => EntryEditor.start(
+      context,
+      type: TransactionType.income,
+    ),
+    QuickAction.transfer => EntryEditor.start(
+      context,
+      type: TransactionType.transfer,
+    ),
+    QuickAction.loan => EntryEditor.start(
+      context,
+      udhaar: UdhaarDirection.gave,
+    ),
+    QuickAction.invest => EntryEditor.start(
+      context,
+      type: TransactionType.transfer,
+      toAccountType: AccountType.savings,
+    ),
+  };
 }
 
 /// One shortcut: a tinted square and its name, a fifth of the row.

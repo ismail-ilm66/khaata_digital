@@ -290,6 +290,12 @@ abstract class AppLocalizations {
   /// **'{pct}% used'**
   String budgetUsed(int pct);
 
+  /// Under the percentage inside the budget ring on Home ("42%" over "used").
+  ///
+  /// In en, this message translates to:
+  /// **'used'**
+  String get budgetUsedShort;
+
   /// No description provided for @budgetCount.
   ///
   /// In en, this message translates to:
@@ -4711,6 +4717,462 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore this backup'**
   String get restoreThisBackup;
+
+  /// No description provided for @logo.
+  ///
+  /// In en, this message translates to:
+  /// **'Logo'**
+  String get logo;
+
+  /// No description provided for @logoFromName.
+  ///
+  /// In en, this message translates to:
+  /// **'From the name'**
+  String get logoFromName;
+
+  /// No description provided for @logoFromNameFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{bank} · from the name'**
+  String logoFromNameFound(String bank);
+
+  /// No description provided for @logoNoneFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No bank in the name: choose one'**
+  String get logoNoneFound;
+
+  /// No description provided for @logoNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No logo'**
+  String get logoNone;
+
+  /// No description provided for @logoPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Your picture'**
+  String get logoPhoto;
+
+  /// No description provided for @logoChoosePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from photos'**
+  String get logoChoosePhoto;
+
+  /// No description provided for @logoOtherCountries.
+  ///
+  /// In en, this message translates to:
+  /// **'Other countries'**
+  String get logoOtherCountries;
+
+  /// No description provided for @logoPhotoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t use that picture. Try another one.'**
+  String get logoPhotoFailed;
+
+  /// No description provided for @warranties.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranties'**
+  String get warranties;
+
+  /// No description provided for @warranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty'**
+  String get warranty;
+
+  /// No description provided for @warrantyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get warrantyNone;
+
+  /// No description provided for @warrantyMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String warrantyMonths(int count);
+
+  /// No description provided for @warrantyYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year} other{{count} years}}'**
+  String warrantyYears(int count);
+
+  /// No description provided for @warrantyPickEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick end date'**
+  String get warrantyPickEnd;
+
+  /// No description provided for @warrantyItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get warrantyItem;
+
+  /// No description provided for @warrantyItemHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fridge, phone, AC…'**
+  String get warrantyItemHint;
+
+  /// No description provided for @warrantyItemRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Name the item'**
+  String get warrantyItemRequired;
+
+  /// No description provided for @warrantyEndsRemind.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date} · we\'ll remind you 30 and 7 days before'**
+  String warrantyEndsRemind(String date);
+
+  /// No description provided for @warrantyEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String warrantyEnds(String date);
+
+  /// No description provided for @warrantyEndedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended {date}'**
+  String warrantyEndedOn(String date);
+
+  /// No description provided for @warrantyEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ended'**
+  String get warrantyEnded;
+
+  /// No description provided for @warrantyEndsToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends today'**
+  String get warrantyEndsToday;
+
+  /// No description provided for @warrantyDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day left} other{{count} days left}}'**
+  String warrantyDaysLeft(int count);
+
+  /// No description provided for @warrantyEndingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Ending soon'**
+  String get warrantyEndingSoon;
+
+  /// No description provided for @warrantyActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get warrantyActive;
+
+  /// No description provided for @warrantyUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {date}'**
+  String warrantyUntil(String date);
+
+  /// No description provided for @addWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add warranty'**
+  String get addWarranty;
+
+  /// No description provided for @editWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit warranty'**
+  String get editWarranty;
+
+  /// No description provided for @warrantyShop.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop'**
+  String get warrantyShop;
+
+  /// No description provided for @warrantyShopHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Where you bought it (optional)'**
+  String get warrantyShopHint;
+
+  /// No description provided for @warrantyBoughtOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Bought on'**
+  String get warrantyBoughtOn;
+
+  /// No description provided for @warrantyLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty length'**
+  String get warrantyLength;
+
+  /// No description provided for @warrantyPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price (optional)'**
+  String get warrantyPrice;
+
+  /// No description provided for @warrantyPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get warrantyPhotos;
+
+  /// No description provided for @warrantyPhotosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The slip and the warranty card'**
+  String get warrantyPhotosHint;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get addPhoto;
+
+  /// No description provided for @warrantiesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No warranties yet'**
+  String get warrantiesEmptyTitle;
+
+  /// No description provided for @warrantiesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep each warranty\'s end date and slip here, and we\'ll remind you before it ends. You can also add one to an expense under Add more.'**
+  String get warrantiesEmptyBody;
+
+  /// No description provided for @deleteWarrantyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this warranty?'**
+  String get deleteWarrantyTitle;
+
+  /// No description provided for @deleteWarrantyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Its photos will be deleted too.'**
+  String get deleteWarrantyBody;
+
+  /// No description provided for @deleteLinkedWarrantyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The expense and its receipts stay.'**
+  String get deleteLinkedWarrantyBody;
+
+  /// No description provided for @warrantyDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty deleted'**
+  String get warrantyDeleted;
+
+  /// No description provided for @warrantyReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Warranty ends tomorrow} other{Warranty ends in {days} days}}'**
+  String warrantyReminderTitle(int days);
+
+  /// No description provided for @warrantyReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{item} · ends {date}'**
+  String warrantyReminderBody(String item, String date);
+
+  /// No description provided for @warrantyEndingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} ending soon'**
+  String warrantyEndingCount(int count);
+
+  /// No description provided for @warrantyFromExpenseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos come from the expense\'s receipts.'**
+  String get warrantyFromExpenseHint;
+
+  /// Home's edit mode, where sections are moved, hidden and added (DECISIONS #204); also its button.
+  ///
+  /// In en, this message translates to:
+  /// **'Arrange Home'**
+  String get arrangeHome;
+
+  /// No description provided for @arrangeHomeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag a section by its handle, or hide it'**
+  String get arrangeHomeHint;
+
+  /// No description provided for @homeHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get homeHide;
+
+  /// Screen-reader label of a section's drag handle while arranging Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Move {section}'**
+  String homeMove(String section);
+
+  /// No description provided for @addToHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to Home'**
+  String get addToHome;
+
+  /// No description provided for @homeAllShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is on Home.'**
+  String get homeAllShown;
+
+  /// Puts Home back to its standard sections.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get homeReset;
+
+  /// No description provided for @homeSectionSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth card'**
+  String get homeSectionSummary;
+
+  /// No description provided for @homeSectionQuickActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick actions'**
+  String get homeSectionQuickActions;
+
+  /// No description provided for @spendingByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Spending by category'**
+  String get spendingByCategory;
+
+  /// No description provided for @warrantiesEndingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranties ending soon'**
+  String get warrantiesEndingSoon;
+
+  /// No description provided for @homeAboutSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Net worth, money in and out, budget'**
+  String get homeAboutSummary;
+
+  /// No description provided for @homeAboutQuickActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcuts to add an entry'**
+  String get homeAboutQuickActions;
+
+  /// No description provided for @homeAboutAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Every account and its balance'**
+  String get homeAboutAccounts;
+
+  /// No description provided for @homeAboutAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Budgets near their limit, bills to pay, udhaar'**
+  String get homeAboutAttention;
+
+  /// No description provided for @homeAboutRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Your latest entries'**
+  String get homeAboutRecent;
+
+  /// No description provided for @homeAboutSpending.
+  ///
+  /// In en, this message translates to:
+  /// **'The month\'s spending, biggest first'**
+  String get homeAboutSpending;
+
+  /// No description provided for @homeAboutPeople.
+  ///
+  /// In en, this message translates to:
+  /// **'Who owes you, whom you owe'**
+  String get homeAboutPeople;
+
+  /// Under 'Warranties ending soon' in Add to Home.
+  ///
+  /// In en, this message translates to:
+  /// **'Ending within {days} days'**
+  String homeAboutWarranties(int days);
+
+  /// No description provided for @homeAboutToPay.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s still to pay, soonest first'**
+  String get homeAboutToPay;
+
+  /// No description provided for @homeAboutRecurring.
+  ///
+  /// In en, this message translates to:
+  /// **'The next repeating payments'**
+  String get homeAboutRecurring;
+
+  /// No description provided for @homeAboutBudgets.
+  ///
+  /// In en, this message translates to:
+  /// **'Every category budget this month'**
+  String get homeAboutBudgets;
+
+  /// No description provided for @homeSectionEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here right now'**
+  String get homeSectionEmpty;
+
+  /// While arranging Home: opens the list of quick actions to show.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose'**
+  String get quickActionsChoose;
+
+  /// Under the quick actions list: the fewest allowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep at least {count}'**
+  String quickActionsAtLeast(int count);
+
+  /// On a section's drag handle while arranging Home; the section's own name is just below.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get homeMoveHandle;
+
+  /// One spotlight on Arrange Home, shown once after updating to 1.1.1 (DECISIONS #204).
+  ///
+  /// In en, this message translates to:
+  /// **'New: arrange Home your way'**
+  String get arrangeIntroTitle;
+
+  /// Under arrangeIntroTitle, and on the first-run tour's Arrange Home step.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Arrange Home, or hold any section, to move sections, hide them, and add new ones like Spending, People and Warranties.'**
+  String get arrangeIntroBody;
+
+  /// Opens what the spotlight is about.
+  ///
+  /// In en, this message translates to:
+  /// **'Try it'**
+  String get tryIt;
 }
 
 class _AppLocalizationsDelegate

@@ -13,10 +13,14 @@
     <!-- Bill reminders (Android 13+ asks the user) and restoring them after a reboot. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Android's own backup leaves the database and receipts out
+         (res/xml, DECISIONS #207). -->
     <application
         android:label="Kharcha"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:fullBackupContent="@xml/backup_rules"
+        android:dataExtractionRules="@xml/data_extraction_rules">
         <!-- Collection starts off: only release builds turn it on
              (FirebaseTelemetry.start), so debug runs, tests and emulators
              never count as users (DECISIONS #153). -->

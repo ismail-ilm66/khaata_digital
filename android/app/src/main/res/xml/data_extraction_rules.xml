@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+. Android's cloud backup copies files while the app may be
+     writing, and a database restored without its -wal file lost its
+     schema version and crashed at every start (DECISIONS #207). Kharcha
+     makes its own backups (Backup & data); receipts and photos only make
+     sense with the database they belong to. A phone-to-phone transfer
+     copies everything at once, so it still carries them. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="app_flutter/kharcha.sqlite" />
+        <exclude domain="root" path="app_flutter/kharcha.sqlite-wal" />
+        <exclude domain="root" path="app_flutter/kharcha.sqlite-shm" />
+        <exclude domain="root" path="app_flutter/kharcha.sqlite-journal" />
+        <exclude domain="root" path="app_flutter/receipts/" />
+    </cloud-backup>
+</data-extraction-rules>

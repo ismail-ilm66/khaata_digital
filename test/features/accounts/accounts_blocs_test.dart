@@ -5,6 +5,7 @@ import 'package:khaata_digital/features/accounts/domain/account_type.dart';
 import 'package:khaata_digital/features/accounts/presentation/account_form_cubit.dart';
 import 'package:khaata_digital/features/accounts/presentation/accounts_bloc.dart';
 
+import '../../helpers/test_receipts.dart';
 import '../../helpers/test_repos.dart';
 
 void main() {
@@ -14,7 +15,7 @@ void main() {
 
   group('AccountFormCubit', () {
     test('a preset pre-fills name, type, badge and colour', () {
-      final cubit = AccountFormCubit(r.accounts)
+      final cubit = AccountFormCubit(r.accounts, testReceiptStore())
         ..startNew(
           preset: AccountPresets.byKey('jazzcash'),
           currency: Currency.pkr,
@@ -27,7 +28,7 @@ void main() {
     });
 
     test('saving a duplicate name flags it instead of saving', () async {
-      final cubit = AccountFormCubit(r.accounts)
+      final cubit = AccountFormCubit(r.accounts, testReceiptStore())
         ..startNew(currency: Currency.pkr);
       cubit.update(cubit.state.draft.copyWith(name: 'cash'));
       await cubit.save();
@@ -37,7 +38,7 @@ void main() {
 
     test('archive from the edit form', () async {
       final id = await r.ledger.account('Old');
-      final cubit = AccountFormCubit(r.accounts)
+      final cubit = AccountFormCubit(r.accounts, testReceiptStore())
         ..startEdit((await r.accounts.byId(id))!);
       await cubit.archive();
       expect(cubit.state.status, AccountFormStatus.archived);

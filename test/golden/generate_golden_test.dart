@@ -133,6 +133,53 @@ void main() {
             );
       }
 
+      // v7: a Rs 85,000 fridge from Meezan Bank with a 1-year warranty on
+      // the expense, and a washing machine bought before the app with a
+      // 2-year warranty, its price and one photo of the slip.
+      final fridge = await db.transactionsDao.add(
+        TransactionsCompanion.insert(
+          type: TransactionType.expense,
+          amountMinor: 8500000,
+          currencyCode: 'PKR',
+          accountId: meezan,
+          categoryId: Value(cat['Home']),
+          occurredAt: DateTime.utc(2026, 11, 10, 11),
+          note: const Value('Fridge'),
+        ),
+      );
+      await db.warrantiesDao.create(
+        WarrantiesCompanion.insert(
+          item: 'Fridge',
+          startDate: DateTime.utc(2026, 11, 10),
+          endDate: DateTime.utc(2027, 11, 10),
+          months: const Value(12),
+          priceMinor: const Value(8500000),
+          currencyCode: const Value('PKR'),
+          transactionId: Value(fridge),
+        ),
+      );
+      final washer = await db.warrantiesDao.create(
+        WarrantiesCompanion.insert(
+          item: 'Washing machine',
+          shop: const Value('Al-Fatah'),
+          startDate: DateTime.utc(2025, 6, 1),
+          endDate: DateTime.utc(2027, 6, 1),
+          months: const Value(24),
+          priceMinor: const Value(6500000),
+          currencyCode: const Value('PKR'),
+          note: const Value('Motor 10 years'),
+        ),
+      );
+      await db.warrantiesDao.addPhoto(
+        WarrantyPhotosCompanion.insert(
+          warrantyId: washer,
+          fileName: 'golden-slip.jpg',
+          mime: 'image/jpeg',
+          byteSize: 5,
+          sha256: 'b' * 64,
+        ),
+      );
+
       final out = File('test/fixtures/golden/v${db.schemaVersion}/kharcha.db');
       expect(out.existsSync(), isFalse, reason: 'fixtures are frozen');
       out.parent.createSync(recursive: true);

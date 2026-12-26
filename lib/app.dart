@@ -24,6 +24,7 @@ import 'features/recurring/domain/recurring_rule.dart';
 import 'features/reminders/data/daily_reminders.dart';
 import 'features/transactions/presentation/form/entry_editor_screen.dart';
 import 'features/to_pay/domain/planned_payment.dart';
+import 'features/warranties/domain/warranty.dart';
 import 'core/telemetry/usage_profile.dart';
 import 'features/feedback/presentation/feedback_threads_cubit.dart';
 import 'features/accounts/domain/account_logos.dart';
@@ -53,6 +54,9 @@ class _KharchaAppState extends State<KharchaApp> {
   /// To pay reminders follow the list: any change (add, edit, paid,
   /// deleted, a restore) re-schedules them.
   late final StreamSubscription<void> _toPayReminders;
+
+  /// Warranty reminders follow the warranties the same way.
+  late final StreamSubscription<void> _warrantyReminders;
 
   /// Reminders to add spending follow the entries.
   late final StreamSubscription<void> _dailyReminders;
@@ -85,6 +89,16 @@ class _KharchaAppState extends State<KharchaApp> {
           }
         })
         .listen(null);
+    _warrantyReminders = getIt<WarrantiesRepository>()
+        .watchAll()
+        .asyncMap((all) async {
+          try {
+            await reminders.syncWarranties(all);
+          } catch (e) {
+            debugPrint('Kharcha: warranty reminder sync failed: $e');
+          }
+        })
+        .listen(null);
     _reminderTaps = reminders.opened.listen((tap) {
       getIt<Telemetry>().event('reminder_opened', {
         'kind': tap.kind.name,
@@ -97,6 +111,10 @@ class _KharchaAppState extends State<KharchaApp> {
           _router.push(Routes.messages);
         case ReminderKind.recurring:
           _router.push(Routes.recurring);
+        case ReminderKind.warranty:
+          _router.push(
+            tap.id == null ? Routes.warranties : Routes.warranty(tap.id!),
+          );
         // Saved from here, the entry reports it came from a reminder.
         case ReminderKind.nudge:
           _router.push(
@@ -138,6 +156,7 @@ class _KharchaAppState extends State<KharchaApp> {
   void dispose() {
     _relock.cancel();
     _toPayReminders.cancel();
+    _warrantyReminders.cancel();
     _reminderTaps.cancel();
     _dailyReminders.cancel();
     _lifecycle.dispose();
@@ -159,6 +178,7 @@ class _KharchaAppState extends State<KharchaApp> {
         BlocProvider.value(value: getIt<AccountsByUseCubit>()),
         BlocProvider.value(value: getIt<NetWorthLoansCubit>()),
         BlocProvider.value(value: getIt<HomeAccountsGridCubit>()),
+        BlocProvider.value(value: getIt<HomeLayoutCubit>()),
         BlocProvider.value(value: getIt<FeedbackThreadsCubit>()),
       ],
       child: Builder(

@@ -38,6 +38,7 @@ class PageScaffold extends StatelessWidget {
     this.bottom,
     this.onRefresh,
     this.fitTitle = false,
+    this.controller,
   });
 
   final String title;
@@ -56,10 +57,14 @@ class PageScaffold extends StatelessWidget {
   /// The title stays on one line, shrinking to fit (Home's month).
   final bool fitTitle;
 
+  /// For a page that scrolls itself (Home back to the top to arrange).
+  final ScrollController? controller;
+
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final Widget list = CustomScrollView(
+      controller: controller,
       physics: onRefresh == null ? null : const AlwaysScrollableScrollPhysics(),
       slivers: [
         SliverToBoxAdapter(

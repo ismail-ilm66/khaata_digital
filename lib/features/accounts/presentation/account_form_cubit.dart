@@ -5,7 +5,9 @@ import 'package:injectable/injectable.dart';
 import '../../../core/error/app_failure.dart';
 import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
+import '../../transactions/data/receipt_store.dart';
 import '../domain/account.dart';
+import '../domain/account_logos.dart';
 import '../domain/account_presets.dart';
 import '../domain/account_type.dart';
 
@@ -46,7 +48,7 @@ class AccountFormState extends Equatable {
 /// Create (from a preset or blank) and edit an account.
 @injectable
 class AccountFormCubit extends Cubit<AccountFormState> {
-  AccountFormCubit(this._repo)
+  AccountFormCubit(this._repo, this._receipts)
     : super(
         const AccountFormState(
           draft: AccountDraft(
@@ -59,6 +61,7 @@ class AccountFormCubit extends Cubit<AccountFormState> {
       );
 
   final AccountsRepository _repo;
+  final ReceiptStore _receipts;
 
   /// A new account, pre-filled from [preset] when chosen in the picker.
   void startNew({AccountPreset? preset, required Currency currency}) {
@@ -76,11 +79,16 @@ class AccountFormCubit extends Cubit<AccountFormState> {
     );
   }
 
-  void startEdit(Account account) =>
-      emit(AccountFormState(draft: account.toDraft(), editingId: account.id));
+  void startEdit(Account account) {
+    _openedIcon = account.iconKey;
+    emit(AccountFormState(draft: account.toDraft(), editingId: account.id));
+  }
 
   void update(AccountDraft draft) =>
       emit(state.copyWith(draft: draft, duplicateName: false));
+
+  /// The icon the account had when opened, to tidy up a replaced picture.
+  String? _openedIcon;
 
   Future<void> save() async {
     if (state.draft.name.trim().isEmpty) return;
@@ -90,6 +98,11 @@ class AccountFormCubit extends Cubit<AccountFormState> {
         await _repo.update(id, state.draft);
       } else {
         await _repo.create(state.draft);
+      }
+      // A picture replaced by something else is no longer needed (#203).
+      final old = AccountLogos.photoOf(_openedIcon);
+      if (old != null && state.draft.iconKey != _openedIcon) {
+        await _receipts.delete(old);
       }
       emit(state.copyWith(status: AccountFormStatus.saved));
     } on DuplicateNameFailure {

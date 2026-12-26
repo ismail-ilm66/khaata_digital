@@ -23,6 +23,8 @@ abstract final class Routes {
   static const personPattern = '/people/:id';
   static const recurring = '/recurring';
   static const toPay = '/to-pay';
+  static const warranties = '/warranties';
+  static const warrantyPattern = '/warranties/:id';
   static const messages = '/messages';
   static const addEntry = '/add';
   static const editEntryPattern = '/edit/:id';
@@ -46,6 +48,7 @@ abstract final class Routes {
   static String toAccount(String personId) => '/to-account/$personId';
   static String editEntry(String id) => '/edit/$id';
   static String person(String id) => '/people/$id';
+  static String warranty(String id) => '/warranties/$id';
 
   /// People on a given tab (`receive`, `owe`, `settled`).
   static String peopleTab(String tab) => '/people?tab=$tab';

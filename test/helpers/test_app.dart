@@ -39,6 +39,8 @@ Future<AppDatabase> setUpTestApp({
     await db.settingsDao.write(SettingKey.onboardingDone, 'true');
     // Tests that want the Home tour turn it back on.
     await db.settingsDao.write(SettingKey.tourDone, 'true');
+    // Likewise the Arrange Home spotlight (#204).
+    await db.settingsDao.write(SettingKey.arrangeIntroDone, 'true');
   }
   // A phone in Pakistan, whatever machine runs the tests.
   CountryCubit.deviceCountry = () => 'PK';

@@ -40,7 +40,7 @@ class Section extends StatelessWidget {
       ],
     );
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+      padding: EdgeInsets.only(bottom: SectionGap.of(context)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -83,4 +83,19 @@ class Section extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The space under each [Section] below it: [AppSpacing.xl] unless set.
+/// Arranging Home sets none, as it frames and spaces sections itself.
+class SectionGap extends InheritedWidget {
+  const SectionGap({super.key, required this.gap, required super.child});
+
+  final double gap;
+
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<SectionGap>()?.gap ??
+      AppSpacing.xl;
+
+  @override
+  bool updateShouldNotify(SectionGap old) => gap != old.gap;
 }

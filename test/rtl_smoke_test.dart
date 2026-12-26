@@ -21,6 +21,7 @@ import 'package:khaata_digital/features/security/presentation/lock_cubit.dart';
 import 'package:khaata_digital/features/settings/presentation/cubit/locale_cubit.dart';
 import 'package:khaata_digital/features/transactions/domain/ledger_entry.dart';
 import 'package:khaata_digital/features/transactions/domain/transaction_type.dart';
+import 'package:khaata_digital/features/warranties/domain/warranty.dart';
 
 import 'helpers/test_app.dart';
 import 'helpers/test_db.dart';
@@ -33,6 +34,7 @@ void main() {
   late AppDatabase db;
   late String entryId;
   late String personId;
+  late String warrantyId;
   late List<int> backupBytes;
 
   Future<void> seed() async {
@@ -77,6 +79,21 @@ void main() {
         note: 'مسجد',
       ),
     );
+    final today = CalendarDay.of(DateTime.now());
+    await getIt<WarrantiesRepository>().saveForTransaction(
+      entryId,
+      WarrantyDraft(item: 'فریج', start: today, months: 12),
+    );
+    warrantyId = await getIt<WarrantiesRepository>().add(
+      WarrantyDraft(
+        item: 'واشنگ مشین بہت لمبے نام کے ساتھ',
+        shop: 'الفتح',
+        start: today.addMonths(-23),
+        months: 24,
+        price: Money.major(65000, Currency.pkr),
+        note: 'موٹر کی دس سال',
+      ),
+    );
     backupBytes = (await getIt<BackupService>().create()).bytes;
     await getIt<LocaleCubit>().set(LocaleCubit.urdu);
   }
@@ -96,6 +113,8 @@ void main() {
     Routes.person(personId): () => null,
     Routes.recurring: () => null,
     Routes.toPay: () => null,
+    Routes.warranties: () => null,
+    Routes.warranty(warrantyId): () => null,
     Routes.messages: () => null,
     Routes.addEntry: () => null,
     Routes.editEntry(entryId): () => null,

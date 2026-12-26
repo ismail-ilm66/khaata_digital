@@ -97,12 +97,16 @@ class CategoryBars extends StatefulWidget {
     required this.total,
     required this.noCategoryLabel,
     required this.onCategoryTap,
+    this.masked = false,
   });
 
   final List<CategorySlice> slices;
   final Money total;
   final String noCategoryLabel;
   final void Function(Category? category) onCategoryTap;
+
+  /// Hide-balances mode (Home): amounts become dots; bars and shares stay.
+  final bool masked;
 
   static const int shown = 5;
 
@@ -194,7 +198,11 @@ class _CategoryBarsState extends State<CategoryBars> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    AmountText(amount, style: context.text.labelLarge),
+                    AmountText(
+                      amount,
+                      masked: widget.masked,
+                      style: context.text.labelLarge,
+                    ),
                     Text(
                       '${percent(amount)}%',
                       style: context.text.bodySmall!.copyWith(

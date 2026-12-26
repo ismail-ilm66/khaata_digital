@@ -116,6 +116,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get budgetUsedShort => 'used';
+
+  @override
   String budgetCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2769,4 +2772,288 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreThisBackup => 'Restore this backup';
+
+  @override
+  String get logo => 'Logo';
+
+  @override
+  String get logoFromName => 'From the name';
+
+  @override
+  String logoFromNameFound(String bank) {
+    return '$bank · from the name';
+  }
+
+  @override
+  String get logoNoneFound => 'No bank in the name: choose one';
+
+  @override
+  String get logoNone => 'No logo';
+
+  @override
+  String get logoPhoto => 'Your picture';
+
+  @override
+  String get logoChoosePhoto => 'Choose from photos';
+
+  @override
+  String get logoOtherCountries => 'Other countries';
+
+  @override
+  String get logoPhotoFailed => 'Couldn\'t use that picture. Try another one.';
+
+  @override
+  String get warranties => 'Warranties';
+
+  @override
+  String get warranty => 'Warranty';
+
+  @override
+  String get warrantyNone => 'None';
+
+  @override
+  String warrantyMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years',
+      one: '1 year',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get warrantyPickEnd => 'Pick end date';
+
+  @override
+  String get warrantyItem => 'Item';
+
+  @override
+  String get warrantyItemHint => 'Fridge, phone, AC…';
+
+  @override
+  String get warrantyItemRequired => 'Name the item';
+
+  @override
+  String warrantyEndsRemind(String date) {
+    return 'Ends $date · we\'ll remind you 30 and 7 days before';
+  }
+
+  @override
+  String warrantyEnds(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String warrantyEndedOn(String date) {
+    return 'Ended $date';
+  }
+
+  @override
+  String get warrantyEnded => 'Ended';
+
+  @override
+  String get warrantyEndsToday => 'Ends today';
+
+  @override
+  String warrantyDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get warrantyEndingSoon => 'Ending soon';
+
+  @override
+  String get warrantyActive => 'Active';
+
+  @override
+  String warrantyUntil(String date) {
+    return 'Until $date';
+  }
+
+  @override
+  String get addWarranty => 'Add warranty';
+
+  @override
+  String get editWarranty => 'Edit warranty';
+
+  @override
+  String get warrantyShop => 'Shop';
+
+  @override
+  String get warrantyShopHint => 'Where you bought it (optional)';
+
+  @override
+  String get warrantyBoughtOn => 'Bought on';
+
+  @override
+  String get warrantyLength => 'Warranty length';
+
+  @override
+  String get warrantyPrice => 'Price (optional)';
+
+  @override
+  String get warrantyPhotos => 'Photos';
+
+  @override
+  String get warrantyPhotosHint => 'The slip and the warranty card';
+
+  @override
+  String get addPhoto => 'Add photo';
+
+  @override
+  String get warrantiesEmptyTitle => 'No warranties yet';
+
+  @override
+  String get warrantiesEmptyBody =>
+      'Keep each warranty\'s end date and slip here, and we\'ll remind you before it ends. You can also add one to an expense under Add more.';
+
+  @override
+  String get deleteWarrantyTitle => 'Delete this warranty?';
+
+  @override
+  String get deleteWarrantyBody => 'Its photos will be deleted too.';
+
+  @override
+  String get deleteLinkedWarrantyBody => 'The expense and its receipts stay.';
+
+  @override
+  String get warrantyDeleted => 'Warranty deleted';
+
+  @override
+  String warrantyReminderTitle(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Warranty ends in $days days',
+      one: 'Warranty ends tomorrow',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyReminderBody(String item, String date) {
+    return '$item · ends $date';
+  }
+
+  @override
+  String warrantyEndingCount(int count) {
+    return '$count ending soon';
+  }
+
+  @override
+  String get warrantyFromExpenseHint =>
+      'Photos come from the expense\'s receipts.';
+
+  @override
+  String get arrangeHome => 'Arrange Home';
+
+  @override
+  String get arrangeHomeHint => 'Drag a section by its handle, or hide it';
+
+  @override
+  String get homeHide => 'Hide';
+
+  @override
+  String homeMove(String section) {
+    return 'Move $section';
+  }
+
+  @override
+  String get addToHome => 'Add to Home';
+
+  @override
+  String get homeAllShown => 'Everything is on Home.';
+
+  @override
+  String get homeReset => 'Reset';
+
+  @override
+  String get homeSectionSummary => 'Net worth card';
+
+  @override
+  String get homeSectionQuickActions => 'Quick actions';
+
+  @override
+  String get spendingByCategory => 'Spending by category';
+
+  @override
+  String get warrantiesEndingSoon => 'Warranties ending soon';
+
+  @override
+  String get homeAboutSummary => 'Net worth, money in and out, budget';
+
+  @override
+  String get homeAboutQuickActions => 'Shortcuts to add an entry';
+
+  @override
+  String get homeAboutAccounts => 'Every account and its balance';
+
+  @override
+  String get homeAboutAttention =>
+      'Budgets near their limit, bills to pay, udhaar';
+
+  @override
+  String get homeAboutRecent => 'Your latest entries';
+
+  @override
+  String get homeAboutSpending => 'The month\'s spending, biggest first';
+
+  @override
+  String get homeAboutPeople => 'Who owes you, whom you owe';
+
+  @override
+  String homeAboutWarranties(int days) {
+    return 'Ending within $days days';
+  }
+
+  @override
+  String get homeAboutToPay => 'What\'s still to pay, soonest first';
+
+  @override
+  String get homeAboutRecurring => 'The next repeating payments';
+
+  @override
+  String get homeAboutBudgets => 'Every category budget this month';
+
+  @override
+  String get homeSectionEmpty => 'Nothing here right now';
+
+  @override
+  String get quickActionsChoose => 'Choose';
+
+  @override
+  String quickActionsAtLeast(int count) {
+    return 'Keep at least $count';
+  }
+
+  @override
+  String get homeMoveHandle => 'Move';
+
+  @override
+  String get arrangeIntroTitle => 'New: arrange Home your way';
+
+  @override
+  String get arrangeIntroBody =>
+      'Tap Arrange Home, or hold any section, to move sections, hide them, and add new ones like Spending, People and Warranties.';
+
+  @override
+  String get tryIt => 'Try it';
 }

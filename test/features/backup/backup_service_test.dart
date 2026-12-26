@@ -10,6 +10,7 @@ import 'package:khaata_digital/core/db/app_database.dart';
 import 'package:khaata_digital/core/money/currency.dart';
 import 'package:khaata_digital/core/money/money.dart';
 import 'package:khaata_digital/features/accounts/data/accounts_dao.dart';
+import 'package:khaata_digital/features/accounts/domain/account_logos.dart';
 import 'package:khaata_digital/features/backup/data/backup_archive.dart';
 import 'package:khaata_digital/features/backup/data/backup_service.dart';
 import 'package:khaata_digital/features/backup/domain/backup.dart';
@@ -128,6 +129,27 @@ void main() {
     await old.db.budgetsDao.setBudget(const CycleId(2026, 9), 5000000);
     await old.db.settingsDao.write(SettingKey.monthStartDay, '25');
   }
+
+  test("an account's own picture travels with the backup (#203)", () async {
+    final stored = await old.receipts.store(
+      fakeImage('logo.jpg', List.generate(2000, (i) => i % 241)),
+    );
+    final id = await old.ledger.account('Committee');
+    await old.db.accountsDao.edit(
+      id,
+      AccountsCompanion(icon: Value(AccountLogos.photoKey(stored.fileName))),
+    );
+    final backup = await old.backups.create();
+    await fresh.backups.restore(backup.bytes, mode: RestoreMode.replace);
+    final restored = (await fresh.db.accountsDao.balances())
+        .map((b) => b.account)
+        .firstWhere((a) => a.name == 'Committee');
+    final name = AccountLogos.photoOf(restored.icon)!;
+    expect(
+      await File(await fresh.receipts.pathOf(name)).readAsBytes(),
+      await File(await old.receipts.pathOf(stored.fileName)).readAsBytes(),
+    );
+  });
 
   group('backup → uninstall → reinstall → restore (M5 acceptance)', () {
     test('reproduces exact balances and byte-identical receipts', () async {

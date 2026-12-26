@@ -26,6 +26,9 @@ extension DateLabels on BuildContext {
         .format(local);
   }
 
+  /// "25 Dec 2027", always with the year (warranty ends, far-off dates).
+  String fullDate(DateTime local) => DateFormat.yMMMd(_locale).format(local);
+
   /// "2:30 PM".
   String timeLabel(DateTime local) => DateFormat.jm(_locale).format(local);
 

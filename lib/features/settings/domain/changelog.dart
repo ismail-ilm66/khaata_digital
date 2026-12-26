@@ -3,6 +3,20 @@
 /// language for everything else.
 const List<({String version, String date, List<String> notes})> changelog = [
   (
+    version: '1.1.1',
+    date: '2026-12',
+    notes: [
+      'Arrange Home your way: hold any section, or tap Arrange Home at the bottom, then drag sections into your order, hide the ones you don\'t need, and add Spending by category, People, Warranties ending soon, To pay, Recurring or Budgets. You can choose the quick actions too.',
+      'A clearer card on Home: a ring shows how much of your budget is used, and In and Out are easier to read.',
+      'Warranties: add one to an expense under Add more, or on its own from More → Warranties for things you bought before. Keep the slip and card photos, see what ends soon, and get a reminder 30 and 7 days before a warranty ends.',
+      'Cash, savings, cards and wallets without a bank logo now have colourful pictures of their own.',
+      'Logos for more banks and wallets: Faysal Bank, Bank Al Habib, Habib Metro, NBP, Bank of Punjab, BankIslami, JS Bank, Zindigi, Soneri, UPaisa, National Savings and more.',
+      'An account named your own way still finds its logo ("Meezan Salary", "HBL 2"), and the new Logo row in the account form lets you pick any bank\'s logo, none, or a photo of your own.',
+      'Imports Hysab Kitab\'s account-data export (the file with summary, accounts and transactions sheets) and Money Manager exports with the right expense and income, and pairs transfers in files that aren\'t in date order.',
+      'Fixed a crash at start on some phones, and a rare crash when tapping a button as its screen closed.',
+    ],
+  ),
+  (
     version: '1.1.0',
     date: '2026-12',
     notes: [

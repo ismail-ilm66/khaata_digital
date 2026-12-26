@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/telemetry/telemetry.dart';
+import '../../../../core/dates/calendar_day.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/error/app_failure.dart';
 import '../../../../core/l10n/date_labels.dart';
@@ -41,6 +42,8 @@ import '../../../recurring/domain/recurrence.dart';
 import '../../../recurring/domain/recurring_rule.dart';
 import '../../../recurring/presentation/recurring_screen.dart';
 import '../../../to_pay/domain/planned_payment.dart';
+import '../../../warranties/presentation/warranty_sheet.dart';
+import '../../../warranties/presentation/warranty_widgets.dart';
 import '../../domain/bill_split.dart';
 import '../../domain/transaction_type.dart';
 import '../widgets/receipts.dart';
@@ -236,6 +239,16 @@ class _EditorState extends State<_Editor> {
                     );
                     if (s.editingId == null) {
                       unawaited(getIt<UsageProfile>().checkMilestones());
+                    }
+                    // A new warranty reminds before it ends: that needs
+                    // the phone's permission.
+                    if (s.canWarranty &&
+                        s.warranty != null &&
+                        s.warrantyOn == null) {
+                      getIt<Telemetry>().event('warranty_added', {
+                        'source': 'expense',
+                      });
+                      unawaited(getIt<ReminderScheduler>().requestPermission());
                     }
                     final messenger = ScaffoldMessenger.of(context);
                     // The app underneath, which outlives this screen.
@@ -1367,8 +1380,9 @@ class _OptionTile extends StatelessWidget {
   }
 }
 
-/// Equal tiles in one row; [columns] keeps their width the same when some
-/// are missing (no Split on an income, no Repeat when editing).
+/// Equal tiles in rows of [columns]; [columns] keeps their width the same
+/// when some are missing (no Split on an income, no Repeat when editing).
+/// More tiles than [columns] wrap onto the next row.
 class _TileRow extends StatelessWidget {
   const _TileRow({required this.children, this.columns});
 
@@ -1378,15 +1392,25 @@ class _TileRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final n = columns ?? children.length;
+    final rows = (children.length / n).ceil().clamp(1, children.length + 1);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
         children: [
-          for (var i = 0; i < n; i++) ...[
-            if (i > 0) const SizedBox(width: AppSpacing.s),
-            Expanded(
-              child: i < children.length ? children[i] : const SizedBox(),
+          for (var r = 0; r < rows; r++) ...[
+            if (r > 0) const SizedBox(height: AppSpacing.s),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < n; i++) ...[
+                  if (i > 0) const SizedBox(width: AppSpacing.s),
+                  Expanded(
+                    child: r * n + i < children.length
+                        ? children[r * n + i]
+                        : const SizedBox(),
+                  ),
+                ],
+              ],
             ),
           ],
         ],
@@ -1468,8 +1492,10 @@ class _WhenSection extends StatelessWidget {
   }
 }
 
-/// Receipt, tags, split and repeat as labelled tiles; each caption says
-/// what's set ("1 receipt", "Split · 2", "Monthly").
+/// Receipt, tags, split, repeat and warranty as labelled tiles; each
+/// caption says what's set ("1 receipt", "Split · 2", "Monthly", "1 year").
+/// Five fit in a row on most phones; at large text or on a narrow phone
+/// they wrap into rows of three.
 class _AddMore extends StatelessWidget {
   const _AddMore({required this.state});
 
@@ -1485,104 +1511,140 @@ class _AddMore extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _FieldLabel(l.addMore),
-        _TileRow(
-          columns: 4,
-          children: [
-            _OptionTile(
-              key: const Key('receiptChip'),
-              top: const Icon(AppIcons.camera),
-              caption: receipts == 0 ? l.receipt : l.receiptCount(receipts),
-              selected: receipts > 0,
-              onTap: () async {
-                if (receipts == 0) {
-                  final path = await pickReceiptImage(context);
-                  if (path != null) bloc.add(ReceiptAdded(path));
-                  return;
-                }
-                await showAppSheet<void>(
-                  context,
-                  title: l.receipts,
-                  builder: (_) => BlocProvider.value(
-                    value: bloc,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.xl,
-                        0,
-                        AppSpacing.xl,
-                        AppSpacing.xl,
-                      ),
-                      child:
-                          BlocBuilder<
-                            TransactionFormBloc,
-                            TransactionFormState
-                          >(
-                            builder: (context, s) => ReceiptStrip(
-                              receipts: [
-                                for (final a in s.keptAttachments)
-                                  ReceiptRef.stored(a),
-                                for (final p in s.newReceiptPaths)
-                                  ReceiptRef.picked(p),
-                              ],
-                              onAdd: (path) => bloc.add(ReceiptAdded(path)),
-                              onRemove: (r) => bloc.add(
-                                ReceiptRemoved(
-                                  attachment: r.attachment,
-                                  path: r.path,
+        LayoutBuilder(
+          builder: (context, box) {
+            final tile =
+                (box.maxWidth - 2 * AppSpacing.page - 4 * AppSpacing.s) / 5;
+            final fits = tile >= MediaQuery.textScalerOf(context).scale(56);
+            return _TileRow(
+              columns: fits ? 5 : 3,
+              children: [
+                _OptionTile(
+                  key: const Key('receiptChip'),
+                  top: const Icon(AppIcons.camera),
+                  caption: receipts == 0 ? l.receipt : l.receiptCount(receipts),
+                  selected: receipts > 0,
+                  onTap: () async {
+                    if (receipts == 0) {
+                      final path = await pickReceiptImage(context);
+                      if (path != null) bloc.add(ReceiptAdded(path));
+                      return;
+                    }
+                    await showAppSheet<void>(
+                      context,
+                      title: l.receipts,
+                      builder: (_) => BlocProvider.value(
+                        value: bloc,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.xl,
+                            0,
+                            AppSpacing.xl,
+                            AppSpacing.xl,
+                          ),
+                          child:
+                              BlocBuilder<
+                                TransactionFormBloc,
+                                TransactionFormState
+                              >(
+                                builder: (context, s) => ReceiptStrip(
+                                  receipts: [
+                                    for (final a in s.keptAttachments)
+                                      ReceiptRef.stored(a),
+                                    for (final p in s.newReceiptPaths)
+                                      ReceiptRef.picked(p),
+                                  ],
+                                  onAdd: (path) => bloc.add(ReceiptAdded(path)),
+                                  onRemove: (r) => bloc.add(
+                                    ReceiptRemoved(
+                                      attachment: r.attachment,
+                                      path: r.path,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ),
-                    ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                _OptionTile(
+                  key: const Key('tagsChip'),
+                  top: const Icon(AppIcons.tag),
+                  caption: state.tags.isEmpty
+                      ? l.tags
+                      : l.tagCount(state.tags.length),
+                  selected: state.tags.isNotEmpty,
+                  onTap: () async {
+                    final text = await editTextSheet(
+                      context,
+                      title: l.tags,
+                      initial: state.tags.join(', '),
+                      hint: l.tagsHint,
+                      doneLabel: l.done,
+                    );
+                    if (text != null) bloc.add(TagsChanged(text));
+                  },
+                ),
+                if (state.canSplit)
+                  _OptionTile(
+                    key: const Key('splitChip'),
+                    top: Icon(AppIcons.people.regular),
+                    caption: state.isSplit
+                        ? '${l.split} · ${state.splitWith.length}'
+                        : l.split,
+                    selected: state.isSplit,
+                    onTap: () => _chooseSplitPeople(context, state),
                   ),
-                );
-              },
-            ),
-            _OptionTile(
-              key: const Key('tagsChip'),
-              top: const Icon(AppIcons.tag),
-              caption: state.tags.isEmpty
-                  ? l.tags
-                  : l.tagCount(state.tags.length),
-              selected: state.tags.isNotEmpty,
-              onTap: () async {
-                final text = await editTextSheet(
-                  context,
-                  title: l.tags,
-                  initial: state.tags.join(', '),
-                  hint: l.tagsHint,
-                  doneLabel: l.done,
-                );
-                if (text != null) bloc.add(TagsChanged(text));
-              },
-            ),
-            if (state.canSplit)
-              _OptionTile(
-                key: const Key('splitChip'),
-                top: Icon(AppIcons.people.regular),
-                caption: state.isSplit
-                    ? '${l.split} · ${state.splitWith.length}'
-                    : l.split,
-                selected: state.isSplit,
-                onTap: () => _chooseSplitPeople(context, state),
-              ),
-            if (!state.isEditing &&
-                !state.isSplit &&
-                !state.isCategorySplit &&
-                !state.isPeopleTransfer)
-              _OptionTile(
-                key: const Key('repeatChip'),
-                top: Icon(AppIcons.recurring.regular),
-                caption: state.repeat == null
-                    ? l.repeat
-                    : frequencyLabel(context, state.repeat!),
-                selected: state.repeat != null,
-                onTap: () => _chooseRepeat(context, state),
-              ),
-          ],
+                if (!state.isEditing &&
+                    !state.isSplit &&
+                    !state.isCategorySplit &&
+                    !state.isPeopleTransfer)
+                  _OptionTile(
+                    key: const Key('repeatChip'),
+                    top: Icon(AppIcons.recurring.regular),
+                    caption: state.repeat == null
+                        ? l.repeat
+                        : frequencyLabel(context, state.repeat!),
+                    selected: state.repeat != null,
+                    onTap: () => _chooseRepeat(context, state),
+                  ),
+                if (state.canWarranty)
+                  _OptionTile(
+                    key: const Key('warrantyChip'),
+                    top: Icon(AppIcons.warranty.regular),
+                    caption: switch (state.warranty) {
+                      null => l.warranty,
+                      final w when w.months != null => context.warrantyLength(
+                        w.months!,
+                      ),
+                      final w => context.shortDate(w.end.toLocal()),
+                    },
+                    selected: state.warranty != null,
+                    onTap: () => _chooseWarranty(context, state),
+                  ),
+              ],
+            );
+          },
         ),
       ],
     );
   }
+}
+
+/// Warranty: how long, and what the item is (the note until changed).
+Future<void> _chooseWarranty(
+  BuildContext context,
+  TransactionFormState state,
+) async {
+  final bloc = context.read<TransactionFormBloc>();
+  final choice = await showExpenseWarrantySheet(
+    context,
+    start: CalendarDay.of(state.occurredAt),
+    defaultItem: state.note.trim(),
+    current: state.warranty,
+  );
+  if (choice != null) bloc.add(WarrantyChanged(choice.draft));
 }
 
 class _SaveButton extends StatelessWidget {

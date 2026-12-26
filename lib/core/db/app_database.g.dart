@@ -7619,6 +7619,1246 @@ class WriteOffsCompanion extends UpdateCompanion<WriteOffRow> {
   }
 }
 
+class $WarrantiesTable extends Warranties
+    with TableInfo<$WarrantiesTable, WarrantyRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WarrantiesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newId,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, int> createdAt =
+      GeneratedColumn<int>(
+        'created_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        clientDefault: nowMillis,
+      ).withConverter<DateTime>($WarrantiesTable.$convertercreatedAt);
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, int> updatedAt =
+      GeneratedColumn<int>(
+        'updated_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        clientDefault: nowMillis,
+      ).withConverter<DateTime>($WarrantiesTable.$converterupdatedAt);
+  static const VerificationMeta _itemMeta = const VerificationMeta('item');
+  @override
+  late final GeneratedColumn<String> item = GeneratedColumn<String>(
+    'item',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 80,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _shopMeta = const VerificationMeta('shop');
+  @override
+  late final GeneratedColumn<String> shop = GeneratedColumn<String>(
+    'shop',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, int> startDate =
+      GeneratedColumn<int>(
+        'start_date',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($WarrantiesTable.$converterstartDate);
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, int> endDate =
+      GeneratedColumn<int>(
+        'end_date',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: true,
+      ).withConverter<DateTime>($WarrantiesTable.$converterendDate);
+  static const VerificationMeta _monthsMeta = const VerificationMeta('months');
+  @override
+  late final GeneratedColumn<int> months = GeneratedColumn<int>(
+    'months',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _priceMinorMeta = const VerificationMeta(
+    'priceMinor',
+  );
+  @override
+  late final GeneratedColumn<int> priceMinor = GeneratedColumn<int>(
+    'price_minor',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _currencyCodeMeta = const VerificationMeta(
+    'currencyCode',
+  );
+  @override
+  late final GeneratedColumn<String> currencyCode = GeneratedColumn<String>(
+    'currency_code',
+    aliasedName,
+    true,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 3,
+      maxTextLength: 3,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _transactionIdMeta = const VerificationMeta(
+    'transactionId',
+  );
+  @override
+  late final GeneratedColumn<String> transactionId = GeneratedColumn<String>(
+    'transaction_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES transactions (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    item,
+    shop,
+    startDate,
+    endDate,
+    months,
+    priceMinor,
+    currencyCode,
+    transactionId,
+    note,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'warranties';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WarrantyRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('item')) {
+      context.handle(
+        _itemMeta,
+        item.isAcceptableOrUnknown(data['item']!, _itemMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemMeta);
+    }
+    if (data.containsKey('shop')) {
+      context.handle(
+        _shopMeta,
+        shop.isAcceptableOrUnknown(data['shop']!, _shopMeta),
+      );
+    }
+    if (data.containsKey('months')) {
+      context.handle(
+        _monthsMeta,
+        months.isAcceptableOrUnknown(data['months']!, _monthsMeta),
+      );
+    }
+    if (data.containsKey('price_minor')) {
+      context.handle(
+        _priceMinorMeta,
+        priceMinor.isAcceptableOrUnknown(data['price_minor']!, _priceMinorMeta),
+      );
+    }
+    if (data.containsKey('currency_code')) {
+      context.handle(
+        _currencyCodeMeta,
+        currencyCode.isAcceptableOrUnknown(
+          data['currency_code']!,
+          _currencyCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('transaction_id')) {
+      context.handle(
+        _transactionIdMeta,
+        transactionId.isAcceptableOrUnknown(
+          data['transaction_id']!,
+          _transactionIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WarrantyRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WarrantyRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: $WarrantiesTable.$convertercreatedAt.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}created_at'],
+        )!,
+      ),
+      updatedAt: $WarrantiesTable.$converterupdatedAt.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}updated_at'],
+        )!,
+      ),
+      item: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item'],
+      )!,
+      shop: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shop'],
+      ),
+      startDate: $WarrantiesTable.$converterstartDate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}start_date'],
+        )!,
+      ),
+      endDate: $WarrantiesTable.$converterendDate.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}end_date'],
+        )!,
+      ),
+      months: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}months'],
+      ),
+      priceMinor: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}price_minor'],
+      ),
+      currencyCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency_code'],
+      ),
+      transactionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}transaction_id'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
+    );
+  }
+
+  @override
+  $WarrantiesTable createAlias(String alias) {
+    return $WarrantiesTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<DateTime, int> $convertercreatedAt =
+      const UtcMillisConverter();
+  static TypeConverter<DateTime, int> $converterupdatedAt =
+      const UtcMillisConverter();
+  static TypeConverter<DateTime, int> $converterstartDate =
+      const UtcMillisConverter();
+  static TypeConverter<DateTime, int> $converterendDate =
+      const UtcMillisConverter();
+}
+
+class WarrantyRow extends DataClass implements Insertable<WarrantyRow> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final String item;
+  final String? shop;
+  final DateTime startDate;
+  final DateTime endDate;
+
+  /// The length chosen; null when an end date was picked instead.
+  final int? months;
+  final int? priceMinor;
+  final String? currencyCode;
+  final String? transactionId;
+  final String note;
+  const WarrantyRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.item,
+    this.shop,
+    required this.startDate,
+    required this.endDate,
+    this.months,
+    this.priceMinor,
+    this.currencyCode,
+    this.transactionId,
+    required this.note,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    {
+      map['created_at'] = Variable<int>(
+        $WarrantiesTable.$convertercreatedAt.toSql(createdAt),
+      );
+    }
+    {
+      map['updated_at'] = Variable<int>(
+        $WarrantiesTable.$converterupdatedAt.toSql(updatedAt),
+      );
+    }
+    map['item'] = Variable<String>(item);
+    if (!nullToAbsent || shop != null) {
+      map['shop'] = Variable<String>(shop);
+    }
+    {
+      map['start_date'] = Variable<int>(
+        $WarrantiesTable.$converterstartDate.toSql(startDate),
+      );
+    }
+    {
+      map['end_date'] = Variable<int>(
+        $WarrantiesTable.$converterendDate.toSql(endDate),
+      );
+    }
+    if (!nullToAbsent || months != null) {
+      map['months'] = Variable<int>(months);
+    }
+    if (!nullToAbsent || priceMinor != null) {
+      map['price_minor'] = Variable<int>(priceMinor);
+    }
+    if (!nullToAbsent || currencyCode != null) {
+      map['currency_code'] = Variable<String>(currencyCode);
+    }
+    if (!nullToAbsent || transactionId != null) {
+      map['transaction_id'] = Variable<String>(transactionId);
+    }
+    map['note'] = Variable<String>(note);
+    return map;
+  }
+
+  WarrantiesCompanion toCompanion(bool nullToAbsent) {
+    return WarrantiesCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      item: Value(item),
+      shop: shop == null && nullToAbsent ? const Value.absent() : Value(shop),
+      startDate: Value(startDate),
+      endDate: Value(endDate),
+      months: months == null && nullToAbsent
+          ? const Value.absent()
+          : Value(months),
+      priceMinor: priceMinor == null && nullToAbsent
+          ? const Value.absent()
+          : Value(priceMinor),
+      currencyCode: currencyCode == null && nullToAbsent
+          ? const Value.absent()
+          : Value(currencyCode),
+      transactionId: transactionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(transactionId),
+      note: Value(note),
+    );
+  }
+
+  factory WarrantyRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WarrantyRow(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      item: serializer.fromJson<String>(json['item']),
+      shop: serializer.fromJson<String?>(json['shop']),
+      startDate: serializer.fromJson<DateTime>(json['startDate']),
+      endDate: serializer.fromJson<DateTime>(json['endDate']),
+      months: serializer.fromJson<int?>(json['months']),
+      priceMinor: serializer.fromJson<int?>(json['priceMinor']),
+      currencyCode: serializer.fromJson<String?>(json['currencyCode']),
+      transactionId: serializer.fromJson<String?>(json['transactionId']),
+      note: serializer.fromJson<String>(json['note']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'item': serializer.toJson<String>(item),
+      'shop': serializer.toJson<String?>(shop),
+      'startDate': serializer.toJson<DateTime>(startDate),
+      'endDate': serializer.toJson<DateTime>(endDate),
+      'months': serializer.toJson<int?>(months),
+      'priceMinor': serializer.toJson<int?>(priceMinor),
+      'currencyCode': serializer.toJson<String?>(currencyCode),
+      'transactionId': serializer.toJson<String?>(transactionId),
+      'note': serializer.toJson<String>(note),
+    };
+  }
+
+  WarrantyRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    String? item,
+    Value<String?> shop = const Value.absent(),
+    DateTime? startDate,
+    DateTime? endDate,
+    Value<int?> months = const Value.absent(),
+    Value<int?> priceMinor = const Value.absent(),
+    Value<String?> currencyCode = const Value.absent(),
+    Value<String?> transactionId = const Value.absent(),
+    String? note,
+  }) => WarrantyRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    item: item ?? this.item,
+    shop: shop.present ? shop.value : this.shop,
+    startDate: startDate ?? this.startDate,
+    endDate: endDate ?? this.endDate,
+    months: months.present ? months.value : this.months,
+    priceMinor: priceMinor.present ? priceMinor.value : this.priceMinor,
+    currencyCode: currencyCode.present ? currencyCode.value : this.currencyCode,
+    transactionId: transactionId.present
+        ? transactionId.value
+        : this.transactionId,
+    note: note ?? this.note,
+  );
+  WarrantyRow copyWithCompanion(WarrantiesCompanion data) {
+    return WarrantyRow(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      item: data.item.present ? data.item.value : this.item,
+      shop: data.shop.present ? data.shop.value : this.shop,
+      startDate: data.startDate.present ? data.startDate.value : this.startDate,
+      endDate: data.endDate.present ? data.endDate.value : this.endDate,
+      months: data.months.present ? data.months.value : this.months,
+      priceMinor: data.priceMinor.present
+          ? data.priceMinor.value
+          : this.priceMinor,
+      currencyCode: data.currencyCode.present
+          ? data.currencyCode.value
+          : this.currencyCode,
+      transactionId: data.transactionId.present
+          ? data.transactionId.value
+          : this.transactionId,
+      note: data.note.present ? data.note.value : this.note,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WarrantyRow(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('item: $item, ')
+          ..write('shop: $shop, ')
+          ..write('startDate: $startDate, ')
+          ..write('endDate: $endDate, ')
+          ..write('months: $months, ')
+          ..write('priceMinor: $priceMinor, ')
+          ..write('currencyCode: $currencyCode, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('note: $note')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    item,
+    shop,
+    startDate,
+    endDate,
+    months,
+    priceMinor,
+    currencyCode,
+    transactionId,
+    note,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WarrantyRow &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.item == this.item &&
+          other.shop == this.shop &&
+          other.startDate == this.startDate &&
+          other.endDate == this.endDate &&
+          other.months == this.months &&
+          other.priceMinor == this.priceMinor &&
+          other.currencyCode == this.currencyCode &&
+          other.transactionId == this.transactionId &&
+          other.note == this.note);
+}
+
+class WarrantiesCompanion extends UpdateCompanion<WarrantyRow> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<String> item;
+  final Value<String?> shop;
+  final Value<DateTime> startDate;
+  final Value<DateTime> endDate;
+  final Value<int?> months;
+  final Value<int?> priceMinor;
+  final Value<String?> currencyCode;
+  final Value<String?> transactionId;
+  final Value<String> note;
+  final Value<int> rowid;
+  const WarrantiesCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.item = const Value.absent(),
+    this.shop = const Value.absent(),
+    this.startDate = const Value.absent(),
+    this.endDate = const Value.absent(),
+    this.months = const Value.absent(),
+    this.priceMinor = const Value.absent(),
+    this.currencyCode = const Value.absent(),
+    this.transactionId = const Value.absent(),
+    this.note = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WarrantiesCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    required String item,
+    this.shop = const Value.absent(),
+    required DateTime startDate,
+    required DateTime endDate,
+    this.months = const Value.absent(),
+    this.priceMinor = const Value.absent(),
+    this.currencyCode = const Value.absent(),
+    this.transactionId = const Value.absent(),
+    this.note = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : item = Value(item),
+       startDate = Value(startDate),
+       endDate = Value(endDate);
+  static Insertable<WarrantyRow> custom({
+    Expression<String>? id,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<String>? item,
+    Expression<String>? shop,
+    Expression<int>? startDate,
+    Expression<int>? endDate,
+    Expression<int>? months,
+    Expression<int>? priceMinor,
+    Expression<String>? currencyCode,
+    Expression<String>? transactionId,
+    Expression<String>? note,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (item != null) 'item': item,
+      if (shop != null) 'shop': shop,
+      if (startDate != null) 'start_date': startDate,
+      if (endDate != null) 'end_date': endDate,
+      if (months != null) 'months': months,
+      if (priceMinor != null) 'price_minor': priceMinor,
+      if (currencyCode != null) 'currency_code': currencyCode,
+      if (transactionId != null) 'transaction_id': transactionId,
+      if (note != null) 'note': note,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WarrantiesCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<String>? item,
+    Value<String?>? shop,
+    Value<DateTime>? startDate,
+    Value<DateTime>? endDate,
+    Value<int?>? months,
+    Value<int?>? priceMinor,
+    Value<String?>? currencyCode,
+    Value<String?>? transactionId,
+    Value<String>? note,
+    Value<int>? rowid,
+  }) {
+    return WarrantiesCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      item: item ?? this.item,
+      shop: shop ?? this.shop,
+      startDate: startDate ?? this.startDate,
+      endDate: endDate ?? this.endDate,
+      months: months ?? this.months,
+      priceMinor: priceMinor ?? this.priceMinor,
+      currencyCode: currencyCode ?? this.currencyCode,
+      transactionId: transactionId ?? this.transactionId,
+      note: note ?? this.note,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(
+        $WarrantiesTable.$convertercreatedAt.toSql(createdAt.value),
+      );
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(
+        $WarrantiesTable.$converterupdatedAt.toSql(updatedAt.value),
+      );
+    }
+    if (item.present) {
+      map['item'] = Variable<String>(item.value);
+    }
+    if (shop.present) {
+      map['shop'] = Variable<String>(shop.value);
+    }
+    if (startDate.present) {
+      map['start_date'] = Variable<int>(
+        $WarrantiesTable.$converterstartDate.toSql(startDate.value),
+      );
+    }
+    if (endDate.present) {
+      map['end_date'] = Variable<int>(
+        $WarrantiesTable.$converterendDate.toSql(endDate.value),
+      );
+    }
+    if (months.present) {
+      map['months'] = Variable<int>(months.value);
+    }
+    if (priceMinor.present) {
+      map['price_minor'] = Variable<int>(priceMinor.value);
+    }
+    if (currencyCode.present) {
+      map['currency_code'] = Variable<String>(currencyCode.value);
+    }
+    if (transactionId.present) {
+      map['transaction_id'] = Variable<String>(transactionId.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WarrantiesCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('item: $item, ')
+          ..write('shop: $shop, ')
+          ..write('startDate: $startDate, ')
+          ..write('endDate: $endDate, ')
+          ..write('months: $months, ')
+          ..write('priceMinor: $priceMinor, ')
+          ..write('currencyCode: $currencyCode, ')
+          ..write('transactionId: $transactionId, ')
+          ..write('note: $note, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WarrantyPhotosTable extends WarrantyPhotos
+    with TableInfo<$WarrantyPhotosTable, WarrantyPhotoRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WarrantyPhotosTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    clientDefault: newId,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, int> createdAt =
+      GeneratedColumn<int>(
+        'created_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        clientDefault: nowMillis,
+      ).withConverter<DateTime>($WarrantyPhotosTable.$convertercreatedAt);
+  @override
+  late final GeneratedColumnWithTypeConverter<DateTime, int> updatedAt =
+      GeneratedColumn<int>(
+        'updated_at',
+        aliasedName,
+        false,
+        type: DriftSqlType.int,
+        requiredDuringInsert: false,
+        clientDefault: nowMillis,
+      ).withConverter<DateTime>($WarrantyPhotosTable.$converterupdatedAt);
+  static const VerificationMeta _warrantyIdMeta = const VerificationMeta(
+    'warrantyId',
+  );
+  @override
+  late final GeneratedColumn<String> warrantyId = GeneratedColumn<String>(
+    'warranty_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES warranties (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _fileNameMeta = const VerificationMeta(
+    'fileName',
+  );
+  @override
+  late final GeneratedColumn<String> fileName = GeneratedColumn<String>(
+    'file_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mimeMeta = const VerificationMeta('mime');
+  @override
+  late final GeneratedColumn<String> mime = GeneratedColumn<String>(
+    'mime',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _byteSizeMeta = const VerificationMeta(
+    'byteSize',
+  );
+  @override
+  late final GeneratedColumn<int> byteSize = GeneratedColumn<int>(
+    'byte_size',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sha256Meta = const VerificationMeta('sha256');
+  @override
+  late final GeneratedColumn<String> sha256 = GeneratedColumn<String>(
+    'sha256',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 64,
+      maxTextLength: 64,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    createdAt,
+    updatedAt,
+    warrantyId,
+    fileName,
+    mime,
+    byteSize,
+    sha256,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'warranty_photos';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WarrantyPhotoRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('warranty_id')) {
+      context.handle(
+        _warrantyIdMeta,
+        warrantyId.isAcceptableOrUnknown(data['warranty_id']!, _warrantyIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_warrantyIdMeta);
+    }
+    if (data.containsKey('file_name')) {
+      context.handle(
+        _fileNameMeta,
+        fileName.isAcceptableOrUnknown(data['file_name']!, _fileNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fileNameMeta);
+    }
+    if (data.containsKey('mime')) {
+      context.handle(
+        _mimeMeta,
+        mime.isAcceptableOrUnknown(data['mime']!, _mimeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_mimeMeta);
+    }
+    if (data.containsKey('byte_size')) {
+      context.handle(
+        _byteSizeMeta,
+        byteSize.isAcceptableOrUnknown(data['byte_size']!, _byteSizeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_byteSizeMeta);
+    }
+    if (data.containsKey('sha256')) {
+      context.handle(
+        _sha256Meta,
+        sha256.isAcceptableOrUnknown(data['sha256']!, _sha256Meta),
+      );
+    } else if (isInserting) {
+      context.missing(_sha256Meta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WarrantyPhotoRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WarrantyPhotoRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      createdAt: $WarrantyPhotosTable.$convertercreatedAt.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}created_at'],
+        )!,
+      ),
+      updatedAt: $WarrantyPhotosTable.$converterupdatedAt.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.int,
+          data['${effectivePrefix}updated_at'],
+        )!,
+      ),
+      warrantyId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}warranty_id'],
+      )!,
+      fileName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file_name'],
+      )!,
+      mime: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}mime'],
+      )!,
+      byteSize: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}byte_size'],
+      )!,
+      sha256: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}sha256'],
+      )!,
+    );
+  }
+
+  @override
+  $WarrantyPhotosTable createAlias(String alias) {
+    return $WarrantyPhotosTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<DateTime, int> $convertercreatedAt =
+      const UtcMillisConverter();
+  static TypeConverter<DateTime, int> $converterupdatedAt =
+      const UtcMillisConverter();
+}
+
+class WarrantyPhotoRow extends DataClass
+    implements Insertable<WarrantyPhotoRow> {
+  final String id;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final String warrantyId;
+  final String fileName;
+  final String mime;
+  final int byteSize;
+  final String sha256;
+  const WarrantyPhotoRow({
+    required this.id,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.warrantyId,
+    required this.fileName,
+    required this.mime,
+    required this.byteSize,
+    required this.sha256,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    {
+      map['created_at'] = Variable<int>(
+        $WarrantyPhotosTable.$convertercreatedAt.toSql(createdAt),
+      );
+    }
+    {
+      map['updated_at'] = Variable<int>(
+        $WarrantyPhotosTable.$converterupdatedAt.toSql(updatedAt),
+      );
+    }
+    map['warranty_id'] = Variable<String>(warrantyId);
+    map['file_name'] = Variable<String>(fileName);
+    map['mime'] = Variable<String>(mime);
+    map['byte_size'] = Variable<int>(byteSize);
+    map['sha256'] = Variable<String>(sha256);
+    return map;
+  }
+
+  WarrantyPhotosCompanion toCompanion(bool nullToAbsent) {
+    return WarrantyPhotosCompanion(
+      id: Value(id),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      warrantyId: Value(warrantyId),
+      fileName: Value(fileName),
+      mime: Value(mime),
+      byteSize: Value(byteSize),
+      sha256: Value(sha256),
+    );
+  }
+
+  factory WarrantyPhotoRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WarrantyPhotoRow(
+      id: serializer.fromJson<String>(json['id']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      warrantyId: serializer.fromJson<String>(json['warrantyId']),
+      fileName: serializer.fromJson<String>(json['fileName']),
+      mime: serializer.fromJson<String>(json['mime']),
+      byteSize: serializer.fromJson<int>(json['byteSize']),
+      sha256: serializer.fromJson<String>(json['sha256']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'warrantyId': serializer.toJson<String>(warrantyId),
+      'fileName': serializer.toJson<String>(fileName),
+      'mime': serializer.toJson<String>(mime),
+      'byteSize': serializer.toJson<int>(byteSize),
+      'sha256': serializer.toJson<String>(sha256),
+    };
+  }
+
+  WarrantyPhotoRow copyWith({
+    String? id,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    String? warrantyId,
+    String? fileName,
+    String? mime,
+    int? byteSize,
+    String? sha256,
+  }) => WarrantyPhotoRow(
+    id: id ?? this.id,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    warrantyId: warrantyId ?? this.warrantyId,
+    fileName: fileName ?? this.fileName,
+    mime: mime ?? this.mime,
+    byteSize: byteSize ?? this.byteSize,
+    sha256: sha256 ?? this.sha256,
+  );
+  WarrantyPhotoRow copyWithCompanion(WarrantyPhotosCompanion data) {
+    return WarrantyPhotoRow(
+      id: data.id.present ? data.id.value : this.id,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      warrantyId: data.warrantyId.present
+          ? data.warrantyId.value
+          : this.warrantyId,
+      fileName: data.fileName.present ? data.fileName.value : this.fileName,
+      mime: data.mime.present ? data.mime.value : this.mime,
+      byteSize: data.byteSize.present ? data.byteSize.value : this.byteSize,
+      sha256: data.sha256.present ? data.sha256.value : this.sha256,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WarrantyPhotoRow(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('warrantyId: $warrantyId, ')
+          ..write('fileName: $fileName, ')
+          ..write('mime: $mime, ')
+          ..write('byteSize: $byteSize, ')
+          ..write('sha256: $sha256')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    createdAt,
+    updatedAt,
+    warrantyId,
+    fileName,
+    mime,
+    byteSize,
+    sha256,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WarrantyPhotoRow &&
+          other.id == this.id &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.warrantyId == this.warrantyId &&
+          other.fileName == this.fileName &&
+          other.mime == this.mime &&
+          other.byteSize == this.byteSize &&
+          other.sha256 == this.sha256);
+}
+
+class WarrantyPhotosCompanion extends UpdateCompanion<WarrantyPhotoRow> {
+  final Value<String> id;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<String> warrantyId;
+  final Value<String> fileName;
+  final Value<String> mime;
+  final Value<int> byteSize;
+  final Value<String> sha256;
+  final Value<int> rowid;
+  const WarrantyPhotosCompanion({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.warrantyId = const Value.absent(),
+    this.fileName = const Value.absent(),
+    this.mime = const Value.absent(),
+    this.byteSize = const Value.absent(),
+    this.sha256 = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  WarrantyPhotosCompanion.insert({
+    this.id = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    required String warrantyId,
+    required String fileName,
+    required String mime,
+    required int byteSize,
+    required String sha256,
+    this.rowid = const Value.absent(),
+  }) : warrantyId = Value(warrantyId),
+       fileName = Value(fileName),
+       mime = Value(mime),
+       byteSize = Value(byteSize),
+       sha256 = Value(sha256);
+  static Insertable<WarrantyPhotoRow> custom({
+    Expression<String>? id,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<String>? warrantyId,
+    Expression<String>? fileName,
+    Expression<String>? mime,
+    Expression<int>? byteSize,
+    Expression<String>? sha256,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (warrantyId != null) 'warranty_id': warrantyId,
+      if (fileName != null) 'file_name': fileName,
+      if (mime != null) 'mime': mime,
+      if (byteSize != null) 'byte_size': byteSize,
+      if (sha256 != null) 'sha256': sha256,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  WarrantyPhotosCompanion copyWith({
+    Value<String>? id,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<String>? warrantyId,
+    Value<String>? fileName,
+    Value<String>? mime,
+    Value<int>? byteSize,
+    Value<String>? sha256,
+    Value<int>? rowid,
+  }) {
+    return WarrantyPhotosCompanion(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      warrantyId: warrantyId ?? this.warrantyId,
+      fileName: fileName ?? this.fileName,
+      mime: mime ?? this.mime,
+      byteSize: byteSize ?? this.byteSize,
+      sha256: sha256 ?? this.sha256,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(
+        $WarrantyPhotosTable.$convertercreatedAt.toSql(createdAt.value),
+      );
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(
+        $WarrantyPhotosTable.$converterupdatedAt.toSql(updatedAt.value),
+      );
+    }
+    if (warrantyId.present) {
+      map['warranty_id'] = Variable<String>(warrantyId.value);
+    }
+    if (fileName.present) {
+      map['file_name'] = Variable<String>(fileName.value);
+    }
+    if (mime.present) {
+      map['mime'] = Variable<String>(mime.value);
+    }
+    if (byteSize.present) {
+      map['byte_size'] = Variable<int>(byteSize.value);
+    }
+    if (sha256.present) {
+      map['sha256'] = Variable<String>(sha256.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WarrantyPhotosCompanion(')
+          ..write('id: $id, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('warrantyId: $warrantyId, ')
+          ..write('fileName: $fileName, ')
+          ..write('mime: $mime, ')
+          ..write('byteSize: $byteSize, ')
+          ..write('sha256: $sha256, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   late final $AccountsTable accounts = $AccountsTable(this);
@@ -7642,6 +8882,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $WriteOffsTable writeOffs = $WriteOffsTable(this);
+  late final $WarrantiesTable warranties = $WarrantiesTable(this);
+  late final $WarrantyPhotosTable warrantyPhotos = $WarrantyPhotosTable(this);
   late final Index accountsActiveName = Index(
     'accounts_active_name',
     'CREATE UNIQUE INDEX accounts_active_name ON accounts (name COLLATE NOCASE) WHERE deleted_at IS NULL',
@@ -7694,6 +8936,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     'write_offs_person',
     'CREATE INDEX write_offs_person ON write_offs (person_id)',
   );
+  late final Index warrantiesTransaction = Index(
+    'warranties_transaction',
+    'CREATE INDEX warranties_transaction ON warranties (transaction_id)',
+  );
+  late final Index warrantyPhotosWarranty = Index(
+    'warranty_photos_warranty',
+    'CREATE INDEX warranty_photos_warranty ON warranty_photos (warranty_id)',
+  );
   late final AccountsDao accountsDao = AccountsDao(this as AppDatabase);
   late final CategoriesDao categoriesDao = CategoriesDao(this as AppDatabase);
   late final PeopleDao peopleDao = PeopleDao(this as AppDatabase);
@@ -7708,6 +8958,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final SettingsDao settingsDao = SettingsDao(this as AppDatabase);
   late final ToPayDao toPayDao = ToPayDao(this as AppDatabase);
   late final WriteOffsDao writeOffsDao = WriteOffsDao(this as AppDatabase);
+  late final WarrantiesDao warrantiesDao = WarrantiesDao(this as AppDatabase);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -7729,6 +8980,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     importHashes,
     plannedPayments,
     writeOffs,
+    warranties,
+    warrantyPhotos,
     accountsActiveName,
     categoriesActiveName,
     peopleActiveName,
@@ -7742,6 +8995,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     eventsName,
     budgetsCycleCategory,
     writeOffsPerson,
+    warrantiesTransaction,
+    warrantyPhotosWarranty,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -7793,6 +9048,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('planned_payments', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'transactions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('warranties', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'warranties',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('warranty_photos', kind: UpdateKind.delete)],
     ),
   ]);
 }

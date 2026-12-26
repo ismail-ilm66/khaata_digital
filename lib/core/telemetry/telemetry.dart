@@ -148,6 +148,8 @@ const _screenNames = {
   '/people/:id': 'Person',
   '/recurring': 'Recurring',
   '/to-pay': 'To pay',
+  '/warranties': 'Warranties',
+  '/warranties/:id': 'Warranty',
   '/messages': 'Your messages',
   '/backup': 'Backup',
   '/restore': 'Restore',

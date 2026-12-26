@@ -24,6 +24,7 @@ class AppRefresh {
     this._accountsByUse,
     this._netWorthLoans,
     this._homeAccountsGrid,
+    this._homeLayout,
     this._recurring,
     this._reminders,
   );
@@ -39,6 +40,7 @@ class AppRefresh {
   final AccountsByUseCubit _accountsByUse;
   final NetWorthLoansCubit _netWorthLoans;
   final HomeAccountsGridCubit _homeAccountsGrid;
+  final HomeLayoutCubit _homeLayout;
   final RecurringRepository _recurring;
   final ReminderScheduler _reminders;
 
@@ -53,6 +55,7 @@ class AppRefresh {
       _accountsByUse.load(),
       _netWorthLoans.load(),
       _homeAccountsGrid.load(),
+      _homeLayout.load(),
     ]);
     // Detecting the country falls back on the home currency.
     await _country.load();

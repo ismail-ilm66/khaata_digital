@@ -29,6 +29,7 @@ import '../../people/domain/person.dart';
 import '../../rating/data/rating_prompt.dart';
 import '../../recurring/domain/recurring_rule.dart';
 import '../../to_pay/domain/planned_payment.dart';
+import '../../warranties/domain/warranty.dart';
 import 'cubit/preference_cubits.dart';
 import '../../feedback/presentation/feedback_threads_cubit.dart';
 
@@ -89,6 +90,13 @@ class MoreScreen extends StatelessWidget {
                       title: l10n.toPay,
                       trailing: const _ToPayDue(),
                       onTap: () => context.push(Routes.toPay),
+                    ),
+                    SettingTile(
+                      key: const Key('warrantiesTile'),
+                      icon: AppIcons.warranty.filled,
+                      title: l10n.warranties,
+                      trailing: const _WarrantiesEnding(),
+                      onTap: () => context.push(Routes.warranties),
                     ),
                     SettingTile(
                       key: const Key('recurringTile'),
@@ -285,6 +293,30 @@ class _ToPayDue extends StatelessWidget {
               context.l10n.overdueCount(late),
               color: context.colors.danger,
             );
+    },
+  );
+}
+
+/// Warranties: "1 ending soon" in amber, or how many still cover
+/// something.
+class _WarrantiesEnding extends StatelessWidget {
+  const _WarrantiesEnding();
+
+  @override
+  Widget build(BuildContext context) => Watch<List<Warranty>>(
+    getIt<WarrantiesRepository>().watchAll,
+    builder: (context, all) {
+      if (all == null) return const SizedBox.shrink();
+      final groups = WarrantyGroups.of(all, CalendarDay.of(DateTime.now()));
+      if (groups.endingSoon.isNotEmpty) {
+        return _Value(
+          context.l10n.warrantyEndingCount(groups.endingSoon.length),
+          color: context.colors.warning,
+        );
+      }
+      return groups.active.isEmpty
+          ? const SizedBox.shrink()
+          : _Value('${groups.active.length}');
     },
   );
 }

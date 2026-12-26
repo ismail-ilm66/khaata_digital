@@ -80,12 +80,13 @@ class AccountDraft extends Equatable {
     Currency? currency,
     Money? openingBalance,
     bool? excludeFromTotal,
+    String? Function()? iconKey,
   }) => AccountDraft(
     name: name ?? this.name,
     type: type ?? this.type,
     currency: currency ?? this.currency,
     openingBalance: openingBalance ?? this.openingBalance,
-    iconKey: iconKey,
+    iconKey: iconKey == null ? this.iconKey : iconKey(),
     color: color,
     excludeFromTotal: excludeFromTotal ?? this.excludeFromTotal,
   );

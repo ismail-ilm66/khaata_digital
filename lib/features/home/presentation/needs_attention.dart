@@ -21,17 +21,32 @@ import '../../people/domain/person.dart';
 import '../../people/presentation/people_screen.dart';
 import '../../settings/presentation/cubit/preference_cubits.dart';
 import '../../to_pay/domain/planned_payment.dart';
+import '../domain/home_layout.dart';
 import 'home_cubit.dart';
+import 'home_sections.dart';
 
 /// Home: one card for whatever wants the user's attention, a row each,
 /// hidden when nothing does. In order: category budgets near or over their
 /// limit, what's still to pay, and udhaar either way. Each row opens its
-/// screen. Backups live on More (#149).
+/// screen. Backups live on More (#149). What has its own section on Home
+/// (#204) is left out here.
 class NeedsAttention extends StatelessWidget {
-  const NeedsAttention({super.key, required this.state, required this.masked});
+  const NeedsAttention({
+    super.key,
+    required this.state,
+    required this.masked,
+    this.onHome = const [],
+    this.editing = false,
+  });
 
   final HomeState state;
   final bool masked;
+
+  /// The sections on Home.
+  final List<HomeSection> onHome;
+
+  /// Arranging Home: shown even with nothing to show.
+  final bool editing;
 
   /// At most this many budget rows; the Budgets screen has the rest.
   static const int budgetsShown = 3;
@@ -40,15 +55,17 @@ class NeedsAttention extends StatelessWidget {
   Widget build(BuildContext context) {
     final currency = context.watch<CurrencyCubit>().state;
     final rows = [
-      ..._budgets(context),
-      ?_toPay(context, currency),
-      ..._people(context, currency),
+      if (!onHome.contains(HomeSection.budgets)) ..._budgets(context),
+      if (!onHome.contains(HomeSection.toPay)) ?_toPay(context, currency),
+      if (!onHome.contains(HomeSection.people)) ...people(context, currency),
     ];
-    if (rows.isEmpty) return const SizedBox.shrink();
+    if (rows.isEmpty && !editing) return const SizedBox.shrink();
     return Section(
       key: const Key('needsAttention'),
       title: context.l10n.needsAttention,
-      child: SurfaceCard(children: rows),
+      child: rows.isEmpty
+          ? const HomeSectionEmpty()
+          : SurfaceCard(children: rows),
     );
   }
 
@@ -111,7 +128,7 @@ class NeedsAttention extends StatelessWidget {
   }
 
   /// "You'll receive" and "You owe", each naming the people, largest first.
-  Iterable<Widget> _people(BuildContext context, Currency currency) {
+  Iterable<Widget> people(BuildContext context, Currency currency) {
     final l = context.l10n;
     final c = context.colors;
     final people = state.people!;

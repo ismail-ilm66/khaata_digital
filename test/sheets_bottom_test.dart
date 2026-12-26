@@ -48,6 +48,40 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  testWidgets('Save on Add warranty is above the navigation bar', (t) async {
+    await start(t);
+    unawaited(t.element(find.byType(GlassNavBar)).push(Routes.warranties));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('addWarranty')));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.byKey(const Key('warrantySave')));
+    await t.pumpAndSettle();
+    clearsNavBar(t, find.byKey(const Key('warrantySave')));
+    expect(t.takeException(), isNull);
+  });
+
+  testWidgets('the five Add more tiles fit, or wrap, at large text', (t) async {
+    await start(t);
+    await t.tap(find.bySemanticsLabel('Add'));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.byKey(const Key('warrantyChip')));
+    await t.pumpAndSettle();
+    for (final key in ['receiptChip', 'tagsChip', 'splitChip', 'repeatChip']) {
+      expect(find.byKey(Key(key)), findsOneWidget);
+    }
+    // At ×1.3 on a 360 dp phone they wrap into rows of three.
+    expect(
+      t.getRect(find.byKey(const Key('warrantyChip'))).top,
+      greaterThan(t.getRect(find.byKey(const Key('receiptChip'))).bottom),
+    );
+    await t.tap(find.byKey(const Key('warrantyChip')));
+    await t.pumpAndSettle();
+    await t.ensureVisible(find.byKey(const Key('warrantyDone')));
+    await t.pumpAndSettle();
+    clearsNavBar(t, find.byKey(const Key('warrantyDone')));
+    expect(t.takeException(), isNull);
+  });
+
   testWidgets('Add account shows every icon and label whole', (t) async {
     await start(t);
     unawaited(t.element(find.byType(GlassNavBar)).push(Routes.accounts));

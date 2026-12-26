@@ -32,8 +32,38 @@ class AccountPreset {
     return _norm(name) == n || aliases.any((a) => _norm(a) == n);
   }
 
+  /// How well [accountName] names this preset, 0 for not at all (#203):
+  /// its name or an alias appears as whole words in the account's name
+  /// ("Meezan Savings", "HBL - Salary 2", "Easy Paisa"); longer matches
+  /// score higher, an exact name highest. Words aren't dropped, so "Habib
+  /// Metro" and "Bank Al Habib" don't read as Habib Bank.
+  int score(String accountName) {
+    if (matches(accountName)) return 1 << 20;
+    final runs = _runs(_words(accountName));
+    var best = 0;
+    for (final phrase in [name, ...aliases]) {
+      final n = _norm(phrase);
+      if (n.length >= 2 && n.length > best && runs.contains(n)) best = n.length;
+    }
+    return best;
+  }
+
   static String _norm(String s) =>
       s.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+
+  static List<String> _words(String s) => s
+      .toLowerCase()
+      .split(RegExp(r'[^a-z0-9]+'))
+      .where((w) => w.isNotEmpty)
+      .toList();
+
+  /// Every run of consecutive words joined, so "easy paisa" meets
+  /// "easypaisa" and "meezan savings" contains "meezan".
+  static Set<String> _runs(List<String> words) => {
+    for (var i = 0; i < words.length; i++)
+      for (var j = i + 1; j <= words.length && j - i <= 6; j++)
+        words.sublist(i, j).join(),
+  };
 }
 
 abstract final class AccountPresets {
@@ -76,6 +106,28 @@ abstract final class AccountPresets {
       monogram: 'NP',
     ),
     AccountPreset(
+      key: 'zindigi',
+      name: 'Zindigi',
+      type: AccountType.wallet,
+      color: 0xFF16A34A,
+      monogram: 'Z',
+    ),
+    AccountPreset(
+      key: 'upaisa',
+      name: 'UPaisa',
+      type: AccountType.wallet,
+      color: 0xFF6A1B9A,
+      monogram: 'UP',
+      aliases: ['U Paisa'],
+    ),
+    AccountPreset(
+      key: 'keenu',
+      name: 'Keenu',
+      type: AccountType.wallet,
+      color: 0xFFF57C00,
+      monogram: 'K',
+    ),
+    AccountPreset(
       key: 'meezan',
       name: 'Meezan Bank',
       type: AccountType.bank,
@@ -113,7 +165,7 @@ abstract final class AccountPresets {
       type: AccountType.bank,
       color: 0xFF0F4C81,
       monogram: 'ABL',
-      aliases: ['ABL', 'Allied Bank Limited'],
+      aliases: ['ABL', 'Allied', 'Allied Bank Limited'],
     ),
     AccountPreset(
       key: 'alfalah',
@@ -138,6 +190,202 @@ abstract final class AccountPresets {
       color: 0xFF0473EA,
       monogram: 'SC',
       aliases: ['Standard Chartered Bank', 'SCB'],
+    ),
+    AccountPreset(
+      key: 'faysal',
+      name: 'Faysal Bank',
+      type: AccountType.bank,
+      color: 0xFF00845A,
+      monogram: 'FBL',
+      aliases: ['Faysal', 'FBL', 'Faysal Bank Limited', 'Faysal DigiBank'],
+    ),
+    AccountPreset(
+      key: 'bahl',
+      name: 'Bank Al Habib',
+      type: AccountType.bank,
+      color: 0xFFC8102E,
+      monogram: 'BAH',
+      aliases: ['BAHL', 'Al Habib', 'Bank Al Habib Limited'],
+    ),
+    AccountPreset(
+      key: 'habibmetro',
+      name: 'Habib Metro',
+      type: AccountType.bank,
+      color: 0xFF00704A,
+      monogram: 'HM',
+      aliases: [
+        'HabibMetro',
+        'Habib Metropolitan',
+        'Habib Metropolitan Bank',
+        'HMB',
+      ],
+    ),
+    AccountPreset(
+      key: 'nbp',
+      name: 'National Bank of Pakistan',
+      type: AccountType.bank,
+      color: 0xFF00703C,
+      monogram: 'NBP',
+      aliases: ['NBP', 'National Bank'],
+    ),
+    AccountPreset(
+      key: 'bop',
+      name: 'Bank of Punjab',
+      type: AccountType.bank,
+      color: 0xFF005BAA,
+      monogram: 'BOP',
+      aliases: ['BOP', 'The Bank of Punjab', 'digiBOP'],
+    ),
+    AccountPreset(
+      key: 'bankislami',
+      name: 'BankIslami',
+      type: AccountType.bank,
+      color: 0xFF00A19A,
+      monogram: 'BI',
+      aliases: ['Bank Islami', 'BankIslami Pakistan'],
+    ),
+    AccountPreset(
+      key: 'dibpk',
+      name: 'Dubai Islamic Bank Pakistan',
+      type: AccountType.bank,
+      color: 0xFF00573F,
+      monogram: 'DIB',
+      aliases: ['DIB Pakistan', 'DIB'],
+    ),
+    AccountPreset(
+      key: 'jsbank',
+      name: 'JS Bank',
+      type: AccountType.bank,
+      color: 0xFF00539B,
+      monogram: 'JS',
+      aliases: ['JSBL', 'JS Bank Limited'],
+    ),
+    AccountPreset(
+      key: 'soneri',
+      name: 'Soneri Bank',
+      type: AccountType.bank,
+      color: 0xFFC99A2E,
+      monogram: 'SB',
+      aliases: ['Soneri'],
+    ),
+    AccountPreset(
+      key: 'silkbank',
+      name: 'Silkbank',
+      type: AccountType.bank,
+      color: 0xFF8A1538,
+      monogram: 'SB',
+      aliases: ['Silk Bank'],
+    ),
+    AccountPreset(
+      key: 'makramah',
+      name: 'Bank Makramah',
+      type: AccountType.bank,
+      color: 0xFF1F4E9E,
+      monogram: 'BML',
+      aliases: ['Summit Bank', 'BML', 'Bank Makramah Limited'],
+    ),
+    AccountPreset(
+      key: 'mcbislamic',
+      name: 'MCB Islamic',
+      type: AccountType.bank,
+      color: 0xFF0B7A4B,
+      monogram: 'MIB',
+      aliases: ['MCB Islamic Bank'],
+    ),
+    AccountPreset(
+      key: 'albaraka',
+      name: 'Al Baraka Bank',
+      type: AccountType.bank,
+      color: 0xFF8C1D40,
+      monogram: 'AB',
+      aliases: ['Al Baraka', 'Albaraka', 'Al Baraka Bank Pakistan'],
+    ),
+    AccountPreset(
+      key: 'bok',
+      name: 'Bank of Khyber',
+      type: AccountType.bank,
+      color: 0xFF00704A,
+      monogram: 'BOK',
+      aliases: ['BOK', 'The Bank of Khyber'],
+    ),
+    AccountPreset(
+      key: 'sindhbank',
+      name: 'Sindh Bank',
+      type: AccountType.bank,
+      color: 0xFF0E7C3A,
+      monogram: 'SB',
+    ),
+    AccountPreset(
+      key: 'fwbl',
+      name: 'First Women Bank',
+      type: AccountType.bank,
+      color: 0xFFC2185B,
+      monogram: 'FWB',
+      aliases: ['FWBL'],
+    ),
+    AccountPreset(
+      key: 'ztbl',
+      name: 'Zarai Taraqiati Bank',
+      type: AccountType.bank,
+      color: 0xFF2E7D32,
+      monogram: 'ZTB',
+      aliases: ['ZTBL'],
+    ),
+    AccountPreset(
+      key: 'samba',
+      name: 'Samba Bank',
+      type: AccountType.bank,
+      color: 0xFF0072BC,
+      monogram: 'SMB',
+      aliases: ['Samba'],
+    ),
+    AccountPreset(
+      key: 'mashreqpk',
+      name: 'Mashreq Pakistan',
+      type: AccountType.bank,
+      color: 0xFFF15A22,
+      monogram: 'MQ',
+      aliases: ['Mashreq Neo'],
+    ),
+    AccountPreset(
+      key: 'raqami',
+      name: 'Raqami',
+      type: AccountType.bank,
+      color: 0xFF4527A0,
+      monogram: 'R',
+      aliases: ['Raqami Islamic Digital Bank'],
+    ),
+    AccountPreset(
+      key: 'mobilinkbank',
+      name: 'Mobilink Bank',
+      type: AccountType.bank,
+      color: 0xFFE11B22,
+      monogram: 'MB',
+      aliases: ['Mobilink Microfinance Bank', 'MMBL'],
+    ),
+    AccountPreset(
+      key: 'hblmfb',
+      name: 'HBL Microfinance',
+      type: AccountType.bank,
+      color: 0xFF00836B,
+      monogram: 'HMF',
+      aliases: ['HBL MfB', 'HBL Microfinance Bank', 'FirstPay'],
+    ),
+    AccountPreset(
+      key: 'khushhali',
+      name: 'Khushhali Bank',
+      type: AccountType.bank,
+      color: 0xFF00897B,
+      monogram: 'KB',
+      aliases: ['Khushhali', 'Khushhali Microfinance Bank'],
+    ),
+    AccountPreset(
+      key: 'cdns',
+      name: 'National Savings',
+      type: AccountType.savings,
+      color: 0xFF1B5E20,
+      monogram: 'NS',
+      aliases: ['CDNS', 'Qaumi Bachat', 'National Savings Centre'],
     ),
   ];
 
@@ -1200,11 +1448,19 @@ abstract final class AccountPresets {
     return null;
   }
 
+  /// The preset an account's name refers to, if any (#203): the best
+  /// [AccountPreset.score]; on a tie, the first listed.
   static AccountPreset? match(String accountName) {
+    AccountPreset? best;
+    var top = 0;
     for (final p in all) {
-      if (p.matches(accountName)) return p;
+      final s = p.score(accountName);
+      if (s > top) {
+        top = s;
+        best = p;
+      }
     }
-    return null;
+    return best;
   }
 
   static final _wallet = RegExp(

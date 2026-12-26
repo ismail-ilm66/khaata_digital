@@ -49,7 +49,7 @@ in them isn't credited to the page underneath:
 - screen name `sheet/<name>`, class `Sheet: <Name>`;
 - the sheets: `add_account`, `to_pay_form`, `share_statement`, `export`,
   `feedback`, `rating_prompt`, `update_offer`, `biometric_offer`,
-  `split_bill`, `repeat`, `write_off`;
+  `split_bill`, `repeat`, `write_off`, `expense_warranty`, `warranty_form`;
 - when a sheet closes, the page is reported again.
 
 | Screen class | Route |
@@ -59,6 +59,7 @@ in them isn't credited to the page underneath:
 | Accounts / Account / Account form | `/accounts`, `/account/:id`, `/accounts/form` |
 | People / Person | `/people`, `/people/:id` |
 | Budgets, Recurring, To pay, Search, Entries list | … |
+| Warranties / Warranty | `/warranties`, `/warranties/:id` |
 | Backup, Restore, Import, Settings, App lock, Categories, About, Privacy | … |
 | Welcome | `/welcome` (first run) |
 
@@ -84,10 +85,13 @@ mean "did it in the app".
 |---|---|---|
 | `entry_added` / `entry_edited` | `type` (expense, income, transfer, udhaar…), `seconds` (open → save), `has_note`, `has_receipt`, `has_tags`, `backdated` (yes / no), `repeat` (frequency), `split` (categories), `between` (people, person_account), `via` (reminder) | What people record, how fast, which fields they use |
 | `quick_action` | `tile` | Which Home shortcuts earn their place |
+| `home_arrange` | `step` (open, move, hide, add, actions, reset) | Do people arrange Home, and what they change |
+| `arrange_intro` | `how` (tried / not_now) | Does the one-time Arrange Home spotlight get tried |
 | `account_added` | `type` (bank, wallet, cash…), `currency` | Account mix; multi-currency use |
 | `person_added` | `starting_balance` (yes / no) | Udhaar adoption |
 | `budget_set` | `scope` (overall / category), `new` | Budget adoption |
 | `to_pay_added` | `remind` | To pay adoption |
+| `warranty_added` | `source` (expense / standalone) | Warranty adoption; from Add more or More → Warranties |
 | `convert` | `to` (person / account) | Moving between people and accounts |
 
 ### Looking at data
@@ -110,7 +114,7 @@ mean "did it in the app".
 | `setting_changed` | `setting` (storage key, e.g. `theme`, `locale`, `currency_code`), `value` | Which settings people change, to what |
 | `import` | `format` (hysabKytab, mapped…), `size` (entries imported, as a bucket) | Migration from Hysab Kytab |
 | `backup` / `restore` / `data_erased` | `to`, `encrypted` | Backup habits |
-| `reminder_opened` | `kind`, `nudge` | Do reminders bring people back |
+| `reminder_opened` | `kind` (… `warranty`), `nudge` | Do reminders bring people back |
 | `notification_permission` | `granted`, `where` | Permission rate |
 | `rating_prompt`, `update_prompt` | `choice` | Prompt responses |
 | `rate_from_more`, `share_app`, `promo_open` (`app`), `feedback_sent` (`kind`, `result`) | | Growth actions |

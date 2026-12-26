@@ -7,6 +7,7 @@ import '../../transactions/domain/transaction_type.dart';
 import 'recurrence.dart';
 import '../../to_pay/domain/planned_payment.dart';
 import '../../reminders/domain/nudges.dart';
+import '../../warranties/domain/warranty.dart';
 
 /// The fields a repeating entry copies onto every occurrence.
 class EntryTemplate extends Equatable {
@@ -191,22 +192,31 @@ abstract interface class ReminderScheduler {
   /// "The Kharcha team replied", with the start of [reply], at once
   /// (DECISIONS #197). A tap opens Your messages.
   Future<void> showReply(String reply);
+
+  /// Replaces the warranty reminders: 30 and 7 days before each one ends
+  /// (DECISIONS #202). A tap opens that warranty.
+  Future<void> syncWarranties(List<Warranty> warranties);
 }
 
-/// What a reminder is about; a tap opens its list.
-enum ReminderKind { recurring, toPay, nudge, reply }
+/// What a reminder is about; a tap opens its list (a warranty: itself).
+enum ReminderKind { recurring, toPay, nudge, reply, warranty }
 
 /// A tapped reminder: its kind and, for a reminder to add spending, which
-/// one ("nudge:daily"), so its effect can be measured (DECISIONS #170).
+/// one ("nudge:daily"), so its effect can be measured (DECISIONS #170);
+/// for a warranty, which one ([id]).
 class ReminderTap {
-  const ReminderTap(this.kind, {this.nudge});
+  const ReminderTap(this.kind, {this.nudge, this.id});
 
-  /// The notification's payload: "toPay", "nudge:lapsed"…; one from
-  /// before payloads (none) was recurring.
+  /// The notification's payload: `toPay`, `nudge:lapsed`, `warranty:<id>`…;
+  /// one from before payloads (none) was recurring.
   factory ReminderTap.parse(String? payload) {
     final [kind, ...rest] = (payload ?? '').split(':');
+    final k = ReminderKind.values.asNameMap()[kind] ?? ReminderKind.recurring;
+    if (k == ReminderKind.warranty) {
+      return ReminderTap(k, id: rest.isEmpty ? null : rest.join(':'));
+    }
     return ReminderTap(
-      ReminderKind.values.asNameMap()[kind] ?? ReminderKind.recurring,
+      k,
       nudge: rest.isEmpty ? null : NudgeKind.values.asNameMap()[rest.first],
     );
   }
@@ -214,6 +224,12 @@ class ReminderTap {
   final ReminderKind kind;
   final NudgeKind? nudge;
 
-  String get payload =>
-      nudge == null ? kind.name : '${kind.name}:${nudge!.name}';
+  /// The warranty a warranty reminder is about.
+  final String? id;
+
+  String get payload => switch ((nudge, id)) {
+    (final NudgeKind n, _) => '${kind.name}:${n.name}',
+    (_, final String id) => '${kind.name}:$id',
+    _ => kind.name,
+  };
 }

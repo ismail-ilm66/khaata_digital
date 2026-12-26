@@ -11,6 +11,7 @@ import 'package:path/path.dart' as p;
 import '../../../core/db/app_database.dart';
 import '../../../core/db/seed.dart';
 import '../../settings/domain/setting_key.dart';
+import '../../accounts/domain/account_logos.dart';
 import '../../transactions/data/receipt_store.dart';
 import '../domain/backup.dart';
 import 'backup_archive.dart';
@@ -110,6 +111,18 @@ class BackupService {
     for (final a in await _db.select(_db.attachments).get()) {
       final file = File(await _receipts.pathOf(a.fileName));
       if (await file.exists()) out[a.fileName] = await file.readAsBytes();
+    }
+    // Photos of warranties not on an expense live in the same folder.
+    for (final w in await _db.select(_db.warrantyPhotos).get()) {
+      final file = File(await _receipts.pathOf(w.fileName));
+      if (await file.exists()) out[w.fileName] = await file.readAsBytes();
+    }
+    // Accounts' own pictures live with the receipts (#203).
+    for (final a in await _db.select(_db.accounts).get()) {
+      final name = AccountLogos.photoOf(a.icon);
+      if (name == null) continue;
+      final file = File(await _receipts.pathOf(name));
+      if (await file.exists()) out[name] = await file.readAsBytes();
     }
     return out;
   }
@@ -351,8 +364,8 @@ class BackupService {
 
   // ── Erase ─────────────────────────────────────────────────────────────
 
-  /// Deletes every entry, account, person, category, budget and receipt
-  /// and starts again as a fresh install would: the default categories and
+  /// Deletes every entry, account, person, category, budget, receipt and
+  /// warranty and starts again as a fresh install would: the default categories and
   /// a Cash account in the home currency (DECISIONS #188, for starting an
   /// import over). Settings and backup history stay.
   Future<void> eraseAll() async {
@@ -472,6 +485,7 @@ class BackupService {
       'recurring_rules',
       'planned_payments',
       'write_offs',
+      'warranties',
     };
     for (final t in _tables) {
       final cols = await _shared(t);
@@ -499,7 +513,8 @@ class BackupService {
           'WHERE excluded.updated_at > $t.updated_at',
         );
       } else {
-        // Settings, budgets, labels, receipts, import history: keep ours.
+        // Settings, budgets, labels, receipts, warranty photos, import
+        // history: keep ours.
         await _db.customStatement('INSERT OR IGNORE $into');
       }
     }

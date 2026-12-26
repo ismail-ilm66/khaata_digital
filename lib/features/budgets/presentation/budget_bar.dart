@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../../../core/money/money_format.dart';
@@ -51,6 +53,110 @@ class BudgetBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// How much of a budget is used, as a ring with the percentage inside
+/// (Home's card, #206): the status colour on a faint track, full past
+/// the limit while the figure keeps counting ("112%").
+class BudgetRing extends StatelessWidget {
+  const BudgetRing(this.line, {super.key, this.size = 72});
+
+  final BudgetLine line;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final l = context.l10n;
+    final pct = (line.permille / 10).round();
+    final color = line.status.color(c);
+    return Semantics(
+      label: l.budgetUsed(pct),
+      excludeSemantics: true,
+      child: SizedBox.square(
+        dimension: size,
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(end: (line.permille / 1000).clamp(0.0, 1.0)),
+          duration: AppMotion.slow,
+          curve: Curves.easeOutCubic,
+          builder: (context, fraction, child) => CustomPaint(
+            painter: _RingPainter(
+              fraction: fraction,
+              color: color,
+              track: c.ink.withValues(alpha: 0.18),
+              stroke: size / 10,
+            ),
+            child: child,
+          ),
+          child: Padding(
+            padding: EdgeInsets.all(size * 0.22),
+            child: FittedBox(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '$pct%',
+                    style: context.text.titleMedium!.copyWith(
+                      color: c.ink,
+                      fontWeight: FontWeight.w800,
+                      height: 1.1,
+                    ),
+                  ),
+                  Text(
+                    l.budgetUsedShort,
+                    style: context.text.labelSmall!.copyWith(
+                      color: c.inkMuted,
+                      height: 1.1,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RingPainter extends CustomPainter {
+  _RingPainter({
+    required this.fraction,
+    required this.color,
+    required this.track,
+    required this.stroke,
+  });
+
+  final double fraction;
+  final Color color;
+  final Color track;
+  final double stroke;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = (Offset.zero & size).deflate(stroke / 2);
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(rect, 0, 2 * math.pi, false, paint..color = track);
+    if (fraction > 0) {
+      canvas.drawArc(
+        rect,
+        -math.pi / 2,
+        2 * math.pi * fraction,
+        false,
+        paint..color = color,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) =>
+      old.fraction != fraction ||
+      old.color != color ||
+      old.track != track ||
+      old.stroke != stroke;
 }
 
 /// One budget, laid out to fit any width:

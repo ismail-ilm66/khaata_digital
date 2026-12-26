@@ -57,6 +57,12 @@ abstract final class AppIcons {
     PhosphorIconsFill.handCoins,
   );
 
+  /// A warranty on something bought.
+  static const warranty = AppIcon(
+    PhosphorIconsRegular.shieldCheck,
+    PhosphorIconsFill.shieldCheck,
+  );
+
   static const language = AppIcon(
     PhosphorIconsRegular.translate,
     PhosphorIconsFill.translate,

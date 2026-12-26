@@ -22,6 +22,7 @@ import '../domain/account_presets.dart';
 import '../domain/account_type.dart';
 import 'account_badge.dart';
 import 'account_form_cubit.dart';
+import 'logo_picker.dart';
 import '../../../core/widgets/app_switch.dart';
 import '../../../core/feedback/haptics.dart';
 import '../../../core/router/routes.dart';
@@ -144,11 +145,18 @@ class _AccountFormState extends State<_AccountForm> {
                         children: [
                           Row(
                             children: [
-                              AccountBadge(
-                                type: d.type,
-                                iconKey: d.iconKey,
-                                color: d.color,
-                                size: 48,
+                              // What it will show, as the name is typed.
+                              ValueListenableBuilder(
+                                valueListenable: _name,
+                                builder: (context, name, _) => AccountBadge(
+                                  key: const Key('accountFormBadge'),
+                                  type: d.type,
+                                  iconKey:
+                                      d.iconKey ??
+                                      presetFromName(name.text)?.key,
+                                  color: d.color,
+                                  size: 48,
+                                ),
                               ),
                               const SizedBox(width: AppSpacing.m),
                               Expanded(
@@ -228,6 +236,41 @@ class _AccountFormState extends State<_AccountForm> {
                                 _cubit.update(d.copyWith(currency: picked));
                               }
                             },
+                          ),
+                          ValueListenableBuilder(
+                            valueListenable: _name,
+                            builder: (context, name, _) => SettingTile(
+                              key: const Key('accountLogo'),
+                              leading: AccountBadge(
+                                type: d.type,
+                                iconKey:
+                                    d.iconKey ?? presetFromName(name.text)?.key,
+                                color: d.color,
+                                size: 32,
+                              ),
+                              title: l.logo,
+                              subtitle: logoDescription(
+                                context,
+                                d.iconKey,
+                                name.text,
+                              ),
+                              onTap: () async {
+                                final picked = await pickLogo(
+                                  context,
+                                  current: d.iconKey,
+                                  name: name.text,
+                                  type: d.type,
+                                  color: d.color,
+                                );
+                                if (picked != null) {
+                                  _cubit.update(
+                                    _cubit.state.draft.copyWith(
+                                      iconKey: () => picked.key,
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
                           ),
                           SettingTile(
                             icon: AppIcons.hide,

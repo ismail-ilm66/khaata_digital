@@ -271,3 +271,49 @@ class WriteOffs extends Table with Entity, Timestamped, SoftDelete {
   @override
   List<String> get customConstraints => const ['CHECK (amount_minor <> 0)'];
 }
+
+/// Schema v7. A warranty on something bought (DECISIONS #202). Linked to
+/// the expense that bought it, whose receipts are its photos; a warranty
+/// on its own keeps photos in [WarrantyPhotos]. Dates are calendar days
+/// (UTC midnight). Removing the expense row for good removes its warranty
+/// too; a soft-deleted expense hides it.
+@DataClassName('WarrantyRow')
+@TableIndex(name: 'warranties_transaction', columns: {#transactionId})
+class Warranties extends Table with Entity, Timestamped {
+  TextColumn get item => text().withLength(min: 1, max: 80)();
+  TextColumn get shop => text().nullable()();
+  IntColumn get startDate => integer().map(const UtcMillisConverter())();
+  IntColumn get endDate => integer().map(const UtcMillisConverter())();
+
+  /// The length chosen; null when an end date was picked instead.
+  IntColumn get months => integer().nullable()();
+  IntColumn get priceMinor => integer().nullable()();
+  TextColumn get currencyCode => text().withLength(min: 3, max: 3).nullable()();
+  TextColumn get transactionId => text().nullable().references(
+    Transactions,
+    #id,
+    onDelete: KeyAction.cascade,
+  )();
+  TextColumn get note => text().withDefault(const Constant(''))();
+
+  @override
+  List<String> get customConstraints => const [
+    'CHECK (end_date >= start_date)',
+    'CHECK (months IS NULL OR months > 0)',
+    'CHECK (price_minor IS NULL OR price_minor > 0)',
+    'CHECK ((price_minor IS NULL) = (currency_code IS NULL))',
+  ];
+}
+
+/// Schema v7. Photos of a warranty on its own (the slip, the card); files
+/// live with receipts under `appdocs/receipts/`.
+@DataClassName('WarrantyPhotoRow')
+@TableIndex(name: 'warranty_photos_warranty', columns: {#warrantyId})
+class WarrantyPhotos extends Table with Entity, Timestamped {
+  TextColumn get warrantyId =>
+      text().references(Warranties, #id, onDelete: KeyAction.cascade)();
+  TextColumn get fileName => text()();
+  TextColumn get mime => text()();
+  IntColumn get byteSize => integer()();
+  TextColumn get sha256 => text().withLength(min: 64, max: 64)();
+}

@@ -111,6 +111,21 @@ void main() {
         }
       });
 
+      test('keeps warranties and when they end (v7+)', () async {
+        final ends = expected['warranties'] as Map<String, dynamic>?;
+        if (ends == null) return;
+        final rows = await db
+            .customSelect('SELECT item, end_date FROM warranties')
+            .get();
+        expect({
+          for (final r in rows)
+            r.read<String>('item'): DateTime.fromMillisecondsSinceEpoch(
+              r.read<int>('end_date'),
+              isUtc: true,
+            ).toIso8601String().substring(0, 10),
+        }, ends);
+      });
+
       test('keeps settings', () async {
         final settings = expected['settings'] as Map<String, dynamic>;
         for (final key in SettingKey.values) {

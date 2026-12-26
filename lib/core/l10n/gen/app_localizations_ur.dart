@@ -114,6 +114,9 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
+  String get budgetUsedShort => 'استعمال';
+
+  @override
   String budgetCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -2760,4 +2763,287 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get restoreThisBackup => 'یہ بیک اپ ریسٹور کریں';
+
+  @override
+  String get logo => 'لوگو';
+
+  @override
+  String get logoFromName => 'نام سے';
+
+  @override
+  String logoFromNameFound(String bank) {
+    return '$bank · نام سے';
+  }
+
+  @override
+  String get logoNoneFound => 'نام میں کوئی بینک نہیں: خود چنیں';
+
+  @override
+  String get logoNone => 'کوئی لوگو نہیں';
+
+  @override
+  String get logoPhoto => 'آپ کی تصویر';
+
+  @override
+  String get logoChoosePhoto => 'تصاویر سے چنیں';
+
+  @override
+  String get logoOtherCountries => 'دوسرے ممالک';
+
+  @override
+  String get logoPhotoFailed =>
+      'یہ تصویر استعمال نہیں ہو سکی۔ کوئی اور آزمائیں۔';
+
+  @override
+  String get warranties => 'وارنٹیاں';
+
+  @override
+  String get warranty => 'وارنٹی';
+
+  @override
+  String get warrantyNone => 'کوئی نہیں';
+
+  @override
+  String warrantyMonths(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ماہ',
+      one: '1 ماہ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyYears(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count سال',
+      one: '1 سال',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get warrantyPickEnd => 'آخری تاریخ چنیں';
+
+  @override
+  String get warrantyItem => 'چیز';
+
+  @override
+  String get warrantyItemHint => 'فریج، فون، اے سی…';
+
+  @override
+  String get warrantyItemRequired => 'چیز کا نام لکھیں';
+
+  @override
+  String warrantyEndsRemind(String date) {
+    return '$date کو ختم · ہم 30 اور 7 دن پہلے یاد دلائیں گے';
+  }
+
+  @override
+  String warrantyEnds(String date) {
+    return '$date کو ختم';
+  }
+
+  @override
+  String warrantyEndedOn(String date) {
+    return '$date کو ختم ہو گئی';
+  }
+
+  @override
+  String get warrantyEnded => 'ختم';
+
+  @override
+  String get warrantyEndsToday => 'آج ختم';
+
+  @override
+  String warrantyDaysLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دن باقی',
+      one: '1 دن باقی',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get warrantyEndingSoon => 'جلد ختم ہونے والی';
+
+  @override
+  String get warrantyActive => 'جاری';
+
+  @override
+  String warrantyUntil(String date) {
+    return '$date تک';
+  }
+
+  @override
+  String get addWarranty => 'وارنٹی شامل کریں';
+
+  @override
+  String get editWarranty => 'وارنٹی میں ترمیم';
+
+  @override
+  String get warrantyShop => 'دکان';
+
+  @override
+  String get warrantyShopHint => 'کہاں سے خریدی (اختیاری)';
+
+  @override
+  String get warrantyBoughtOn => 'خریداری کی تاریخ';
+
+  @override
+  String get warrantyLength => 'وارنٹی کی مدت';
+
+  @override
+  String get warrantyPrice => 'قیمت (اختیاری)';
+
+  @override
+  String get warrantyPhotos => 'تصاویر';
+
+  @override
+  String get warrantyPhotosHint => 'رسید اور وارنٹی کارڈ';
+
+  @override
+  String get addPhoto => 'تصویر شامل کریں';
+
+  @override
+  String get warrantiesEmptyTitle => 'ابھی کوئی وارنٹی نہیں';
+
+  @override
+  String get warrantiesEmptyBody =>
+      'ہر وارنٹی کی آخری تاریخ اور رسید یہاں رکھیں، ختم ہونے سے پہلے ہم یاد دلائیں گے۔ کسی خرچ میں بھی \"مزید شامل کریں\" سے وارنٹی شامل کر سکتے ہیں۔';
+
+  @override
+  String get deleteWarrantyTitle => 'یہ وارنٹی حذف کریں؟';
+
+  @override
+  String get deleteWarrantyBody => 'اس کی تصاویر بھی حذف ہو جائیں گی۔';
+
+  @override
+  String get deleteLinkedWarrantyBody => 'خرچ اور اس کی رسیدیں باقی رہیں گی۔';
+
+  @override
+  String get warrantyDeleted => 'وارنٹی حذف ہو گئی';
+
+  @override
+  String warrantyReminderTitle(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'وارنٹی $days دن میں ختم ہو رہی ہے',
+      one: 'وارنٹی کل ختم ہو رہی ہے',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String warrantyReminderBody(String item, String date) {
+    return '$item · $date کو ختم';
+  }
+
+  @override
+  String warrantyEndingCount(int count) {
+    return '$count جلد ختم';
+  }
+
+  @override
+  String get warrantyFromExpenseHint => 'تصاویر خرچ کی رسیدوں سے آتی ہیں۔';
+
+  @override
+  String get arrangeHome => 'ہوم ترتیب دیں';
+
+  @override
+  String get arrangeHomeHint => 'حصے کو ہینڈل سے کھینچیں، یا چھپا دیں';
+
+  @override
+  String get homeHide => 'چھپائیں';
+
+  @override
+  String homeMove(String section) {
+    return '$section منتقل کریں';
+  }
+
+  @override
+  String get addToHome => 'ہوم پر لائیں';
+
+  @override
+  String get homeAllShown => 'سب کچھ ہوم پر ہے۔';
+
+  @override
+  String get homeReset => 'پہلے جیسا';
+
+  @override
+  String get homeSectionSummary => 'نیٹ ورتھ کارڈ';
+
+  @override
+  String get homeSectionQuickActions => 'فوری بٹن';
+
+  @override
+  String get spendingByCategory => 'کیٹیگری کے حساب سے خرچ';
+
+  @override
+  String get warrantiesEndingSoon => 'جلد ختم ہونے والی وارنٹیاں';
+
+  @override
+  String get homeAboutSummary => 'نیٹ ورتھ، آمدنی اور خرچ، بجٹ';
+
+  @override
+  String get homeAboutQuickActions => 'اندراج جلدی شامل کرنے کے بٹن';
+
+  @override
+  String get homeAboutAccounts => 'ہر اکاؤنٹ اور اس کا بیلنس';
+
+  @override
+  String get homeAboutAttention => 'حد کے قریب بجٹ، ادائیگیاں، ادھار';
+
+  @override
+  String get homeAboutRecent => 'آپ کے تازہ اندراج';
+
+  @override
+  String get homeAboutSpending => 'مہینے کا خرچ، سب سے بڑا پہلے';
+
+  @override
+  String get homeAboutPeople => 'کس نے آپ کو دینا ہے، آپ نے کس کو دینا ہے';
+
+  @override
+  String homeAboutWarranties(int days) {
+    return '$days دن میں ختم ہونے والی';
+  }
+
+  @override
+  String get homeAboutToPay => 'جو ابھی ادا کرنا ہے، پہلے والا اوپر';
+
+  @override
+  String get homeAboutRecurring => 'اگلی دہرائی جانے والی ادائیگیاں';
+
+  @override
+  String get homeAboutBudgets => 'اس مہینے ہر کیٹیگری کا بجٹ';
+
+  @override
+  String get homeSectionEmpty => 'ابھی یہاں کچھ نہیں';
+
+  @override
+  String get quickActionsChoose => 'منتخب کریں';
+
+  @override
+  String quickActionsAtLeast(int count) {
+    return 'کم از کم $count رکھیں';
+  }
+
+  @override
+  String get homeMoveHandle => 'منتقل کریں';
+
+  @override
+  String get arrangeIntroTitle => 'نیا: ہوم اپنی مرضی سے ترتیب دیں';
+
+  @override
+  String get arrangeIntroBody =>
+      'ہوم ترتیب دیں پر ٹیپ کریں، یا کسی حصے کو دبائے رکھیں: حصے آگے پیچھے کریں، چھپائیں، اور خرچ، لوگ اور وارنٹیاں جیسے نئے حصے شامل کریں۔';
+
+  @override
+  String get tryIt => 'آزمائیں';
 }

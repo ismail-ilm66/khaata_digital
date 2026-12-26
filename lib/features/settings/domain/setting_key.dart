@@ -80,6 +80,14 @@ enum SettingKey {
   /// (DECISIONS #194).
   homeAccountsGrid('false'),
 
+  /// Home's sections, their order and the quick actions shown (DECISIONS
+  /// #204): JSON, see `HomeLayout`; empty = the standard layout.
+  homeLayout(''),
+
+  /// The Arrange Home spotlight has been shown, or the first-run tour
+  /// (which has that step) was (DECISIONS #204).
+  arrangeIntroDone('false'),
+
   /// Usage milestones already reported (first entry, 10th…), comma
   /// separated; empty until the first check on this phone (DECISIONS
   /// #196). Device-only.
@@ -134,6 +142,8 @@ enum SettingKey {
     reportName => 'report_name',
     netWorthLoans => 'net_worth_loans',
     homeAccountsGrid => 'home_accounts_grid',
+    homeLayout => 'home_layout',
+    arrangeIntroDone => 'arrange_intro_done',
     milestones => 'milestones',
     feedbackThreads => 'feedback_threads',
     feedbackSender => 'feedback_sender',

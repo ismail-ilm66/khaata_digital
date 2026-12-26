@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
+import '../../../../core/dates/calendar_day.dart';
 import '../../../../core/error/app_failure.dart';
 import '../../../../core/ordering/by_use.dart';
 import '../../../../core/money/amount_buffer.dart';
@@ -17,6 +18,7 @@ import '../../../recurring/domain/recurring_rule.dart';
 import '../../../settings/domain/setting_key.dart';
 import '../../../settings/domain/settings_repository.dart';
 import '../../../to_pay/domain/planned_payment.dart';
+import '../../../warranties/domain/warranty.dart';
 import '../../domain/bill_split.dart';
 import '../../domain/category_split.dart';
 import '../../domain/ledger_entry.dart';
@@ -195,6 +197,13 @@ final class TransferEndChanged extends TransactionFormEvent {
   final Person? added;
 }
 
+/// Expenses: the warranty on what's bought (null: none). Saved with the
+/// entry, starting on its day (DECISIONS #202).
+final class WarrantyChanged extends TransactionFormEvent {
+  const WarrantyChanged(this.draft);
+  final WarrantyDraft? draft;
+}
+
 /// A split bill also needs its [shares], confirmed by the user.
 final class FormSubmitted extends TransactionFormEvent {
   const FormSubmitted({this.shares});
@@ -247,6 +256,8 @@ class TransactionFormState extends Equatable {
     this.pairIds,
     this.balances = const {},
     this.accountBalances = const {},
+    this.warranty,
+    this.warrantyOn,
   });
 
   final FormStatus status;
@@ -328,6 +339,17 @@ class TransactionFormState extends Equatable {
   /// Each account's balance now, by account id: shown in the transfer
   /// picker and before → after for a loan.
   final Map<String, Money> accountBalances;
+
+  /// The warranty on this expense, as it will be saved (its start and
+  /// price follow the entry when saved).
+  final WarrantyDraft? warranty;
+
+  /// Editing: the entry the stored warranty is on, if it has one.
+  final String? warrantyOn;
+
+  /// Only an expense (not a loan) buys something with a warranty.
+  bool get canWarranty =>
+      type == TransactionType.expense && !isUdhaar && !isTransfer;
 
   /// [personId]'s balance in [currency] (+ they owe the user).
   Money balanceOf(String id, Currency currency) =>
@@ -578,6 +600,7 @@ class TransactionFormState extends Equatable {
     String? Function()? splitGroup,
     bool? firstLineAuto,
     String? Function()? toPersonId,
+    WarrantyDraft? Function()? warranty,
   }) => TransactionFormState(
     status: status ?? this.status,
     editingId: editingId ?? this.editingId,
@@ -614,6 +637,8 @@ class TransactionFormState extends Equatable {
     pairIds: pairIds,
     balances: balances,
     accountBalances: accountBalances,
+    warranty: warranty != null ? warranty() : this.warranty,
+    warrantyOn: warrantyOn,
   );
 
   @override
@@ -653,6 +678,8 @@ class TransactionFormState extends Equatable {
     pairIds,
     balances,
     accountBalances,
+    warranty,
+    warrantyOn,
   ];
 }
 
@@ -671,6 +698,7 @@ class TransactionFormBloc
     this._recurring,
     this._reminders,
     this._toPay,
+    this._warranties,
   ) : super(TransactionFormState(occurredAt: DateTime.now())) {
     on<FormStarted>(_onStarted);
     on<TypeChanged>(_onType);
@@ -799,6 +827,9 @@ class TransactionFormBloc
             : _withEnds(e.end, state.toEnd, added: e.added),
       ),
     );
+    on<WarrantyChanged>(
+      (e, emit) => emit(state.copyWith(warranty: () => e.draft)),
+    );
     on<FormSubmitted>(_onSubmit);
   }
 
@@ -810,6 +841,7 @@ class TransactionFormBloc
   final RecurringRepository _recurring;
   final ReminderScheduler _reminders;
   final ToPayRepository _toPay;
+  final WarrantiesRepository _warranties;
 
   /// Splits "office, lunch,  Office" → ["office", "lunch"] (case-insensitive
   /// de-dupe, order kept).
@@ -868,6 +900,7 @@ class TransactionFormBloc
         }
       }
       final split = parts.length > 1 && !pair;
+      final warranty = await _warranties.forTransaction(entry.id);
       emit(
         TransactionFormState(
           status: FormStatus.ready,
@@ -907,6 +940,8 @@ class TransactionFormBloc
           accountBalances: accountBalances,
           toPersonId: pair ? gave.personId : null,
           pairIds: pair ? (from: received.id, to: gave.id) : null,
+          warranty: warranty?.toDraft(),
+          warrantyOn: warranty?.transactionId,
           lines: split
               ? [
                   for (final p in parts)
@@ -1187,6 +1222,42 @@ class TransactionFormBloc
     ];
   }
 
+  /// Puts the warranty on [saved] (the entry that holds the receipts),
+  /// starting on the entry's day at the bill's price; takes it off when
+  /// removed, or when the entry is no longer an expense.
+  Future<void> _saveWarranty(String saved, EntryDraft entry) async {
+    final was = state.warrantyOn;
+    final chosen = state.canWarranty ? state.warranty : null;
+    if (was != null && was != saved) {
+      await _warranties.saveForTransaction(was, null);
+    }
+    if (chosen == null && was != saved) return;
+    if (chosen == null) {
+      await _warranties.saveForTransaction(saved, null);
+      return;
+    }
+    final day = CalendarDay.of(state.occurredAt);
+    var draft = chosen.startingOn(day).withPrice(state.money);
+    // The date moved past a picked end: it ends the day it starts.
+    if (draft.months == null && draft.end.isBefore(day)) {
+      draft = WarrantyDraft(
+        item: draft.item,
+        shop: draft.shop,
+        start: day,
+        pickedEnd: day,
+        price: draft.price,
+        note: draft.note,
+      );
+    }
+    if (draft.item.trim().isEmpty) {
+      final name = entry.note.trim().isNotEmpty
+          ? entry.note.trim()
+          : state.selectedCategory?.name ?? '';
+      draft = draft.withItem(name.isEmpty ? '—' : name);
+    }
+    await _warranties.saveForTransaction(saved, draft);
+  }
+
   Future<void> _onSubmit(
     FormSubmitted e,
     Emitter<TransactionFormState> emit,
@@ -1217,6 +1288,7 @@ class TransactionFormBloc
               group: state.splitGroup,
             )).first
           : await _transactions.save(draft, id: state.editingId);
+      await _saveWarranty(saved, draft);
       if (state.plannedPaymentId case final planned?) {
         await _toPay.markPaid(
           planned,

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and older: the same as data_extraction_rules.xml (#207). -->
+<full-backup-content>
+    <exclude domain="root" path="app_flutter/kharcha.sqlite" />
+    <exclude domain="root" path="app_flutter/kharcha.sqlite-wal" />
+    <exclude domain="root" path="app_flutter/kharcha.sqlite-shm" />
+    <exclude domain="root" path="app_flutter/kharcha.sqlite-journal" />
+    <exclude domain="root" path="app_flutter/receipts/" />
+</full-backup-content>

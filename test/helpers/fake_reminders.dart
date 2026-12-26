@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:khaata_digital/features/recurring/domain/recurring_rule.dart';
 import 'package:khaata_digital/features/reminders/domain/nudges.dart';
 import 'package:khaata_digital/features/to_pay/domain/planned_payment.dart';
+import 'package:khaata_digital/features/warranties/domain/warranty.dart';
 
 /// Records reminder syncs instead of scheduling OS notifications.
 class FakeReminderScheduler implements ReminderScheduler {
@@ -57,6 +58,13 @@ class FakeReminderScheduler implements ReminderScheduler {
 
   @override
   Future<void> openNotificationSettings() async => settingsOpened++;
+
+  /// Every warranty reminder sync, newest last.
+  final List<List<Warranty>> warrantySyncs = [];
+
+  @override
+  Future<void> syncWarranties(List<Warranty> warranties) async =>
+      warrantySyncs.add(warranties);
 
   /// Replies notified, newest last.
   final List<String> replies = [];

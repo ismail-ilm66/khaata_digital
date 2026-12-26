@@ -232,6 +232,14 @@ abstract final class HkSheet {
     final records = <ExchangeRecord>[];
     final lines = <List<int>>[];
     final used = <int>{};
+    // Transfer rows by day, in file order: the other half is searched for
+    // across the whole day, as some exports aren't sorted by date (#205).
+    final byDay = <String, List<int>>{};
+    for (var i = 0; i < parsed.length; i++) {
+      if (parsed[i].hkType == HkColumns.transfer) {
+        (byDay[parsed[i].day] ??= []).add(i);
+      }
+    }
     for (var i = 0; i < parsed.length; i++) {
       if (used.contains(i)) continue;
       final r = parsed[i];
@@ -240,7 +248,7 @@ abstract final class HkSheet {
         lines.add([r.line]);
         continue;
       }
-      final j = _partner(parsed, i, used);
+      final j = _partner(parsed, i, used, byDay);
       if (j == null) {
         warnings.add(
           ExchangeWarning(
@@ -261,14 +269,16 @@ abstract final class HkSheet {
   }
 
   /// Where the column names are: the first of the opening rows that has
-  /// Voucher Type, Date and Amount; -1 when none does. Newer Hysab Kytab
+  /// Voucher Type, Date and Amount (or vch_type, vch_date and vch_amount,
+  /// as Hysab Kytab's account-data export names them); -1 when none does. Newer Hysab Kytab
   /// exports put a title ("ACTIVITIES") above them (DECISIONS #189).
   static int headerIndex(List<List<String>> rows) {
     for (var i = 0; i < rows.length && i < 10; i++) {
       final names = rows[i].map(_Columns._norm).toSet();
       if ((names.contains('vouchertype') || names.contains('type')) &&
-          names.contains('voucherdate') &&
-          names.contains('voucheramount')) {
+              names.contains('voucherdate') &&
+              names.contains('voucheramount') ||
+          names.containsAll(const ['vchtype', 'vchdate', 'vchamount'])) {
         return i;
       }
     }
@@ -288,23 +298,35 @@ abstract final class HkSheet {
 
   /// The row completing the transfer at [i]: same Kharcha Id if present;
   /// otherwise the nearest later unused transfer row on the same date with
-  /// the opposite sign and equal size (Hysab Kytab writes them adjacently).
-  static int? _partner(List<_Row> rows, int i, Set<int> used) {
+  /// the opposite sign and equal size. Hysab Kytab writes them adjacently,
+  /// but its newer exports aren't always in date order, so the whole day
+  /// is searched, not just the rows that follow (#205).
+  static int? _partner(
+    List<_Row> rows,
+    int i,
+    Set<int> used,
+    Map<String, List<int>> byDay,
+  ) {
     final r = rows[i];
-    for (var j = i + 1; j < rows.length; j++) {
-      if (used.contains(j)) continue;
-      final o = rows[j];
-      if (o.hkType != HkColumns.transfer) continue;
-      if (r.id != null && r.id!.isNotEmpty) {
-        if (o.id == r.id) return j;
-        continue;
+    if (r.id != null && r.id!.isNotEmpty) {
+      for (var j = i + 1; j < rows.length; j++) {
+        final o = rows[j];
+        if (!used.contains(j) &&
+            o.hkType == HkColumns.transfer &&
+            o.id == r.id) {
+          return j;
+        }
       }
+      return null;
+    }
+    for (final j in byDay[r.day] ?? const <int>[]) {
+      if (j <= i || used.contains(j)) continue;
+      final o = rows[j];
       final opposite = o.amount.isNegative != r.amount.isNegative;
       final sameSize =
           o.amount.minor.abs() == r.amount.minor.abs() ||
           o.amount.currency != r.amount.currency;
-      if (o.day == r.day && opposite && sameSize) return j;
-      if (o.day != r.day) break;
+      if (opposite && sameSize) return j;
     }
     return null;
   }
@@ -316,7 +338,7 @@ class _Columns {
       _index[_norm(header[i])] = i;
     }
     // Other names for the same columns: some older Hysab Kytab exports
-    // call it plain "Type"; newer ones use the rest (#189).
+    // call it plain "Type"; newer ones use the rest (#189, #205).
     for (final (column, alias) in const [
       (HkColumns.type, 'Type'),
       (HkColumns.description, 'Voucher Desc'),
@@ -324,6 +346,12 @@ class _Columns {
       (HkColumns.travelAmount, 'Fc Amount'),
       (HkColumns.travelRate, 'Fc Rate'),
       (HkColumns.events, 'Event Name'),
+      // Its account-data export ("consumer_…_selected.xlsx").
+      (HkColumns.type, 'vch_type'),
+      (HkColumns.date, 'vch_date'),
+      (HkColumns.amount, 'vch_amount'),
+      (HkColumns.description, 'vch_desc'),
+      (HkColumns.currency, 'vch_currency'),
     ]) {
       if (_index[_norm(alias)] case final i?) {
         _index.putIfAbsent(_norm(column), () => i);

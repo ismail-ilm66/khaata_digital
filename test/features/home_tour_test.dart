@@ -42,12 +42,18 @@ void main() {
       await t.pumpAndSettle();
       steps++;
     }
-    expect(steps, 7);
+    // Add, card, eye, accounts, Arrange Home, three tabs.
+    expect(steps, 8);
     expect(find.text('More'), findsWidgets);
     await t.tap(find.byKey(const Key('coachNext')));
     await t.pumpAndSettle();
     expect(callout(), findsNothing);
     expect(await t.runAsync(done), 'true');
+    expect(
+      await t.runAsync(() => db.settingsDao.read(SettingKey.arrangeIntroDone)),
+      'true',
+      reason: 'the tour had the Arrange Home step',
+    );
 
     // A cold start: no tour.
     await t.pumpWidget(const SizedBox());
@@ -103,12 +109,55 @@ void main() {
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     await t.pumpWidget(const KharchaApp());
     await t.pumpAndSettle();
-    for (var i = 0; i < 7; i++) {
+    for (var i = 0; i < 8; i++) {
       expect(callout(), findsOneWidget, reason: 'step ${i + 1}');
       expect(t.takeException(), isNull, reason: 'step ${i + 1}');
       await t.tap(find.byKey(const Key('coachNext')));
       await t.pumpAndSettle();
     }
     expect(callout(), findsNothing);
+  });
+
+  group('after updating to 1.1.1', () {
+    Future<void> updated(WidgetTester t) async {
+      db = await setUpTestApp();
+      await db.settingsDao.write(SettingKey.arrangeIntroDone, 'false');
+      await pump(t);
+    }
+
+    testWidgets('one spotlight on Arrange Home; Try it starts arranging', (
+      t,
+    ) async {
+      await updated(t);
+      expect(callout(), findsOneWidget);
+      expect(find.text('New: arrange Home your way'), findsOneWidget);
+      expect(find.text('Try it'), findsOneWidget);
+      // The window is over the button, all of it.
+      final button = t.getRect(find.byKey(const Key('arrangeHome')));
+      expect(button.top, greaterThan(0));
+      expect(button.bottom, lessThan(2532 / 3));
+      await t.tap(find.byKey(const Key('coachNext')));
+      await t.pumpAndSettle();
+      expect(callout(), findsNothing);
+      expect(find.byKey(const Key('homeArrangeDone')), findsOneWidget);
+      expect(
+        t.getRect(find.byKey(const Key('homeArrangeDone'))).top,
+        greaterThan(0),
+        reason: 'back at the top, where the handles are',
+      );
+    });
+
+    testWidgets('Not now: never again', (t) async {
+      await updated(t);
+      await t.tap(find.byKey(const Key('coachSkip')));
+      await t.pumpAndSettle();
+      expect(callout(), findsNothing);
+      expect(find.byKey(const Key('homeArrangeDone')), findsNothing);
+
+      await t.pumpWidget(const SizedBox());
+      await t.runAsync(() => setUpTestApp(reuse: db));
+      await pump(t);
+      expect(callout(), findsNothing);
+    });
   });
 }

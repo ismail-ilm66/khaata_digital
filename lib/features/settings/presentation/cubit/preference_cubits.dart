@@ -6,6 +6,7 @@ import '../../../../core/dates/budget_cycle.dart';
 import '../../../../core/feedback/haptics.dart';
 import '../../../../core/money/currency.dart';
 import '../../../../core/region/country.dart';
+import '../../../home/domain/home_layout.dart';
 import '../../domain/setting_key.dart';
 import '../../domain/settings_repository.dart';
 import 'setting_cubit.dart';
@@ -175,4 +176,17 @@ class HomeAccountsGridCubit extends SettingCubit<bool> {
 
   @override
   String encode(bool value) => '$value';
+}
+
+/// Home's sections and quick actions, as the user arranged them (#204).
+@lazySingleton
+class HomeLayoutCubit extends SettingCubit<HomeLayout> {
+  HomeLayoutCubit(SettingsRepository r)
+    : super(r, SettingKey.homeLayout, HomeLayout.standard);
+
+  @override
+  HomeLayout decode(String stored) => HomeLayout.decode(stored);
+
+  @override
+  String encode(HomeLayout value) => value.encode();
 }

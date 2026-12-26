@@ -6,16 +6,20 @@ import 'package:injectable/injectable.dart';
 import 'package:stream_transform/stream_transform.dart';
 
 import '../../../core/dates/budget_cycle.dart';
+import '../../../core/dates/report_period.dart';
 import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../accounts/domain/account.dart';
 import '../../budgets/domain/budget.dart';
 import '../../people/domain/person.dart';
+import '../../recurring/domain/recurring_rule.dart';
+import '../../reports/domain/report.dart';
 import '../../settings/presentation/cubit/preference_cubits.dart';
 import '../../to_pay/domain/planned_payment.dart';
 import '../../transactions/domain/entry_query.dart';
 import '../../transactions/domain/ledger_entry.dart';
 import '../../transactions/domain/transactions_repository.dart';
+import '../../warranties/domain/warranty.dart';
 
 /// Net worth at one moment: the accounts' total and who owed what.
 class WorthAt extends Equatable {
@@ -56,6 +60,9 @@ class HomeState extends Equatable {
     this.current,
     this.past,
     this.firstEntry,
+    this.report,
+    this.warranties,
+    this.recurring,
   });
 
   final AccountsOverview? overview;
@@ -80,6 +87,16 @@ class HomeState extends Equatable {
 
   /// When the oldest entry happened: the card goes no further back.
   final DateTime? firstEntry;
+
+  /// The shown month's spending by category, for that section (#204).
+  /// Like the two below, not waited for: its section shows once it comes.
+  final ReportData? report;
+
+  /// Every warranty, for "Warranties ending soon".
+  final List<Warranty>? warranties;
+
+  /// Repeating payments, for that section.
+  final List<RecurringRuleView>? recurring;
 
   /// How many months back the card can go, and how many it is back.
   ({int available, int back}) history(BudgetCycle budgetCycle) {
@@ -117,6 +134,9 @@ class HomeState extends Equatable {
     CycleId? current,
     PastMonth? Function()? past,
     DateTime? Function()? firstEntry,
+    ReportData? report,
+    List<Warranty>? warranties,
+    List<RecurringRuleView>? recurring,
   }) => HomeState(
     overview: overview ?? this.overview,
     totals: totals ?? this.totals,
@@ -128,6 +148,9 @@ class HomeState extends Equatable {
     current: current ?? this.current,
     past: past != null ? past() : this.past,
     firstEntry: firstEntry != null ? firstEntry() : this.firstEntry,
+    report: report ?? this.report,
+    warranties: warranties ?? this.warranties,
+    recurring: recurring ?? this.recurring,
   );
 
   @override
@@ -142,6 +165,9 @@ class HomeState extends Equatable {
     current,
     past,
     firstEntry,
+    report,
+    warranties,
+    recurring,
   ];
 }
 
@@ -157,6 +183,9 @@ class HomeCubit extends Cubit<HomeState> {
     this._budgets,
     this._people,
     this._toPay,
+    this._reports,
+    this._warranties,
+    this._recurring,
     this._cycle,
     this._currency,
   ) : super(const HomeState());
@@ -166,6 +195,9 @@ class HomeCubit extends Cubit<HomeState> {
   final BudgetsRepository _budgets;
   final PeopleRepository _people;
   final ToPayRepository _toPay;
+  final ReportsRepository _reports;
+  final WarrantiesRepository _warranties;
+  final RecurringRepository _recurring;
   final BudgetCycleCubit _cycle;
   final CurrencyCubit _currency;
 
@@ -194,6 +226,14 @@ class HomeCubit extends Cubit<HomeState> {
         _people.watchOverview().listen((p) => emit(state.copyWith(people: p))),
       )
       ..add(_toPay.watchOpen().listen((o) => emit(state.copyWith(toPay: o))))
+      ..add(
+        _warranties.watchAll().listen(
+          (w) => emit(state.copyWith(warranties: w)),
+        ),
+      )
+      ..add(
+        _recurring.watchAll().listen((r) => emit(state.copyWith(recurring: r))),
+      )
       ..add(
         _transactions.watchSpan().listen(
           (s) => emit(state.copyWith(firstEntry: () => s?.first)),
@@ -258,6 +298,17 @@ class HomeCubit extends Cubit<HomeState> {
         _budgets
             .watch(id, cycle, _currency.state)
             .listen((b) => emit(state.copyWith(budgets: b))),
+      )
+      ..add(
+        _reports
+            .watch(
+              ReportQuery(
+                period: ReportPeriod.month(cycle.rangeOf(id).start),
+                cycle: cycle,
+                currency: _currency.state,
+              ),
+            )
+            .listen((r) => emit(state.copyWith(report: r))),
       );
   }
 

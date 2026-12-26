@@ -24,7 +24,8 @@ abstract final class CsvMapper {
     return CsvMapping(
       date: date,
       amount: amount,
-      type: find(['type', 'kind', 'debit/credit', 'dr/cr']),
+      // "Income/Expense" is Money Manager's (#205).
+      type: find(['type', 'kind', 'debit/credit', 'dr/cr', 'income/expense']),
       account: find(['account', 'wallet', 'bank']),
       category: find(['category', 'group']),
       note: find(['note', 'description', 'memo', 'details', 'narration']),
@@ -93,11 +94,17 @@ abstract final class CsvMapper {
   }
 
   static TransactionType _type(String word, Money? signed) {
-    final w = word.toLowerCase();
-    if (const ['income', 'credit', 'cr', 'in', 'deposit'].contains(w)) {
+    final w = word.toLowerCase().replaceAll(RegExp('[^a-z]'), '');
+    // Money Manager writes "Exp." and "Transfer-Out" / "Transfer-In", with
+    // every amount positive (#205): each half moves its own account.
+    if (const ['income', 'credit', 'cr', 'in', 'deposit'].contains(w) ||
+        w.startsWith('income') ||
+        w == 'transferin') {
       return TransactionType.income;
     }
-    if (const ['expense', 'debit', 'dr', 'out', 'withdrawal'].contains(w)) {
+    if (const ['expense', 'debit', 'dr', 'out', 'withdrawal'].contains(w) ||
+        w.startsWith('exp') ||
+        w == 'transferout') {
       return TransactionType.expense;
     }
     return signed != null && signed.isNegative

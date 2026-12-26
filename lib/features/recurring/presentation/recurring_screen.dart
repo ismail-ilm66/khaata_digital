@@ -71,6 +71,42 @@ String frequencyLabel(BuildContext context, RecurrenceFrequency f) {
   };
 }
 
+/// What a repeating payment is called: its note, else its category.
+String recurringTitle(BuildContext context, RecurringRuleView view) {
+  final note = view.rule.template.note;
+  return note.isNotEmpty
+      ? note
+      : (view.categoryName ?? context.l10n.recurringEntry);
+}
+
+/// A repeating payment's category badge, or the transfer arrows.
+class RecurringBadge extends StatelessWidget {
+  const RecurringBadge(this.view, {super.key, this.size = 40});
+
+  final RecurringRuleView view;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = view.rule.template;
+    if (t.type == TransactionType.transfer) {
+      return TintedBadge(icon: AppIcons.transfer, size: size);
+    }
+    return CategoryBadge(
+      view.categoryName == null
+          ? null
+          : Category(
+              id: t.categoryId!,
+              name: view.categoryName!,
+              kind: CategoryKind.expense,
+              iconKey: view.categoryIcon,
+              color: view.categoryColor,
+            ),
+      size: size,
+    );
+  }
+}
+
 class _RuleTile extends StatelessWidget {
   const _RuleTile(this.view);
 
@@ -98,19 +134,8 @@ class _RuleTile extends StatelessWidget {
     final l = context.l10n;
     final rule = view.rule;
     final t = rule.template;
-    final title = t.note.isNotEmpty
-        ? t.note
-        : (view.categoryName ?? l.recurringEntry);
+    final title = recurringTitle(context, view);
     final next = rule.nextRunAt;
-    final category = view.categoryName == null
-        ? null
-        : Category(
-            id: t.categoryId!,
-            name: view.categoryName!,
-            kind: CategoryKind.expense,
-            iconKey: view.categoryIcon,
-            color: view.categoryColor,
-          );
     return Padding(
       key: Key('rule-$title'),
       padding: const EdgeInsets.fromLTRB(
@@ -121,9 +146,7 @@ class _RuleTile extends StatelessWidget {
       ),
       child: Row(
         children: [
-          t.type == TransactionType.transfer
-              ? const TintedBadge(icon: AppIcons.transfer, size: 40)
-              : CategoryBadge(category),
+          RecurringBadge(view),
           const SizedBox(width: kBadgeGap),
           Expanded(
             child: Column(

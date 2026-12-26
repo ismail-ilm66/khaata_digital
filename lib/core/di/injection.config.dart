@@ -142,6 +142,10 @@ import 'package:khaata_digital/features/transactions/presentation/form/transacti
     as _i595;
 import 'package:khaata_digital/features/transactions/presentation/list/transaction_list_bloc.dart'
     as _i610;
+import 'package:khaata_digital/features/warranties/data/warranties_repository_impl.dart'
+    as _i797;
+import 'package:khaata_digital/features/warranties/domain/warranty.dart'
+    as _i465;
 
 const String _test = 'test';
 const String _prod = 'prod';
@@ -306,6 +310,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i943.Telemetry>(),
       ),
     );
+    gh.factory<_i698.AccountFormCubit>(
+      () => _i698.AccountFormCubit(
+        gh<_i720.AccountsRepository>(),
+        gh<_i761.ReceiptStore>(),
+      ),
+    );
     gh.lazySingleton<_i746.AutoBackup>(
       () => _i746.AutoBackup(
         gh<_i122.BackupService>(),
@@ -341,6 +351,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i943.Telemetry>(),
       ),
     );
+    gh.lazySingleton<_i465.WarrantiesRepository>(
+      () => _i797.WarrantiesRepositoryImpl(
+        gh<_i577.AppDatabase>(),
+        gh<_i761.ReceiptStore>(),
+      ),
+    );
     gh.lazySingleton<_i246.LockCubit>(
       () => _i246.LockCubit(
         gh<_i109.SettingsRepository>(),
@@ -352,9 +368,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i208.TransactionsRepository>(),
         gh<_i720.AccountsRepository>(),
       ),
-    );
-    gh.factory<_i698.AccountFormCubit>(
-      () => _i698.AccountFormCubit(gh<_i720.AccountsRepository>()),
     );
     gh.lazySingleton<_i420.CategoriesRepository>(
       () => _i787.CategoriesRepositoryImpl(gh<_i577.AppDatabase>()),
@@ -376,6 +389,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i795.HomeAccountsGridCubit>(
       () => _i795.HomeAccountsGridCubit(gh<_i109.SettingsRepository>()),
+    );
+    gh.lazySingleton<_i795.HomeLayoutCubit>(
+      () => _i795.HomeLayoutCubit(gh<_i109.SettingsRepository>()),
     );
     gh.lazySingleton<_i260.PeopleRepository>(
       () => _i733.PeopleRepositoryImpl(
@@ -456,6 +472,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i608.BudgetsRepository>(),
         gh<_i260.PeopleRepository>(),
         gh<_i617.ToPayRepository>(),
+        gh<_i318.ReportsRepository>(),
+        gh<_i465.WarrantiesRepository>(),
+        gh<_i295.RecurringRepository>(),
         gh<_i795.BudgetCycleCubit>(),
         gh<_i795.CurrencyCubit>(),
       ),
@@ -495,6 +514,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i795.AccountsByUseCubit>(),
         gh<_i795.NetWorthLoansCubit>(),
         gh<_i795.HomeAccountsGridCubit>(),
+        gh<_i795.HomeLayoutCubit>(),
         gh<_i295.RecurringRepository>(),
         gh<_i295.ReminderScheduler>(),
       ),
@@ -517,6 +537,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i295.RecurringRepository>(),
         gh<_i295.ReminderScheduler>(),
         gh<_i617.ToPayRepository>(),
+        gh<_i465.WarrantiesRepository>(),
       ),
     );
     gh.factory<_i262.RestoreBloc>(

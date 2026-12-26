@@ -8,9 +8,11 @@ import 'package:khaata_digital/features/budgets/data/budgets_repository_impl.dar
 import 'package:khaata_digital/features/home/presentation/home_cubit.dart';
 import 'package:khaata_digital/features/people/data/people_repository_impl.dart';
 import 'package:khaata_digital/features/recurring/data/recurring_repository_impl.dart';
+import 'package:khaata_digital/features/reports/data/reports_repository_impl.dart';
 import 'package:khaata_digital/features/settings/presentation/cubit/preference_cubits.dart';
 import 'package:khaata_digital/features/transactions/presentation/form/transaction_form_bloc.dart';
 import 'package:khaata_digital/features/to_pay/data/to_pay_repository_impl.dart';
+import 'package:khaata_digital/features/warranties/data/warranties_repository_impl.dart';
 
 import 'fake_reminders.dart';
 import 'test_db.dart';
@@ -23,12 +25,15 @@ class TestRepos {
     accounts = AccountsRepositoryImpl(db);
     categories = CategoriesRepositoryImpl(db);
     settings = SettingsRepositoryImpl(db);
-    transactions = TransactionsRepositoryImpl(db, testReceiptStore());
+    transactions = TransactionsRepositoryImpl(db, receipts);
     budgets = BudgetsRepositoryImpl(db);
     people = PeopleRepositoryImpl(db, transactions);
     recurring = RecurringRepositoryImpl(db, transactions);
     toPay = ToPayRepositoryImpl(db);
+    warranties = WarrantiesRepositoryImpl(db, receipts);
   }
+
+  final receipts = testReceiptStore();
 
   final AppDatabase db;
   late final AccountsRepositoryImpl accounts;
@@ -39,6 +44,7 @@ class TestRepos {
   late final PeopleRepositoryImpl people;
   late final RecurringRepositoryImpl recurring;
   late final ToPayRepositoryImpl toPay;
+  late final WarrantiesRepositoryImpl warranties;
   final reminders = FakeReminderScheduler();
 
   TransactionFormBloc formBloc() => TransactionFormBloc(
@@ -50,6 +56,7 @@ class TestRepos {
     recurring,
     reminders,
     toPay,
+    warranties,
   );
 
   HomeCubit homeCubit(BudgetCycleCubit cycle, [CurrencyCubit? currency]) =>
@@ -59,6 +66,9 @@ class TestRepos {
         budgets,
         people,
         toPay,
+        ReportsRepositoryImpl(db),
+        warranties,
+        recurring,
         cycle,
         currency ?? CurrencyCubit(settings),
       );

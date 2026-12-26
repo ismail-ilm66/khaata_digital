@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:csv/csv.dart';
 import 'package:excel/excel.dart';
 
+import 'hk_sheet.dart';
 import 'xls_reader.dart';
 import 'xlsx_reader.dart';
 import 'package:archive/archive.dart';
@@ -187,7 +188,14 @@ abstract final class SpreadsheetCodec {
     return null;
   }
 
-  /// The ACTIVITIES table, or the first sheet when none is named so.
+  /// The ACTIVITIES table; else the first sheet with Hysab Kytab's
+  /// columns under another name (its account-data export keeps them on
+  /// "transactions", after a summary); else the first sheet.
   static List<List<String>> activities(List<Sheet> sheets) =>
-      (named(sheets, activitiesSheet) ?? sheets.first).rows;
+      (named(sheets, activitiesSheet) ??
+              sheets
+                  .where((s) => HkSheet.headerIndex(s.rows) >= 0)
+                  .firstOrNull ??
+              sheets.first)
+          .rows;
 }

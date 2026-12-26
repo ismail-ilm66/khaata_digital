@@ -17,6 +17,9 @@ abstract final class TourTargets {
   static final eye = GlobalKey(debugLabel: 'tour-eye');
   static final accounts = GlobalKey(debugLabel: 'tour-accounts');
 
+  /// The Arrange Home button at the bottom of Home.
+  static final arrange = GlobalKey(debugLabel: 'tour-arrange');
+
   /// Home, Transactions, Reports, More.
   static final tabs = List.generate(
     4,
@@ -38,11 +41,11 @@ Future<void> maybeStartHomeTour(BuildContext context) async {
 Future<void> replayHomeTour(BuildContext context) async {
   context.go(Routes.home);
   // Wait for Home to be laid out with its data.
-  for (var i = 0; i < 60 && TourTargets.summary.currentContext == null; i++) {
+  for (var i = 0; i < 60 && TourTargets.eye.currentContext == null; i++) {
     await WidgetsBinding.instance.endOfFrame;
     await Future<void>.delayed(const Duration(milliseconds: 16));
   }
-  final home = TourTargets.summary.currentContext;
+  final home = TourTargets.eye.currentContext;
   if (home != null && home.mounted) await startHomeTour(home, replay: true);
 }
 
@@ -82,6 +85,11 @@ Future<void> startHomeTour(BuildContext context, {bool replay = false}) async {
           body: l.tourAccountsBody,
         ),
         CoachStep(
+          target: TourTargets.arrange,
+          title: l.arrangeHome,
+          body: l.arrangeIntroBody,
+        ),
+        CoachStep(
           target: TourTargets.tabs[1],
           title: l.navTransactions,
           body: l.tourTransactionsBody,
@@ -103,6 +111,11 @@ Future<void> startHomeTour(BuildContext context, {bool replay = false}) async {
       'replay': replay ? 'yes' : 'no',
     });
     await getIt<SettingsRepository>().write(SettingKey.tourDone, 'true');
+    // It had the Arrange Home step: no spotlight later.
+    await getIt<SettingsRepository>().write(
+      SettingKey.arrangeIntroDone,
+      'true',
+    );
     // Back to the top of Home, where the tour began.
     final top = TourTargets.eye.currentContext;
     if (top != null && top.mounted) {
@@ -112,6 +125,49 @@ Future<void> startHomeTour(BuildContext context, {bool replay = false}) async {
         curve: AppMotion.out,
       );
     }
+  } finally {
+    _running = false;
+  }
+}
+
+/// Once, for people who had Home before Arrange Home (1.1.1): one
+/// spotlight on the Arrange Home button. Null when not shown (seen, or
+/// the first-run tour covered it); true when they tapped Try it.
+Future<bool?> maybeIntroduceArrange(BuildContext context) async {
+  final settings = getIt<SettingsRepository>();
+  if (_running ||
+      await settings.read(SettingKey.arrangeIntroDone) == 'true' ||
+      !context.mounted) {
+    return null;
+  }
+  _running = true;
+  try {
+    // Once, whatever happens next.
+    await settings.write(SettingKey.arrangeIntroDone, 'true');
+    if (!context.mounted || TourTargets.arrange.currentContext == null) {
+      return null;
+    }
+    final l = context.l10n;
+    final tried = await showCoachTour(
+      context,
+      labels: CoachLabels(
+        next: l.next,
+        done: l.tryIt,
+        skip: l.notNow,
+        progress: (_, _) => '',
+      ),
+      steps: [
+        CoachStep(
+          target: TourTargets.arrange,
+          title: l.arrangeIntroTitle,
+          body: l.arrangeIntroBody,
+        ),
+      ],
+    );
+    getIt<Telemetry>().event('arrange_intro', {
+      'how': tried ? 'tried' : 'not_now',
+    });
+    return tried;
   } finally {
     _running = false;
   }

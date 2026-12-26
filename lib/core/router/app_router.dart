@@ -28,6 +28,8 @@ import 'routes.dart';
 import '../../features/security/presentation/lock_settings_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
 import '../../features/to_pay/presentation/to_pay_screen.dart';
+import '../../features/warranties/presentation/warranties_screen.dart';
+import '../../features/warranties/presentation/warranty_screen.dart';
 import '../../features/categories/presentation/categories_screen.dart';
 import '../../features/settings/presentation/about_screen.dart';
 import '../../features/settings/presentation/privacy_screen.dart';
@@ -126,6 +128,17 @@ GoRouter createRouter({String initialLocation = Routes.home}) {
       GoRoute(
         path: Routes.toPay,
         builder: (context, state) => const ToPayScreen(),
+      ),
+      GoRoute(
+        path: Routes.warranties,
+        builder: (context, state) => const WarrantiesScreen(),
+        routes: [
+          GoRoute(
+            path: ':id',
+            builder: (context, state) =>
+                WarrantyScreen(id: state.pathParameters['id']!),
+          ),
+        ],
       ),
       GoRoute(
         path: Routes.messages,

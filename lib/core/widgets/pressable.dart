@@ -32,7 +32,10 @@ class _PressableState extends State<Pressable> {
   Offset? _origin;
 
   void _set(bool down) {
-    if (_down != down) setState(() => _down = down);
+    // A finger lifting after a tap that closed this screen still reaches
+    // the listener, once the state is gone (Crashlytics: null check in
+    // setState, 1.1.0+20).
+    if (mounted && _down != down) setState(() => _down = down);
   }
 
   @override

@@ -14,7 +14,7 @@ Kharcha is a personal expense tracker. It is built so that your financial record
 
 ## What Kharcha stores, and where
 
-Your accounts, entries, budgets, people and the loans with them, categories, settings and receipt photos are stored in Kharcha's private storage on your phone. We, the makers of Kharcha, never receive them.
+Your accounts, entries, budgets, people and the loans with them, categories, warranties, settings, and receipt and warranty photos are stored in Kharcha's private storage on your phone. We, the makers of Kharcha, never receive them.
 
 If you turn on app lock, your PIN is stored only as a one-way, salted hash on your phone. Fingerprint and face unlock are handled entirely by your phone's operating system; Kharcha only learns whether the check passed.
 
@@ -32,7 +32,7 @@ Kharcha uses Google Firebase Analytics and Firebase Crashlytics to learn which s
 
 To check whether your version of Kharcha is still supported, the app also asks Firebase Remote Config for the oldest version allowed; that request carries the same random identifier and nothing else about you.
 
-They never send your amounts, notes, names of people, accounts or categories, receipt photos, contacts or backups. Kharcha does not collect the advertising ID and does not use this data for ads.
+They never send your amounts, notes, names of people, accounts or categories, receipt or warranty photos, contacts or backups. Kharcha does not collect the advertising ID and does not use this data for ads.
 
 Google processes this data for us as a service provider, under the [Firebase terms](https://firebase.google.com/terms) and [Google's privacy policy](https://policies.google.com/privacy). Usage data is kept for 14 months, crash reports for 90 days.
 
@@ -54,8 +54,8 @@ Only when you choose to:
 
 ## Permissions
 
-- **Camera and photos:** only when you attach a receipt.
-- **Notifications:** only for bill reminders you turn on.
+- **Camera and photos:** only when you attach a receipt or a photo of a warranty.
+- **Notifications:** only for bill reminders you turn on, and before a warranty you added ends.
 - **Fingerprint or face:** only if you turn them on for app lock.
 - **Internet:** for Google Drive backup, usage and crash reports, feedback you send, import problem reports and files you choose to send, listing our other apps on More, and checking that your version is still supported.
 - **Files:** only through the system's own file picker, when you import, export, back up or restore.

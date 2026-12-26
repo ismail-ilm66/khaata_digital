@@ -19,6 +19,7 @@ import '../../reminders/domain/nudges.dart';
 import '../../settings/domain/setting_key.dart';
 import '../../settings/domain/settings_repository.dart';
 import '../../to_pay/domain/planned_payment.dart';
+import '../../warranties/domain/warranty.dart';
 import '../domain/recurring_rule.dart';
 
 /// When a rule's bill reminder should fire: 9 am on the due day, or right
@@ -48,6 +49,10 @@ int reminderIdFor(String ruleId) => ruleId.hashCode & 0x7fffffff;
 
 /// Stable notification id per To pay item.
 int toPayReminderIdFor(String itemId) => 'toPay:$itemId'.hashCode & 0x7fffffff;
+
+/// Stable notification id per warranty reminder ([daysBefore] its end).
+int warrantyReminderIdFor(String warrantyId, int daysBefore) =>
+    'warranty:$warrantyId:$daysBefore'.hashCode & 0x7fffffff;
 
 /// Stable notification id per reminder to add spending.
 int nudgeReminderIdFor(int index) => 'nudge:$index'.hashCode & 0x7fffffff;
@@ -137,6 +142,13 @@ class LocalReminderScheduler implements ReminderScheduler {
     channelDescription: 'When the team answers a message you sent',
     importance: Importance.high,
     priority: Priority.high,
+  );
+
+  /// A warranty about to end: its own switch in the phone's settings.
+  static const _warrantyChannel = AndroidNotificationDetails(
+    'warranty_reminders',
+    'Warranty reminders',
+    channelDescription: '30 and 7 days before a warranty ends',
   );
 
   /// One notification for replies: a newer one replaces it.
@@ -342,6 +354,29 @@ class LocalReminderScheduler implements ReminderScheduler {
       ),
       payload: const ReminderTap(ReminderKind.reply).payload,
     );
+  }
+
+  @override
+  Future<void> syncWarranties(List<Warranty> warranties) async {
+    await init(_plugin);
+    await _cancel(ReminderKind.warranty);
+    final l10n = await _l10n();
+    // Month names, also in the background isolate.
+    await initializeDateFormatting(l10n.localeName);
+    final now = _now();
+    for (final w in warranties) {
+      final end = DateFormat.yMMMd(l10n.localeName).format(w.end.toLocal());
+      for (final r in warrantyReminderTimes(w, now)) {
+        await _schedule(
+          ReminderTap(ReminderKind.warranty, id: w.id),
+          id: warrantyReminderIdFor(w.id, r.daysBefore),
+          at: r.at,
+          title: l10n.warrantyReminderTitle(r.daysBefore),
+          body: l10n.warrantyReminderBody(w.item, end),
+          android: _warrantyChannel,
+        );
+      }
+    }
   }
 
   @override

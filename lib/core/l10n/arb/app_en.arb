@@ -45,6 +45,10 @@
       }
     }
   },
+  "budgetUsedShort": "used",
+  "@budgetUsedShort": {
+    "description": "Under the percentage inside the budget ring on Home (\"42%\" over \"used\")."
+  },
   "budgetCount": "{count, plural, =1{1 budget} other{{count} budgets}}",
   "@budgetCount": {
     "placeholders": {
@@ -1764,5 +1768,206 @@
   "sendFileTooLarge": "This file is too big to send here (over 4 MB). Email it to us instead.",
   "sendFileFailed": "Couldn't send it. Check your internet and try again.",
   "importKharchaBackup": "This is a Kharcha backup. Backups are restored, not imported: restoring replaces what's in the app with the backup.",
-  "restoreThisBackup": "Restore this backup"
+  "restoreThisBackup": "Restore this backup",
+  "logo": "Logo",
+  "logoFromName": "From the name",
+  "logoFromNameFound": "{bank} · from the name",
+  "logoNoneFound": "No bank in the name: choose one",
+  "logoNone": "No logo",
+  "logoPhoto": "Your picture",
+  "logoChoosePhoto": "Choose from photos",
+  "logoOtherCountries": "Other countries",
+  "logoPhotoFailed": "Couldn't use that picture. Try another one.",
+  "@logoFromNameFound": {
+    "placeholders": {
+      "bank": {
+        "type": "String"
+      }
+    }
+  },
+  "warranties": "Warranties",
+  "warranty": "Warranty",
+  "warrantyNone": "None",
+  "warrantyMonths": "{count, plural, =1{1 month} other{{count} months}}",
+  "@warrantyMonths": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "warrantyYears": "{count, plural, =1{1 year} other{{count} years}}",
+  "@warrantyYears": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "warrantyPickEnd": "Pick end date",
+  "warrantyItem": "Item",
+  "warrantyItemHint": "Fridge, phone, AC…",
+  "warrantyItemRequired": "Name the item",
+  "warrantyEndsRemind": "Ends {date} · we'll remind you 30 and 7 days before",
+  "@warrantyEndsRemind": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "warrantyEnds": "Ends {date}",
+  "@warrantyEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "warrantyEndedOn": "Ended {date}",
+  "@warrantyEndedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "warrantyEnded": "Ended",
+  "warrantyEndsToday": "Ends today",
+  "warrantyDaysLeft": "{count, plural, =1{1 day left} other{{count} days left}}",
+  "@warrantyDaysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "warrantyEndingSoon": "Ending soon",
+  "warrantyActive": "Active",
+  "warrantyUntil": "Until {date}",
+  "@warrantyUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "addWarranty": "Add warranty",
+  "editWarranty": "Edit warranty",
+  "warrantyShop": "Shop",
+  "warrantyShopHint": "Where you bought it (optional)",
+  "warrantyBoughtOn": "Bought on",
+  "warrantyLength": "Warranty length",
+  "warrantyPrice": "Price (optional)",
+  "warrantyPhotos": "Photos",
+  "warrantyPhotosHint": "The slip and the warranty card",
+  "addPhoto": "Add photo",
+  "warrantiesEmptyTitle": "No warranties yet",
+  "warrantiesEmptyBody": "Keep each warranty's end date and slip here, and we'll remind you before it ends. You can also add one to an expense under Add more.",
+  "deleteWarrantyTitle": "Delete this warranty?",
+  "deleteWarrantyBody": "Its photos will be deleted too.",
+  "deleteLinkedWarrantyBody": "The expense and its receipts stay.",
+  "warrantyDeleted": "Warranty deleted",
+  "warrantyReminderTitle": "{days, plural, =1{Warranty ends tomorrow} other{Warranty ends in {days} days}}",
+  "@warrantyReminderTitle": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "warrantyReminderBody": "{item} · ends {date}",
+  "@warrantyReminderBody": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "warrantyEndingCount": "{count} ending soon",
+  "@warrantyEndingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "warrantyFromExpenseHint": "Photos come from the expense's receipts.",
+  "arrangeHome": "Arrange Home",
+  "@arrangeHome": {
+    "description": "Home's edit mode, where sections are moved, hidden and added (DECISIONS #204); also its button."
+  },
+  "arrangeHomeHint": "Drag a section by its handle, or hide it",
+  "homeHide": "Hide",
+  "homeMove": "Move {section}",
+  "@homeMove": {
+    "description": "Screen-reader label of a section's drag handle while arranging Home.",
+    "placeholders": {
+      "section": {
+        "type": "String"
+      }
+    }
+  },
+  "addToHome": "Add to Home",
+  "homeAllShown": "Everything is on Home.",
+  "homeReset": "Reset",
+  "@homeReset": {
+    "description": "Puts Home back to its standard sections."
+  },
+  "homeSectionSummary": "Net worth card",
+  "homeSectionQuickActions": "Quick actions",
+  "spendingByCategory": "Spending by category",
+  "warrantiesEndingSoon": "Warranties ending soon",
+  "homeAboutSummary": "Net worth, money in and out, budget",
+  "homeAboutQuickActions": "Shortcuts to add an entry",
+  "homeAboutAccounts": "Every account and its balance",
+  "homeAboutAttention": "Budgets near their limit, bills to pay, udhaar",
+  "homeAboutRecent": "Your latest entries",
+  "homeAboutSpending": "The month's spending, biggest first",
+  "homeAboutPeople": "Who owes you, whom you owe",
+  "homeAboutWarranties": "Ending within {days} days",
+  "@homeAboutWarranties": {
+    "description": "Under 'Warranties ending soon' in Add to Home.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "homeAboutToPay": "What's still to pay, soonest first",
+  "homeAboutRecurring": "The next repeating payments",
+  "homeAboutBudgets": "Every category budget this month",
+  "homeSectionEmpty": "Nothing here right now",
+  "quickActionsChoose": "Choose",
+  "@quickActionsChoose": {
+    "description": "While arranging Home: opens the list of quick actions to show."
+  },
+  "quickActionsAtLeast": "Keep at least {count}",
+  "@quickActionsAtLeast": {
+    "description": "Under the quick actions list: the fewest allowed.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeMoveHandle": "Move",
+  "@homeMoveHandle": {
+    "description": "On a section's drag handle while arranging Home; the section's own name is just below."
+  },
+  "arrangeIntroTitle": "New: arrange Home your way",
+  "@arrangeIntroTitle": {
+    "description": "One spotlight on Arrange Home, shown once after updating to 1.1.1 (DECISIONS #204)."
+  },
+  "arrangeIntroBody": "Tap Arrange Home, or hold any section, to move sections, hide them, and add new ones like Spending, People and Warranties.",
+  "@arrangeIntroBody": {
+    "description": "Under arrangeIntroTitle, and on the first-run tour's Arrange Home step."
+  },
+  "tryIt": "Try it",
+  "@tryIt": {
+    "description": "Opens what the spotlight is about."
+  }
 }

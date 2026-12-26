@@ -1,0 +1,53 @@
+{
+  "_comment": "Hand-computed: the v6 rows plus a Rs 85,000 fridge bought from Meezan Bank (an expense, with a 1-year warranty on it ending 10 Nov 2027) and a washing machine bought before the app with a 2-year warranty ending 1 Jun 2027 and one slip photo. Meezan: 17559400 − 8500000 = 9059400; PKR net worth (Savings is left out of it): 17984399 − 8500000 = 9484399. Transactions: 13 + 1. Amounts are minor units.",
+  "schema_version": 7,
+  "accounts": {
+    "Cash": 424999,
+    "Meezan Bank": 9059400,
+    "Payoneer": 15000,
+    "Savings": 7500000
+  },
+  "archived_accounts": [
+    "Old Wallet"
+  ],
+  "net_worth": {
+    "PKR": 9484399,
+    "USD": 15000
+  },
+  "people": {
+    "Bilal": {
+      "PKR": -30000
+    },
+    "Mudassir Bhai": {
+      "PKR": 50000
+    }
+  },
+  "row_counts": {
+    "accounts": 5,
+    "categories": 43,
+    "people": 2,
+    "transactions": 14,
+    "tags": 2,
+    "transaction_tags": 2,
+    "events": 1,
+    "transaction_events": 1,
+    "budgets": 2,
+    "settings": 2,
+    "import_hashes": 1,
+    "planned_payments": 2,
+    "write_offs": 2,
+    "warranties": 2,
+    "warranty_photos": 1
+  },
+  "to_pay_open": {
+    "Charity": 240000
+  },
+  "warranties": {
+    "Fridge": "2027-11-10",
+    "Washing machine": "2027-06-01"
+  },
+  "settings": {
+    "month_start_day": "25",
+    "theme": "dark"
+  }
+}

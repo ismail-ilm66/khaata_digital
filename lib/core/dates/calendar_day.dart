@@ -25,6 +25,35 @@ class CalendarDay implements Comparable<CalendarDay> {
 
   bool isBefore(CalendarDay other) => compareTo(other) < 0;
 
+  /// [months] later (earlier when negative), clamped to the last day of a
+  /// shorter month: 31 Aug + 6 months is 28 Feb (29 in a leap year).
+  CalendarDay addMonths(int months) {
+    final index = year * 12 + (month - 1) + months;
+    final y = index ~/ 12;
+    final m = index % 12 + 1;
+    final last = DateTime.utc(y, m + 1, 0).day;
+    return CalendarDay(y, m, day <= last ? day : last);
+  }
+
+  /// [days] later (earlier when negative).
+  CalendarDay addDays(int days) =>
+      CalendarDay.fromStorage(DateTime.utc(year, month, day + days));
+
+  /// Whole days from this day to [other]; negative when [other] is earlier.
+  int daysUntil(CalendarDay other) =>
+      other.toStorage().difference(toStorage()).inDays;
+
+  /// Whole months from this day to [other] (0 when [other] isn't later):
+  /// the largest n with `addMonths(n)` on or before [other].
+  int monthsUntil(CalendarDay other) {
+    if (!isBefore(other)) return 0;
+    var n = (other.year - year) * 12 + other.month - month;
+    while (n > 0 && other.isBefore(addMonths(n))) {
+      n--;
+    }
+    return n;
+  }
+
   @override
   int compareTo(CalendarDay other) => toStorage().compareTo(other.toStorage());
 

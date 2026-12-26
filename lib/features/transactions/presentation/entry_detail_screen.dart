@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/di/injection.dart';
 import '../../../core/l10n/date_labels.dart';
 import '../../../core/money/fixed_point.dart';
 import '../../../core/money/money.dart';
 import '../../../core/money/money_format.dart';
+import '../../../core/router/routes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/theme/context_x.dart';
@@ -16,6 +18,8 @@ import '../../../core/widgets/section.dart';
 import '../../../core/widgets/surface_card.dart';
 import '../../../core/widgets/tinted_badge.dart';
 import '../../categories/presentation/category_badge.dart';
+import '../../warranties/domain/warranty.dart';
+import '../../warranties/presentation/warranty_widgets.dart';
 import '../domain/ledger_entry.dart';
 import '../domain/transaction_type.dart';
 import '../domain/transactions_repository.dart';
@@ -218,6 +222,7 @@ class _Detail extends StatelessWidget {
                     ),
                 ],
               ),
+              if (e.type == TransactionType.expense) _WarrantyLink(e.id),
               if (receipts.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.l),
                 Section(
@@ -256,6 +261,63 @@ class _Detail extends StatelessWidget {
       ],
     );
   }
+}
+
+/// "Warranty · Until 25 Dec 2027 · 1 year", opening the warranty; nothing
+/// when the expense has none.
+class _WarrantyLink extends StatelessWidget {
+  const _WarrantyLink(this.entryId);
+
+  final String entryId;
+
+  @override
+  Widget build(BuildContext context) => Watch<Warranty?>(
+    () => getIt<WarrantiesRepository>().watchAll().map(
+      (all) => all.where((w) => w.transactionId == entryId).firstOrNull,
+    ),
+    sourceKey: entryId,
+    builder: (context, w) {
+      if (w == null) return const SizedBox.shrink();
+      final l = context.l10n;
+      final length = w.lengthMonths;
+      final until = l.warrantyUntil(context.warrantyDate(w.end));
+      return Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.l),
+        child: SurfaceCard(
+          padding: EdgeInsets.zero,
+          children: [
+            InkWell(
+              key: const Key('entryWarranty'),
+              onTap: () => context.push(Routes.warranty(w.id)),
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.l),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: InfoTile(
+                        icon: AppIcons.warranty.filled,
+                        label: l.warranty,
+                        value: Text(
+                          length == null
+                              ? until
+                              : '$until · ${context.warrantyLength(length)}',
+                        ),
+                      ),
+                    ),
+                    DirectionalIcon(
+                      AppIcons.chevronRight,
+                      size: 16,
+                      color: context.colors.inkMuted,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    },
+  );
 }
 
 /// "Split across 2 categories": every part with its amount, this one

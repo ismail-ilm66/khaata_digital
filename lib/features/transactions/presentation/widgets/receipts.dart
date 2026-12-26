@@ -107,11 +107,15 @@ class ReceiptStrip extends StatelessWidget {
     required this.receipts,
     this.onAdd,
     this.onRemove,
+    this.addLabel,
   });
 
   final List<ReceiptRef> receipts;
   final ValueChanged<String>? onAdd;
   final ValueChanged<ReceiptRef>? onRemove;
+
+  /// The add tile's words; "Add receipt" when null.
+  final String? addLabel;
 
   static const double size = 72;
 
@@ -162,7 +166,7 @@ class ReceiptStrip extends StatelessWidget {
           if (onAdd != null)
             InkWell(
               onTap: () async {
-                final path = await pickReceiptImage(context);
+                final path = await pickReceiptImage(context, title: addLabel);
                 if (path != null) onAdd?.call(path);
               },
               borderRadius: radius,
@@ -178,7 +182,7 @@ class ReceiptStrip extends StatelessWidget {
                     Icon(AppIcons.camera, color: c.brand),
                     const SizedBox(height: 2),
                     Text(
-                      context.l10n.addReceipt,
+                      addLabel ?? context.l10n.addReceipt,
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       style: context.text.labelSmall,
@@ -194,10 +198,10 @@ class ReceiptStrip extends StatelessWidget {
 }
 
 /// Asks camera or gallery, then returns the picked image path (or null).
-Future<String?> pickReceiptImage(BuildContext context) async {
+Future<String?> pickReceiptImage(BuildContext context, {String? title}) async {
   final source = await pickOne<ImageSource>(
     context,
-    title: context.l10n.addReceipt,
+    title: title ?? context.l10n.addReceipt,
     items: [
       PickItem(
         value: ImageSource.camera,
