@@ -226,5 +226,31 @@ void main() {
       await reveal(t, find.byKey(const Key('homeWarranties')));
       expect(find.text('Nothing here right now'), findsOneWidget);
     });
+
+    testWidgets('the net worth card can be dragged', (t) async {
+      await start(t);
+      await tap(t, 'arrangeHome');
+      await t.fling(find.byType(Scrollable).first, const Offset(0, 3000), 3000);
+      await t.pumpAndSettle();
+      final handle = find.byKey(const Key('arrangeHandle-summary'));
+      final by = t
+          .getSize(find.byKey(const Key('arrange-quickActions')))
+          .height;
+      final g = await t.startGesture(t.getCenter(handle));
+      await t.pump(const Duration(milliseconds: 100));
+      await g.moveBy(Offset(0, by / 2));
+      await t.pump(const Duration(milliseconds: 100));
+      // Lifted, the card still draws: no error in its place.
+      expect(t.takeException(), isNull);
+      expect(find.byType(ErrorWidget), findsNothing);
+      await g.moveBy(Offset(0, by / 2 + 8));
+      await t.pump(const Duration(milliseconds: 300));
+      await g.up();
+      await t.pumpAndSettle();
+      expect((await stored(t)).sections.take(2), [
+        HomeSection.quickActions,
+        HomeSection.summary,
+      ]);
+    });
   });
 }

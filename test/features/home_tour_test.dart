@@ -4,7 +4,9 @@ import 'package:khaata_digital/app.dart';
 import 'package:khaata_digital/core/db/app_database.dart';
 import 'package:khaata_digital/core/di/injection.dart';
 import 'package:khaata_digital/core/widgets/glass_nav_bar.dart';
+import 'package:khaata_digital/features/home/domain/home_layout.dart';
 import 'package:khaata_digital/features/settings/domain/setting_key.dart';
+import 'package:khaata_digital/features/settings/presentation/cubit/preference_cubits.dart';
 import 'package:khaata_digital/features/settings/presentation/cubit/locale_cubit.dart';
 
 import '../helpers/test_app.dart';
@@ -122,6 +124,12 @@ void main() {
     Future<void> updated(WidgetTester t) async {
       db = await setUpTestApp();
       await db.settingsDao.write(SettingKey.arrangeIntroDone, 'false');
+      // A long Home, as with real data: the button starts off screen.
+      await db.settingsDao.write(
+        SettingKey.homeLayout,
+        HomeLayout(sections: HomeSection.values).encode(),
+      );
+      await getIt<HomeLayoutCubit>().load();
       await pump(t);
     }
 

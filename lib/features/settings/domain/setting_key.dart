@@ -143,7 +143,9 @@ enum SettingKey {
     netWorthLoans => 'net_worth_loans',
     homeAccountsGrid => 'home_accounts_grid',
     homeLayout => 'home_layout',
-    arrangeIntroDone => 'arrange_intro_done',
+    // Renamed from arrange_intro_done: a 1.1.1 test build marked it
+    // without showing anything.
+    arrangeIntroDone => 'arrange_intro_shown',
     milestones => 'milestones',
     feedbackThreads => 'feedback_threads',
     feedbackSender => 'feedback_sender',

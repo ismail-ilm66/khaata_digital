@@ -213,37 +213,43 @@ class _HomeViewState extends State<_HomeView> {
           if (!s.loading && !_arranging)
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-              sliver: SliverList.list(
-                children: [
-                  for (final (i, section) in sections.indexed)
-                    GestureDetector(
-                      key: ValueKey(section),
-                      onLongPress: () => _arrange(true),
-                      child: _HomeSection(
-                        section,
-                        state: s,
-                        layout: layout,
-                        // The card sits closer to the shortcuts under it.
-                        gap:
-                            section == HomeSection.summary &&
-                                sections.elementAtOrNull(i + 1) ==
-                                    HomeSection.quickActions
-                            ? AppSpacing.l
-                            : AppSpacing.xl,
+              // Built whole, not as they scroll in (at most eleven
+              // sections): the Arrange Home button at the bottom must exist
+              // for the tour and the launch spotlight to scroll to it.
+              sliver: SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, section) in sections.indexed)
+                      GestureDetector(
+                        key: ValueKey(section),
+                        onLongPress: () => _arrange(true),
+                        child: _HomeSection(
+                          section,
+                          state: s,
+                          layout: layout,
+                          // The card sits closer to the shortcuts under it.
+                          gap:
+                              section == HomeSection.summary &&
+                                  sections.elementAtOrNull(i + 1) ==
+                                      HomeSection.quickActions
+                              ? AppSpacing.l
+                              : AppSpacing.xl,
+                        ),
+                      ),
+                    Center(
+                      child: KeyedSubtree(
+                        key: TourTargets.arrange,
+                        child: TextButton.icon(
+                          key: const Key('arrangeHome'),
+                          onPressed: () => _arrange(true),
+                          icon: const Icon(AppIcons.edit, size: 18),
+                          label: Text(l.arrangeHome),
+                        ),
                       ),
                     ),
-                  Center(
-                    child: KeyedSubtree(
-                      key: TourTargets.arrange,
-                      child: TextButton.icon(
-                        key: const Key('arrangeHome'),
-                        onPressed: () => _arrange(true),
-                        icon: const Icon(AppIcons.edit, size: 18),
-                        label: Text(l.arrangeHome),
-                      ),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           if (!s.loading && _arranging) ...[
@@ -267,12 +273,17 @@ class _HomeViewState extends State<_HomeView> {
                     onChoose: section == HomeSection.quickActions
                         ? () => _chooseActions(context)
                         : null,
-                    child: _HomeSection(
-                      section,
-                      state: s,
-                      layout: layout,
-                      arranging: true,
-                      gap: 0,
+                    // A lifted section is drawn above the page, outside
+                    // Home's providers: it brings Home's cubit along.
+                    child: BlocProvider.value(
+                      value: context.read<HomeCubit>(),
+                      child: _HomeSection(
+                        section,
+                        state: s,
+                        layout: layout,
+                        arranging: true,
+                        gap: 0,
+                      ),
                     ),
                   );
                 },
@@ -391,7 +402,7 @@ class _HomeSection extends StatelessWidget {
             onStep: home.step,
             onBackToNow: home.showCurrent,
             where: 'home',
-            child: _SummaryCard(state: s, masked: masked),
+            child: _SummaryCard(state: s, masked: masked, tour: !arranging),
           );
         },
       ),
@@ -631,10 +642,18 @@ class _AddToHome extends StatelessWidget {
 /// overall budget's bar with what's left, or a way to set one. The month
 /// is the one in the header. Every figure opens what's behind it.
 class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({required this.state, required this.masked});
+  const _SummaryCard({
+    required this.state,
+    required this.masked,
+    this.tour = true,
+  });
 
   final HomeState state;
   final bool masked;
+
+  /// Carries the tour's key; not while arranging, where a lifted copy is
+  /// drawn as well.
+  final bool tour;
 
   /// The month's entries of [types], loans left out to match the totals.
   void _show(BuildContext context, String title, Set<TransactionType> types) {
@@ -721,7 +740,7 @@ class _SummaryCard extends StatelessWidget {
               // whole card is too tall for its callout on a small phone in
               // Urdu.
               Row(
-                key: TourTargets.summary,
+                key: tour ? TourTargets.summary : null,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(

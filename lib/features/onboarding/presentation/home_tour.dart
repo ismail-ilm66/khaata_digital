@@ -142,11 +142,12 @@ Future<bool?> maybeIntroduceArrange(BuildContext context) async {
   }
   _running = true;
   try {
-    // Once, whatever happens next.
-    await settings.write(SettingKey.arrangeIntroDone, 'true');
     if (!context.mounted || TourTargets.arrange.currentContext == null) {
       return null;
     }
+    // Once, whatever the answer; only once it can really be shown.
+    await settings.write(SettingKey.arrangeIntroDone, 'true');
+    if (!context.mounted) return null;
     final l = context.l10n;
     final tried = await showCoachTour(
       context,
