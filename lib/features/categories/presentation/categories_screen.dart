@@ -10,9 +10,14 @@ import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/archived_section.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/feedback.dart';
+import '../../../core/widgets/order_button.dart';
 import '../../../core/widgets/page_scaffold.dart';
 import '../../../core/widgets/segmented_picker.dart';
 import '../../../core/widgets/tinted_badge.dart';
+import '../../../core/widgets/watch.dart';
+import '../../../core/ordering/by_use.dart';
+import '../../settings/presentation/cubit/preference_cubits.dart';
+import '../../transactions/domain/transactions_repository.dart';
 import '../domain/category.dart';
 import '../domain/category_kind.dart';
 import 'categories_cubit.dart';
@@ -66,7 +71,6 @@ class _CategoriesView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final c = context.colors;
     return BlocConsumer<CategoriesCubit, CategoriesState>(
       listenWhen: (a, b) => a.duplicateId != b.duplicateId,
       listener: (context, s) {
@@ -74,128 +78,163 @@ class _CategoriesView extends StatelessWidget {
         showToast(context, l.duplicateCategoryName(s.duplicate!));
       },
       builder: (context, s) {
-        final cubit = context.read<CategoriesCubit>();
-        return PageScaffold(
-          title: l.categories,
-          trailing: HeaderButton(
+        final byUse = context.watch<CategoriesByUseCubit>().state;
+        return Watch<List<String>>(
+          () => Stream.fromFuture(
+            getIt<TransactionsRepository>().frequentCategoryIds(limit: 200),
+          ),
+          sourceKey: byUse,
+          builder: (context, used) =>
+              _page(context, s, byUse: byUse, used: used ?? const []),
+        );
+      },
+    );
+  }
+
+  Widget _page(
+    BuildContext context,
+    CategoriesState s, {
+    required bool byUse,
+    required List<String> used,
+  }) {
+    final l = context.l10n;
+    final c = context.colors;
+    final cubit = context.read<CategoriesCubit>();
+    // Most used first shows that order, without handles; your own order
+    // brings the handles back (#211), as on Accounts.
+    final active = byUse ? sortByUse(s.active, (x) => x.id, used) : s.active;
+    return PageScaffold(
+      title: l.categories,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (s.active.length > 1) ...[
+            OrderButton(
+              key: const Key('categoriesByUse'),
+              byUse: byUse,
+              byUseHint: l.categoriesMostUsedOn,
+              onChanged: context.read<CategoriesByUseCubit>().set,
+            ),
+            const SizedBox(width: AppSpacing.s),
+          ],
+          HeaderButton(
             key: const Key('addCategory'),
             primary: true,
             icon: AppIcons.plus,
             tooltip: l.addCategory,
             onPressed: () => _edit(context),
           ),
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.page,
-                0,
-                AppSpacing.page,
-                AppSpacing.l,
-              ),
-              sliver: SliverToBoxAdapter(
-                child: SegmentedPicker<CategoryKind>(
-                  key: const Key('categoryKind'),
-                  value: s.kind,
-                  onChanged: cubit.showKind,
-                  options: [
-                    PickerOption(CategoryKind.expense, l.typeExpense),
-                    PickerOption(CategoryKind.income, l.typeIncome),
-                  ],
-                ),
+        ],
+      ),
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            0,
+            AppSpacing.page,
+            AppSpacing.l,
+          ),
+          sliver: SliverToBoxAdapter(
+            child: SegmentedPicker<CategoryKind>(
+              key: const Key('categoryKind'),
+              value: s.kind,
+              onChanged: cubit.showKind,
+              options: [
+                PickerOption(CategoryKind.expense, l.typeExpense),
+                PickerOption(CategoryKind.income, l.typeIncome),
+              ],
+            ),
+          ),
+        ),
+        if (s.active.isEmpty)
+          SliverToBoxAdapter(
+            child: EmptyState(
+              icon: AppIcons.tag,
+              message: l.noCategories,
+              action: FilledButton(
+                onPressed: () => _edit(context),
+                child: Text(l.addCategory),
               ),
             ),
-            if (s.active.isEmpty)
-              SliverToBoxAdapter(
-                child: EmptyState(
-                  icon: AppIcons.tag,
-                  message: l.noCategories,
-                  action: FilledButton(
-                    onPressed: () => _edit(context),
-                    child: Text(l.addCategory),
-                  ),
-                ),
-              )
-            else
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.page,
-                ),
-                sliver: SliverReorderableList(
-                  itemCount: s.active.length,
-                  onReorder: cubit.reorder,
-                  proxyDecorator: (child, _, _) =>
-                      Material(color: Colors.transparent, child: child),
-                  itemBuilder: (context, i) {
-                    final cat = s.active[i];
-                    return Padding(
-                      key: ValueKey(cat.id),
-                      padding: const EdgeInsets.only(bottom: AppSpacing.s),
-                      child: Material(
-                        color: c.surface,
-                        borderRadius: BorderRadius.circular(AppRadii.l),
-                        child: InkWell(
-                          key: Key('category-row-${cat.name}'),
-                          borderRadius: BorderRadius.circular(AppRadii.l),
-                          onTap: () => _edit(context, cat),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppSpacing.l,
-                              vertical: AppSpacing.m,
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
+            sliver: SliverReorderableList(
+              itemCount: active.length,
+              onReorder: cubit.reorder,
+              proxyDecorator: (child, _, _) =>
+                  Material(color: Colors.transparent, child: child),
+              itemBuilder: (context, i) {
+                final cat = active[i];
+                return Padding(
+                  key: ValueKey(cat.id),
+                  padding: const EdgeInsets.only(bottom: AppSpacing.s),
+                  child: Material(
+                    color: c.surface,
+                    borderRadius: BorderRadius.circular(AppRadii.l),
+                    child: InkWell(
+                      key: Key('category-row-${cat.name}'),
+                      borderRadius: BorderRadius.circular(AppRadii.l),
+                      onTap: () => _edit(context, cat),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.l,
+                          vertical: AppSpacing.m,
+                        ),
+                        child: Row(
+                          children: [
+                            CategoryBadge(cat, size: 36),
+                            const SizedBox(width: AppSpacing.m),
+                            Expanded(
+                              child: Text(
+                                cat.name,
+                                style: context.text.titleSmall,
+                              ),
                             ),
-                            child: Row(
-                              children: [
-                                CategoryBadge(cat, size: 36),
-                                const SizedBox(width: AppSpacing.m),
-                                Expanded(
-                                  child: Text(
-                                    cat.name,
-                                    style: context.text.titleSmall,
+                            if (!byUse)
+                              ReorderableDragStartListener(
+                                index: i,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(AppSpacing.s),
+                                  child: Icon(
+                                    AppIcons.dragHandle,
+                                    size: 18,
+                                    color: c.inkMuted,
                                   ),
                                 ),
-                                ReorderableDragStartListener(
-                                  index: i,
-                                  child: Padding(
-                                    padding: const EdgeInsets.all(AppSpacing.s),
-                                    child: Icon(
-                                      AppIcons.dragHandle,
-                                      size: 18,
-                                      color: c.inkMuted,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                              ),
+                          ],
                         ),
                       ),
-                    );
-                  },
-                ),
-              ),
-            if (s.archived.isNotEmpty)
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.page,
-                  AppSpacing.l,
-                  AppSpacing.page,
-                  0,
-                ),
-                sliver: SliverToBoxAdapter(
-                  child: ArchivedSection(
-                    items: [
-                      for (final a in s.archived)
-                        ArchivedItem(
-                          badge: CategoryBadge(a, size: 32),
-                          name: a.name,
-                          onRestore: () => cubit.restore(a),
-                        ),
-                    ],
+                    ),
                   ),
-                ),
+                );
+              },
+            ),
+          ),
+        if (s.archived.isNotEmpty)
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.page,
+              AppSpacing.l,
+              AppSpacing.page,
+              0,
+            ),
+            sliver: SliverToBoxAdapter(
+              child: ArchivedSection(
+                items: [
+                  for (final a in s.archived)
+                    ArchivedItem(
+                      badge: CategoryBadge(a, size: 32),
+                      name: a.name,
+                      onRestore: () => cubit.restore(a),
+                    ),
+                ],
               ),
-          ],
-        );
-      },
+            ),
+          ),
+      ],
     );
   }
 }

@@ -45,7 +45,10 @@ class ImportService {
   static Future<ExchangeResult> _readHk(
     List<List<String>> rows,
     Currency currency,
-  ) => Isolate.run(() => HkSheet.read(rows, defaultCurrency: currency));
+    String noDateTag,
+  ) => Isolate.run(
+    () => HkSheet.read(rows, defaultCurrency: currency, noDateTag: noDateTag),
+  );
 
   static Future<ExchangeResult> _readMapped(
     List<List<String>> rows,
@@ -62,9 +65,10 @@ class ImportService {
   Future<ImportDraft> draftFile(
     List<Sheet> sheets, {
     required Currency currency,
+    String noDateTag = HkColumns.noDateTag,
   }) async {
     final rows = SpreadsheetCodec.activities(sheets);
-    final result = await _readHk(rows, currency);
+    final result = await _readHk(rows, currency, noDateTag);
     return _draft(
       ImportFormat.hysabKytab,
       result,
@@ -224,14 +228,21 @@ class ImportService {
       for (final b in await _db.peopleDao.balances())
         b.person.name.toLowerCase(),
     };
+    final guessed = <String>{
+      for (final name in count.keys)
+        if (!ownEntries.contains(name) &&
+            !accounts.contains(name.toLowerCase()) &&
+            (people.contains(name.toLowerCase()) ||
+                !AccountPresets.looksLikeAccount(name)))
+          name,
+    };
+    _accountsAmongPeople(records, guessed, people);
     final names = <ImportName>[];
     for (final MapEntry(key: name, value: n) in count.entries) {
       final lower = name.toLowerCase();
       final isAccount = accounts.contains(lower);
       final canBePerson = !ownEntries.contains(name) && !isAccount;
-      final person =
-          canBePerson &&
-          (people.contains(lower) || !AccountPresets.looksLikeAccount(name));
+      final person = canBePerson && guessed.contains(name);
       names.add(
         ImportName(
           name: name,
@@ -249,6 +260,52 @@ class ImportService {
       return role != 0 ? role : b.entries.compareTo(a.entries);
     });
     return names;
+  }
+
+  /// Money can't move between two people, so such transfers would be
+  /// skipped (#209: 109 in one file, between two "people" that each had
+  /// hundreds of transfers with accounts). While any transfer links two
+  /// names in [guessed], the one in most such transfers (then the busier)
+  /// is taken as an account; names already among the user's [people]
+  /// stay people when the other side can go.
+  static void _accountsAmongPeople(
+    List<ExchangeRecord> records,
+    Set<String> guessed,
+    Set<String> people,
+  ) {
+    final links = <(String, String)>[];
+    final busy = <String, int>{};
+    for (final r in records) {
+      final to = r.toAccount;
+      if (r.type != TransactionType.transfer || to == null) continue;
+      busy.update(r.account, (v) => v + 1, ifAbsent: () => 1);
+      busy.update(to, (v) => v + 1, ifAbsent: () => 1);
+      if (guessed.contains(r.account) && guessed.contains(to)) {
+        links.add((r.account, to));
+      }
+    }
+    while (true) {
+      final between = <String, int>{};
+      for (final (a, b) in links) {
+        if (guessed.contains(a) && guessed.contains(b) && a != b) {
+          between.update(a, (v) => v + 1, ifAbsent: () => 1);
+          between.update(b, (v) => v + 1, ifAbsent: () => 1);
+        }
+      }
+      if (between.isEmpty) return;
+      int rank(String n) => people.contains(n.toLowerCase()) ? 0 : 1;
+      final flip = between.keys.reduce((a, b) {
+        for (final c in [
+          rank(a).compareTo(rank(b)),
+          between[a]!.compareTo(between[b]!),
+          (busy[a] ?? 0).compareTo(busy[b] ?? 0),
+        ]) {
+          if (c != 0) return c > 0 ? a : b;
+        }
+        return a;
+      });
+      guessed.remove(flip);
+    }
   }
 
   // ── Writing ───────────────────────────────────────────────────────────

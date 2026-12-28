@@ -2384,6 +2384,18 @@ abstract class AppLocalizations {
   /// **'Row {row}: no account name, so it\'s put in {account}'**
   String warnNoAccount(int row, String account);
 
+  /// No description provided for @warnNoDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}: no date in the file, so it\'s on the day of the row above, tagged {tag}'**
+  String warnNoDate(int row, String tag);
+
+  /// Tag on imported rows that had no date in the Hysab Kytab file
+  ///
+  /// In en, this message translates to:
+  /// **'Date missing'**
+  String get tagDateMissing;
+
   /// No description provided for @namesTitle.
   ///
   /// In en, this message translates to:
@@ -2797,6 +2809,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Accounts you use most come first, on Home too'**
   String get mostUsedFirstOn;
+
+  /// No description provided for @categoriesMostUsedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories you use most come first when you add an entry'**
+  String get categoriesMostUsedOn;
 
   /// No description provided for @mostUsedFirstOff.
   ///

@@ -49,6 +49,9 @@ abstract final class AppIcons {
   /// How a list of entries is ordered.
   static const IconData sort = PhosphorIconsRegular.arrowsDownUp;
 
+  /// Opens the whole list behind a row of chips (Transfer's From and To).
+  static const IconData seeAll = PhosphorIconsRegular.listBullets;
+
   /// A part of one entry split across categories.
   static const IconData splitPart = PhosphorIconsRegular.arrowsSplit;
   static const IconData undo = PhosphorIconsRegular.arrowCounterClockwise;

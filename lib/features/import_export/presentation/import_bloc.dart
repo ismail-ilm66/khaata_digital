@@ -14,6 +14,7 @@ import '../data/spreadsheet_codec.dart';
 import '../domain/exchange_record.dart';
 import '../domain/import_issue.dart';
 import '../domain/import_plan.dart';
+import '../data/hk_sheet.dart';
 import '../data/xls_reader.dart';
 
 sealed class ImportEvent {
@@ -21,8 +22,11 @@ sealed class ImportEvent {
 }
 
 class ImportFileChosen extends ImportEvent {
-  const ImportFileChosen(this.file);
+  const ImportFileChosen(this.file, {this.noDateTag = HkColumns.noDateTag});
   final PickedFile file;
+
+  /// The tag on rows with no date (#209), in the user's language.
+  final String noDateTag;
 }
 
 class ImportMappingChanged extends ImportEvent {
@@ -265,6 +269,7 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
         final draft = await _import.draftFile(
           sheets,
           currency: _currency.state,
+          noDateTag: e.noDateTag,
         );
         _preview(draft, emit);
         return;
@@ -361,9 +366,18 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
     if (draft.warnings.any(
       (w) =>
           w.kind == ExchangeWarningKind.unreadableRow ||
-          w.kind == ExchangeWarningKind.unpairedTransfer,
+          w.kind == ExchangeWarningKind.unpairedTransfer ||
+          w.kind == ExchangeWarningKind.noDate,
     )) {
-      _report('partial', step, reason: _shape(draft));
+      final undated = draft.warnings
+          .where((w) => w.kind == ExchangeWarningKind.noDate)
+          .length;
+      // Kept rows, so not "unreadable"; the count goes in the reason.
+      _report(
+        'partial',
+        step,
+        reason: undated > 0 ? 'no date $undated' : _shape(draft),
+      );
     }
   }
 

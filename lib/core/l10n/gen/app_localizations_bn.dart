@@ -1307,6 +1307,14 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
+  String warnNoDate(int row, String tag) {
+    return 'সারি $row: ফাইলে তারিখ নেই, তাই উপরের সারির দিনে রাখা হয়েছে, ট্যাগ $tag';
+  }
+
+  @override
+  String get tagDateMissing => 'তারিখ নেই';
+
+  @override
   String get namesTitle => 'অ্যাকাউন্ট আর ব্যক্তি';
 
   @override
@@ -1549,6 +1557,10 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get mostUsedFirstOn =>
       'যে অ্যাকাউন্ট বেশি ব্যবহার করেন সেগুলো আগে, হোমেও';
+
+  @override
+  String get categoriesMostUsedOn =>
+      'এন্ট্রি যোগ করার সময় সবচেয়ে বেশি ব্যবহৃত ক্যাটাগরি আগে';
 
   @override
   String get mostUsedFirstOff => 'আপনার নিজের ক্রম: হ্যান্ডেল টেনে সাজান';

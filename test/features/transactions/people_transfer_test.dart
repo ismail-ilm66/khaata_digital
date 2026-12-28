@@ -2,6 +2,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
 import 'package:khaata_digital/app.dart';
 import 'package:khaata_digital/core/di/injection.dart';
+import 'package:khaata_digital/core/widgets/pill_button.dart';
 import 'package:khaata_digital/features/people/domain/person.dart';
 import 'package:khaata_digital/features/transactions/domain/transactions_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -233,6 +234,57 @@ void main() {
       ))!.items;
       expect(items.where((v) => v.isPeopleTransfer), hasLength(2));
       expect(db, isNotNull);
+    });
+
+    testWidgets('From and To straight from their rows, people included '
+        '(#210)', (t) async {
+      await t.runAsync(setUpTestApp);
+      await t.runAsync(() => getIt<PeopleRepository>().create('Ali'));
+      t.view.physicalSize = const Size(1170, 2532);
+      t.view.devicePixelRatio = 3;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(const KharchaApp());
+      await t.pumpAndSettle();
+      await t.tap(find.bySemanticsLabel('Add'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Transfer'));
+      await t.pumpAndSettle();
+      await t.enterText(find.byKey(const Key('amountField')), '500');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await t.pumpAndSettle();
+
+      PillButton pill(String key) => t.widget(find.byKey(Key(key)));
+      await revealAndTap(t, find.byKey(const Key('from-account-Cash')));
+      await t.pumpAndSettle();
+      await revealAndTap(t, find.byKey(const Key('to-person-Ali')));
+      await t.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsNothing, reason: 'no sheet');
+      expect(pill('from-account-Cash').selected, isTrue);
+      expect(pill('to-person-Ali').selected, isTrue);
+      // Each end's pick can't also be the other end.
+      expect(pill('to-account-Cash').onTap, isNull);
+      expect(pill('from-person-Ali').onTap, isNull);
+      // The list button still opens everything, with Add person.
+      await revealAndTap(t, find.byKey(const Key('transferTo')));
+      await t.pumpAndSettle();
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(find.text('Add person'), findsOneWidget);
+      await t.tapAt(const Offset(20, 20));
+      await t.pumpAndSettle();
+
+      await t.tap(find.byKey(const Key('saveEntry')));
+      for (var i = 0; i < 20; i++) {
+        await t.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      await t.pumpAndSettle();
+      final saved = (await t.runAsync(
+        () => getIt<TransactionsRepository>().watch(const EntryQuery()).first,
+      ))!.items.single;
+      expect(saved.personName, 'Ali');
+      expect(saved.entry.type, TransactionType.expense);
     });
   });
 }

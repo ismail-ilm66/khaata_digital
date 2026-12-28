@@ -17,6 +17,7 @@ import '../../../core/widgets/app_icons.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/app_switch.dart';
 import '../../../core/widgets/feedback.dart';
+import '../../../core/widgets/order_button.dart';
 import '../../../core/widgets/page_scaffold.dart';
 import '../../../core/widgets/surface_card.dart';
 import '../../../core/widgets/tinted_badge.dart';
@@ -89,7 +90,12 @@ class _AccountsView extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (accounts.length > 1) ...[
-                const _OrderButton(),
+                OrderButton(
+                  key: const Key('accountsByUse'),
+                  byUse: context.watch<AccountsByUseCubit>().state,
+                  byUseHint: l.mostUsedFirstOn,
+                  onChanged: context.read<AccountsByUseCubit>().set,
+                ),
                 const SizedBox(width: AppSpacing.s),
               ],
               const BalanceEyeButton(buttonKey: Key('accountsEye')),
@@ -501,45 +507,6 @@ class _PresetGrid extends StatelessWidget {
           grid,
         ],
       ),
-    );
-  }
-}
-
-/// Sort: "Most used first" or your own order (which brings back the drag
-/// handles). Rarely changed, so it lives behind a header button.
-class _OrderButton extends StatelessWidget {
-  const _OrderButton();
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final byUse = context.watch<AccountsByUseCubit>().state;
-    return HeaderButton(
-      key: const Key('accountsByUse'),
-      icon: AppIcons.sortByUse,
-      tooltip: l.sortBy,
-      onPressed: () async {
-        final v = await pickOne<bool>(
-          context,
-          title: l.sortBy,
-          selected: byUse,
-          items: [
-            PickItem(
-              value: true,
-              title: l.mostUsedFirst,
-              subtitle: l.mostUsedFirstOn,
-            ),
-            PickItem(
-              value: false,
-              title: l.yourOrder,
-              subtitle: l.mostUsedFirstOff,
-            ),
-          ],
-        );
-        if (v != null && context.mounted) {
-          await context.read<AccountsByUseCubit>().set(v);
-        }
-      },
     );
   }
 }

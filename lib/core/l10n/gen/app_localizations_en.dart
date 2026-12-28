@@ -1309,6 +1309,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String warnNoDate(int row, String tag) {
+    return 'Row $row: no date in the file, so it\'s on the day of the row above, tagged $tag';
+  }
+
+  @override
+  String get tagDateMissing => 'Date missing';
+
+  @override
   String get namesTitle => 'Accounts and people';
 
   @override
@@ -1551,6 +1559,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mostUsedFirstOn => 'Accounts you use most come first, on Home too';
+
+  @override
+  String get categoriesMostUsedOn =>
+      'Categories you use most come first when you add an entry';
 
   @override
   String get mostUsedFirstOff => 'Your own order: drag the handles to arrange';

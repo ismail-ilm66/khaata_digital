@@ -114,6 +114,10 @@ enum ExchangeWarningKind {
 
   /// A row with no account name; kept in the account named in the detail.
   noAccount,
+
+  /// A Hysab Kytab row with a blank date (#209); kept on the day of the
+  /// row above, with the tag named in the detail.
+  noDate,
 }
 
 class ExchangeResult extends Equatable {

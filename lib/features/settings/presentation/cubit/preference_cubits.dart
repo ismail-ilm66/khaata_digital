@@ -134,6 +134,20 @@ class CountryCubit extends SettingCubit<Country> {
   String encode(Country value) => value.code;
 }
 
+/// Categories when adding an entry and on the Categories screen:
+/// most-used first, or the user's own drag order (#211).
+@lazySingleton
+class CategoriesByUseCubit extends SettingCubit<bool> {
+  CategoriesByUseCubit(SettingsRepository r)
+    : super(r, SettingKey.categoriesByUse, true);
+
+  @override
+  bool decode(String stored) => stored != 'false';
+
+  @override
+  String encode(bool value) => '$value';
+}
+
 /// Accounts on Home and the Accounts screen: most-used first, or the
 /// user's own drag order.
 @lazySingleton

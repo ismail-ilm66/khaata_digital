@@ -22,6 +22,7 @@ class AppRefresh {
     this._haptics,
     this._country,
     this._accountsByUse,
+    this._categoriesByUse,
     this._netWorthLoans,
     this._homeAccountsGrid,
     this._homeLayout,
@@ -38,6 +39,7 @@ class AppRefresh {
   final HapticsCubit _haptics;
   final CountryCubit _country;
   final AccountsByUseCubit _accountsByUse;
+  final CategoriesByUseCubit _categoriesByUse;
   final NetWorthLoansCubit _netWorthLoans;
   final HomeAccountsGridCubit _homeAccountsGrid;
   final HomeLayoutCubit _homeLayout;
@@ -53,6 +55,7 @@ class AppRefresh {
       _currency.load(),
       _haptics.load(),
       _accountsByUse.load(),
+      _categoriesByUse.load(),
       _netWorthLoans.load(),
       _homeAccountsGrid.load(),
       _homeLayout.load(),

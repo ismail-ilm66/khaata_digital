@@ -60,6 +60,10 @@ abstract final class HkColumns {
   /// Where a row with no account name goes: Hysab Kytab's own name for
   /// entries without an account.
   static const noAccount = 'No Account';
+
+  /// The tag on rows Hysab Kytab exported without a date, when the
+  /// reader isn't given one in the user's language (#209).
+  static const noDateTag = 'Date missing';
   static const expense = 'Expense';
   static const income = 'Income';
   static const transfer = 'Transfer';
@@ -188,20 +192,36 @@ abstract final class HkSheet {
   /// and Kharcha files (pairs by Kharcha Id; restores currency, time,
   /// person and adjustments). [defaultCurrency] applies when a file has no
   /// Currency column.
+  ///
+  /// Some Hysab Kytab exports leave the date blank on some rows while the
+  /// rest of the row is there (#209). Those rows are kept, on the day of
+  /// the dated row above (the file is in date order; the first dated row
+  /// below for rows at the top), tagged [noDateTag] so they're easy to
+  /// find, since dropping them leaves every balance wrong.
   static ExchangeResult read(
     List<List<String>> rows, {
     Currency defaultCurrency = Currency.pkr,
+    String noDateTag = HkColumns.noDateTag,
   }) {
     final header = headerIndex(rows);
     if (header < 0) return const ExchangeResult([], []);
     final col = _Columns(rows[header]);
     final parsed = <_Row>[];
     final warnings = <ExchangeWarning>[];
-    for (var i = header + 1; i < rows.length; i++) {
+    final end = _end(rows, header);
+    final borrowed = _borrowedDays(rows, col, header, end);
+    for (var i = header + 1; i < end; i++) {
       final cells = rows[i];
       if (cells.every((c) => c.trim().isEmpty)) continue;
-      if (_isSectionTitle(cells)) break;
-      final row = _Row.parse(cells, col, i + 1, defaultCurrency);
+      final undated = col.get(cells, HkColumns.date).isEmpty;
+      final row = _Row.parse(
+        cells,
+        col,
+        i + 1,
+        defaultCurrency,
+        day: undated ? borrowed[i] : null,
+        tag: undated ? noDateTag : null,
+      );
       if (row == null) {
         warnings.add(
           ExchangeWarning(
@@ -216,6 +236,11 @@ abstract final class HkSheet {
       if (row.amount.isZero) {
         warnings.add(ExchangeWarning(i + 1, ExchangeWarningKind.zeroAmount));
         continue;
+      }
+      if (undated) {
+        warnings.add(
+          ExchangeWarning(i + 1, ExchangeWarningKind.noDate, noDateTag),
+        );
       }
       if (col.get(cells, HkColumns.account).isEmpty) {
         warnings.add(
@@ -235,9 +260,11 @@ abstract final class HkSheet {
     // Transfer rows by day, in file order: the other half is searched for
     // across the whole day, as some exports aren't sorted by date (#205).
     final byDay = <String, List<int>>{};
+    final undated = <int>[];
     for (var i = 0; i < parsed.length; i++) {
       if (parsed[i].hkType == HkColumns.transfer) {
         (byDay[parsed[i].day] ??= []).add(i);
+        if (parsed[i].undated) undated.add(i);
       }
     }
     for (var i = 0; i < parsed.length; i++) {
@@ -248,7 +275,7 @@ abstract final class HkSheet {
         lines.add([r.line]);
         continue;
       }
-      final j = _partner(parsed, i, used, byDay);
+      final j = _partner(parsed, i, used, byDay, undated);
       if (j == null) {
         warnings.add(
           ExchangeWarning(
@@ -266,6 +293,48 @@ abstract final class HkSheet {
       lines.add([r.line, parsed[j].line]);
     }
     return ExchangeResult(records, warnings, lines: lines);
+  }
+
+  /// Where this table ends: at the next table's title, or the last row.
+  static int _end(List<List<String>> rows, int header) {
+    for (var i = header + 1; i < rows.length; i++) {
+      if (_isSectionTitle(rows[i])) return i;
+    }
+    return rows.length;
+  }
+
+  /// For each row with a blank date, the day it takes: the dated row's
+  /// above it, or the first dated row's below for rows at the top. Empty
+  /// when no row has a date.
+  static Map<int, _Day> _borrowedDays(
+    List<List<String>> rows,
+    _Columns col,
+    int header,
+    int end,
+  ) {
+    final out = <int, _Day>{};
+    final waiting = <int>[];
+    _Day? last;
+    for (var i = header + 1; i < end; i++) {
+      final raw = col.get(rows[i], HkColumns.date);
+      if (raw.isEmpty) {
+        if (rows[i].every((c) => c.trim().isEmpty)) continue;
+        if (last != null) {
+          out[i] = last;
+        } else {
+          waiting.add(i);
+        }
+        continue;
+      }
+      final day = _Day.parse(raw);
+      if (day == null) continue;
+      last = _Day(day.year, day.month, day.day);
+      for (final w in waiting) {
+        out[w] = last;
+      }
+      waiting.clear();
+    }
+    return out;
   }
 
   /// Where the column names are: the first of the opening rows that has
@@ -301,11 +370,16 @@ abstract final class HkSheet {
   /// the opposite sign and equal size. Hysab Kytab writes them adjacently,
   /// but its newer exports aren't always in date order, so the whole day
   /// is searched, not just the rows that follow (#205).
+  ///
+  /// A half with no date of its own may have been given a different day
+  /// from its other half, so it also pairs with the next undated half
+  /// ([undated]) whatever its day (#209).
   static int? _partner(
     List<_Row> rows,
     int i,
     Set<int> used,
     Map<String, List<int>> byDay,
+    List<int> undated,
   ) {
     final r = rows[i];
     if (r.id != null && r.id!.isNotEmpty) {
@@ -319,14 +393,23 @@ abstract final class HkSheet {
       }
       return null;
     }
-    for (final j in byDay[r.day] ?? const <int>[]) {
-      if (j <= i || used.contains(j)) continue;
+    bool matches(int j) {
+      if (j <= i || used.contains(j)) return false;
       final o = rows[j];
       final opposite = o.amount.isNegative != r.amount.isNegative;
       final sameSize =
           o.amount.minor.abs() == r.amount.minor.abs() ||
           o.amount.currency != r.amount.currency;
-      if (opposite && sameSize) return j;
+      return opposite && sameSize;
+    }
+
+    for (final j in byDay[r.day] ?? const <int>[]) {
+      if (matches(j)) return j;
+    }
+    if (r.undated) {
+      for (final j in undated) {
+        if (matches(j)) return j;
+      }
     }
     return null;
   }
@@ -370,6 +453,39 @@ class _Columns {
   }
 }
 
+/// A date cell: 20/12/2024, or 2024-12-20 00:24:52 in newer exports
+/// (#189), with the time when it has one.
+class _Day {
+  const _Day(this.year, this.month, this.day, {this.hour, this.minute});
+
+  final int year, month, day;
+  final int? hour, minute;
+
+  static final _dmy = RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})' + _clock);
+  static final _ymd = RegExp(r'^(\d{4})-(\d{1,2})-(\d{1,2})' + _clock);
+  static const _clock = r'(?:[ T](\d{1,2}):(\d{2})(?::\d{2})?)?$';
+
+  /// Null for anything else, and for impossible dates (31/02), which
+  /// would roll over.
+  static _Day? parse(String raw) {
+    final dmy = _dmy.firstMatch(raw);
+    final ymd = dmy == null ? _ymd.firstMatch(raw) : null;
+    final m = dmy ?? ymd;
+    if (m == null) return null;
+    int at(int dmyGroup, int ymdGroup) =>
+        int.parse(m.group(dmy != null ? dmyGroup : ymdGroup)!);
+    final d = _Day(
+      at(3, 1),
+      at(2, 2),
+      at(1, 3),
+      hour: m.group(4) == null ? null : int.parse(m.group(4)!),
+      minute: m.group(5) == null ? null : int.parse(m.group(5)!),
+    );
+    final check = DateTime(d.year, d.month, d.day);
+    return check.day == d.day && check.month == d.month ? d : null;
+  }
+}
+
 class _Row {
   _Row({
     required this.line,
@@ -388,6 +504,7 @@ class _Row {
     required this.id,
     required this.fxRateMicros,
     required this.travel,
+    required this.undated,
   });
 
   final int line;
@@ -411,22 +528,21 @@ class _Row {
   /// Hysab Kytab travel amount in its own currency ("100.0" + "\$").
   final Money? travel;
 
+  /// Its date cell was blank, and it took a neighbour's day (#209).
+  final bool undated;
+
+  /// [day]: the day to use when the date cell is blank (#209), with [tag]
+  /// added to the row's tags.
   static _Row? parse(
     List<String> cells,
     _Columns c,
     int line,
-    Currency fallback,
-  ) {
+    Currency fallback, {
+    _Day? day,
+    String? tag,
+  }) {
     String get(String col) => c.get(cells, col);
-    // 20/12/2024, or 2024-12-20 00:24:52 in newer exports (#189).
-    const clock = r'(?:[ T](\d{1,2}):(\d{2})(?::\d{2})?)?$';
-    final raw = get(HkColumns.date);
-    final dmy = RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})' + clock).firstMatch(raw);
-    final ymd = RegExp(r'^(\d{4})-(\d{1,2})-(\d{1,2})' + clock).firstMatch(raw);
-    final date = dmy ?? ymd;
-    String? part(int dmyGroup, int ymdGroup) =>
-        dmy != null ? dmy.group(dmyGroup) : ymd?.group(ymdGroup);
-    final dayText = part(1, 3), monthText = part(2, 2), yearText = part(3, 1);
+    final date = day ?? _Day.parse(get(HkColumns.date));
     final currencyCode = get(HkColumns.currency);
     final currency = currencyCode.isEmpty
         ? fallback
@@ -436,20 +552,16 @@ class _Row {
     if (date == null || amount == null || hkType == null) return null;
 
     final time = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(get(HkColumns.time));
-    final hour = time?.group(1) ?? date.group(4);
-    final minute = time?.group(2) ?? date.group(5);
+    final hour = time != null ? int.parse(time.group(1)!) : date.hour;
+    final minute = time != null ? int.parse(time.group(2)!) : date.minute;
     // Midday when no time is given, to dodge timezone drift (spec 3.3).
     final at = DateTime(
-      int.parse(yearText!),
-      int.parse(monthText!),
-      int.parse(dayText!),
-      hour == null ? 12 : int.parse(hour),
-      minute == null ? 0 : int.parse(minute),
+      date.year,
+      date.month,
+      date.day,
+      hour ?? 12,
+      minute ?? 0,
     );
-    // Impossible dates (31/02) would roll over; treat them as unreadable.
-    if (at.day != int.parse(dayText) || at.month != int.parse(monthText)) {
-      return null;
-    }
 
     // Hysab Kytab travel-currency fields on non-transfer rows describe a
     // foreign purchase; Kharcha keeps them in the note.
@@ -490,7 +602,10 @@ class _Row {
               category.toLowerCase() == HkColumns.noCategory.toLowerCase()
           ? null
           : category,
-      tags: _split(get(HkColumns.tags)),
+      tags: [
+        ..._split(get(HkColumns.tags)),
+        if (tag != null && tag.isNotEmpty) tag,
+      ],
       events: _split(get(HkColumns.events)),
       place: get(HkColumns.place).isEmpty ? null : get(HkColumns.place),
       person: person.isEmpty ? null : person,
@@ -503,6 +618,7 @@ class _Row {
         round: true,
       ),
       travel: _travel(get(HkColumns.travelSymbol), get(HkColumns.travelAmount)),
+      undated: day != null,
     );
   }
 

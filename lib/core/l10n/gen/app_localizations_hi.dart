@@ -1308,6 +1308,14 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
+  String warnNoDate(int row, String tag) {
+    return 'पंक्ति $row: फ़ाइल में तारीख़ नहीं, इसलिए ऊपर वाली पंक्ति के दिन रखी गई, टैग $tag';
+  }
+
+  @override
+  String get tagDateMissing => 'तारीख़ नहीं';
+
+  @override
   String get namesTitle => 'अकाउंट और लोग';
 
   @override
@@ -1551,6 +1559,10 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get mostUsedFirstOn =>
       'जो अकाउंट आप सबसे ज़्यादा इस्तेमाल करते हैं वे पहले, होम पर भी';
+
+  @override
+  String get categoriesMostUsedOn =>
+      'एंट्री जोड़ते समय सबसे ज़्यादा इस्तेमाल होने वाली कैटेगरी पहले';
 
   @override
   String get mostUsedFirstOff => 'आपका अपना क्रम: हैंडल खींचकर क्रम बदलें';

@@ -858,7 +858,10 @@ class TransactionFormBloc
     Emitter<TransactionFormState> emit,
   ) async {
     final categories = await _categories.all();
-    final frequent = await _transactions.frequentCategoryIds(limit: 200);
+    // Most used first, unless the user arranged them (#211).
+    final frequent = await _settings.read(SettingKey.categoriesByUse) == 'false'
+        ? const <String>[]
+        : await _transactions.frequentCategoryIds(limit: 200);
     final frequentAccounts = await _transactions.frequentAccountIds();
     final home = Currency.of(await _settings.read(SettingKey.currencyCode));
     final accountSummaries = (await _accounts.watchOverview().first).accounts;

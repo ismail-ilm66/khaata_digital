@@ -662,6 +662,21 @@
       }
     }
   },
+  "warnNoDate": "Row {row}: no date in the file, so it's on the day of the row above, tagged {tag}",
+  "@warnNoDate": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "tag": {
+        "type": "String"
+      }
+    }
+  },
+  "tagDateMissing": "Date missing",
+  "@tagDateMissing": {
+    "description": "Tag on imported rows that had no date in the Hysab Kytab file"
+  },
   "namesTitle": "Accounts and people",
   "namesHint": "Hysab Kytab keeps people as accounts. Mark who's a person and their transfers become loans.",
   "roleAccount": "Account",
@@ -787,6 +802,7 @@
   "banksIn": "Banks and wallets in",
   "mostUsedFirst": "Most used first",
   "mostUsedFirstOn": "Accounts you use most come first, on Home too",
+  "categoriesMostUsedOn": "Categories you use most come first when you add an entry",
   "mostUsedFirstOff": "Your own order: drag the handles to arrange",
   "yourOrder": "Your order",
   "toPay": "To pay",

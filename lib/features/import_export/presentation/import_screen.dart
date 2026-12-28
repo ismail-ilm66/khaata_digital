@@ -60,8 +60,9 @@ class _ImportView extends StatelessWidget {
 
   Future<void> _pick(BuildContext context) async {
     final bloc = context.read<ImportBloc>();
+    final noDateTag = context.l10n.tagDateMissing;
     final file = await getIt<FileGateway>().pick();
-    if (file != null) bloc.add(ImportFileChosen(file));
+    if (file != null) bloc.add(ImportFileChosen(file, noDateTag: noDateTag));
   }
 
   @override
@@ -424,6 +425,7 @@ class _Preview extends StatelessWidget {
         ExchangeWarningKind.unpairedTransfer => l.warnUnpaired(w.row, w.detail),
         ExchangeWarningKind.zeroAmount => l.warnZeroAmount(w.row),
         ExchangeWarningKind.noAccount => l.warnNoAccount(w.row, w.detail),
+        ExchangeWarningKind.noDate => l.warnNoDate(w.row, w.detail),
       };
 }
 

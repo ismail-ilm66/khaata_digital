@@ -802,7 +802,7 @@ class _CategoryLineRowState extends State<_CategoryLineRow> {
 
 /// Every account as a one-tap chip in a sideways-scrolling row, the chosen
 /// one scrolled into view, under an optional [label].
-class _AccountStrip extends StatefulWidget {
+class _AccountStrip extends StatelessWidget {
   const _AccountStrip({
     super.key,
     required this.accounts,
@@ -817,10 +817,51 @@ class _AccountStrip extends StatefulWidget {
   final String? label;
 
   @override
-  State<_AccountStrip> createState() => _AccountStripState();
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (label != null) _FieldLabel(label!),
+        _ChipStrip(
+          selected: selectedId,
+          chips: [
+            for (final a in accounts)
+              (
+                id: a.id,
+                chip: PillButton(
+                  key: Key('account-${a.name}'),
+                  label: a.name,
+                  leading: AccountBadge.of(a, size: 20),
+                  selected: a.id == selectedId,
+                  onTap: () {
+                    if (a.id == selectedId) return;
+                    Haptics.selection();
+                    onSelected(a.id);
+                  },
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
-class _AccountStripState extends State<_AccountStrip> {
+/// A row of chips that scrolls sideways and keeps the [selected] one in
+/// view. A chip with a null id is a divider. [leading] stays put at the
+/// start while the chips scroll beside it (Transfer's list button, #210).
+class _ChipStrip extends StatefulWidget {
+  const _ChipStrip({required this.chips, this.selected, this.leading});
+
+  final List<({Object? id, Widget chip})> chips;
+  final Object? selected;
+  final Widget? leading;
+
+  @override
+  State<_ChipStrip> createState() => _ChipStripState();
+}
+
+class _ChipStripState extends State<_ChipStrip> {
   final _selected = GlobalKey();
 
   @override
@@ -830,9 +871,9 @@ class _AccountStripState extends State<_AccountStrip> {
   }
 
   @override
-  void didUpdateWidget(_AccountStrip old) {
+  void didUpdateWidget(_ChipStrip old) {
     super.didUpdateWidget(old);
-    if (old.selectedId != widget.selectedId) {
+    if (old.selected != widget.selected) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _reveal());
     }
   }
@@ -853,35 +894,43 @@ class _AccountStripState extends State<_AccountStrip> {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (widget.label != null) _FieldLabel(widget.label!),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-          child: Row(
-            children: [
-              for (final a in widget.accounts)
-                Padding(
-                  key: a.id == widget.selectedId ? _selected : null,
-                  padding: const EdgeInsetsDirectional.only(end: AppSpacing.s),
-                  child: PillButton(
-                    key: Key('account-${a.name}'),
-                    label: a.name,
-                    leading: AccountBadge.of(a, size: 20),
-                    selected: a.id == widget.selectedId,
-                    onTap: () {
-                      if (a.id == widget.selectedId) return;
-                      Haptics.selection();
-                      widget.onSelected(a.id);
-                    },
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ],
+    final leading = widget.leading;
+    final row = SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsetsDirectional.only(
+        start: leading == null ? AppSpacing.page : 0,
+        end: AppSpacing.page,
+      ),
+      child: Row(
+        children: [
+          for (final (i, c) in widget.chips.indexed)
+            if (c.id == null)
+              Container(
+                width: 1,
+                height: 24,
+                margin: const EdgeInsetsDirectional.only(end: AppSpacing.s),
+                color: context.colors.line,
+              )
+            else
+              Padding(
+                key: c.id == widget.selected ? _selected : ValueKey(i),
+                padding: const EdgeInsetsDirectional.only(end: AppSpacing.s),
+                child: c.chip,
+              ),
+        ],
+      ),
+    );
+    if (leading == null) return row;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: AppSpacing.page),
+      child: Row(
+        children: [
+          leading,
+          // Outside the scrolling: chips leave a gap, never touch it.
+          const SizedBox(width: AppSpacing.s),
+          Expanded(child: row),
+        ],
+      ),
     );
   }
 }
@@ -956,30 +1005,95 @@ class _TransferEnds extends StatelessWidget {
     final bloc = context.read<TransactionFormBloc>();
     final from = state.fromEnd;
     final to = state.toEnd;
-    Widget pill(Key key, TransferEnd? end, {required bool isTo}) {
-      final account = end == null || end.isPerson
-          ? null
-          : state.accounts.where((a) => a.id == end.id).firstOrNull;
-      final person = end == null || !end.isPerson
-          ? null
-          : state.people.where((p) => p.id == end.id).firstOrNull;
-      return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: PillButton(
-            key: key,
-            label: account?.name ?? person?.name ?? l.transferChoose,
-            leading: account != null
-                ? AccountBadge.of(account, size: 20)
-                : person != null
-                ? PersonBadge(person.name, size: 20)
-                : null,
-            selected: end != null,
-            showChevron: true,
-            onTap: () => _choose(context, to: isTo),
+
+    /// Accounts by use, then people, to tap without opening anything;
+    /// the list button keeps balances, standings and Add person (#210).
+    Widget strip(Key key, {required bool isTo}) {
+      final current = isTo ? to : from;
+      final other = isTo ? from : to;
+      // An edit keeps what it is: accounts stay accounts, people people.
+      final accounts = !state.isEditing || current?.isPerson == false;
+      final people = !state.isEditing || current?.isPerson == true;
+      ({Object? id, Widget chip}) chip(
+        TransferEnd end,
+        String name,
+        Widget badge,
+      ) {
+        final taken = end == other;
+        final chip = PillButton(
+          key: Key(
+            '${isTo ? 'to' : 'from'}-${end.isPerson ? 'person' : 'account'}-$name',
+          ),
+          label: name,
+          leading: badge,
+          selected: end == current,
+          onTap: taken
+              ? null
+              : () {
+                  if (end == current) return;
+                  Haptics.selection();
+                  bloc.add(TransferEndChanged(end, to: isTo));
+                },
+        );
+        return (
+          id: end,
+          chip: taken ? Opacity(opacity: 0.4, child: chip) : chip,
+        );
+      }
+
+      final accountChips = [
+        if (accounts)
+          for (final a in state.accountsByUse)
+            chip(
+              (id: a.id, isPerson: false),
+              a.name,
+              AccountBadge.of(a, size: 20),
+            ),
+      ];
+      final personChips = [
+        if (people)
+          for (final p in state.people)
+            chip(
+              (id: p.id, isPerson: true),
+              p.name,
+              PersonBadge(p.name, size: 20),
+            ),
+      ];
+      return _ChipStrip(
+        selected: current,
+        leading: Tooltip(
+          message: isTo ? l.toAccount : l.fromAccount,
+          child: Pressable(
+            child: Material(
+              key: key,
+              color: context.colors.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadii.m),
+                side: BorderSide(color: context.colors.line),
+              ),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(AppRadii.m),
+                onTap: () => _choose(context, to: isTo),
+                child: SizedBox.square(
+                  // As tall as the chips beside it, large text too.
+                  dimension: 18 + MediaQuery.textScalerOf(context).scale(18),
+                  child: Icon(
+                    AppIcons.seeAll,
+                    size: 18,
+                    color: context.colors.ink,
+                    semanticLabel: l.transferChoose,
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
+        chips: [
+          ...accountChips,
+          if (accountChips.isNotEmpty && personChips.isNotEmpty)
+            (id: null, chip: const SizedBox.shrink()),
+          ...personChips,
+        ],
       );
     }
 
@@ -993,7 +1107,7 @@ class _TransferEnds extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _FieldLabel(l.fromAccount),
-        pill(const Key('transferFrom'), from, isTo: false),
+        strip(const Key('transferFrom'), isTo: false),
         const SizedBox(height: AppSpacing.m),
         _FieldLabel(
           l.toAccount,
@@ -1013,7 +1127,7 @@ class _TransferEnds extends StatelessWidget {
             label: Text(l.swap),
           ),
         ),
-        pill(const Key('transferTo'), to, isTo: true),
+        strip(const Key('transferTo'), isTo: true),
         if (state.isPeopleTransfer) ...[
           const SizedBox(height: AppSpacing.m),
           _AccountStrip(

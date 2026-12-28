@@ -2,6 +2,7 @@ import '../../../core/money/currency.dart';
 import '../../../core/money/money.dart';
 import '../../transactions/domain/transaction_type.dart';
 import '../domain/exchange_record.dart';
+import 'hk_sheet.dart';
 import '../domain/import_plan.dart';
 
 /// Reads any CSV through a user-confirmed [CsvMapping] (spec 3.1 #10:
@@ -60,10 +61,7 @@ abstract final class CsvMapper {
         round: true,
       );
       final type = _type(cell(r, m.type), signed);
-      final account = cell(r, m.account).isEmpty
-          ? m.defaultAccount
-          : cell(r, m.account);
-      if (at == null || signed == null || signed.isZero || account.isEmpty) {
+      if (at == null || signed == null) {
         warnings.add(
           ExchangeWarning(
             i + 1,
@@ -72,6 +70,22 @@ abstract final class CsvMapper {
           ),
         );
         continue;
+      }
+      // Said as what it is, like the Hysab Kytab reader: one user tried a
+      // file 8 times over "1 row couldn't be read" that was an amount of 0
+      // (#209).
+      if (signed.isZero) {
+        warnings.add(ExchangeWarning(i + 1, ExchangeWarningKind.zeroAmount));
+        continue;
+      }
+      var account = cell(r, m.account).isEmpty
+          ? m.defaultAccount
+          : cell(r, m.account);
+      if (account.isEmpty) {
+        account = HkColumns.noAccount;
+        warnings.add(
+          ExchangeWarning(i + 1, ExchangeWarningKind.noAccount, account),
+        );
       }
       final category = cell(r, m.category);
       records.add(

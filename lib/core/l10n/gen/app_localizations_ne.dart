@@ -1310,6 +1310,14 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
+  String warnNoDate(int row, String tag) {
+    return 'पङ्क्ति $row: फाइलमा मिति छैन, त्यसैले माथिको पङ्क्तिको दिनमा राखियो, ट्याग $tag';
+  }
+
+  @override
+  String get tagDateMissing => 'मिति छैन';
+
+  @override
   String get namesTitle => 'खाता र मानिसहरू';
 
   @override
@@ -1550,6 +1558,9 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get mostUsedFirstOn => 'धेरै चलाउने खाता पहिले, होममा पनि';
+
+  @override
+  String get categoriesMostUsedOn => 'प्रविष्टि थप्दा धेरै चलाउने वर्ग पहिले';
 
   @override
   String get mostUsedFirstOff => 'आफ्नै क्रम: ह्यान्डल तानेर मिलाउनुहोस्';

@@ -1304,6 +1304,14 @@ class AppLocalizationsUr extends AppLocalizations {
   }
 
   @override
+  String warnNoDate(int row, String tag) {
+    return 'قطار $row: فائل میں تاریخ نہیں، اس لیے اوپر والی قطار کی تاریخ پر رکھی گئی، ٹیگ $tag';
+  }
+
+  @override
+  String get tagDateMissing => 'تاریخ نہیں';
+
+  @override
   String get namesTitle => 'اکاؤنٹس اور لوگ';
 
   @override
@@ -1545,6 +1553,10 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get mostUsedFirstOn =>
       'سب سے زیادہ استعمال ہونے والے اکاؤنٹ پہلے، ہوم پر بھی';
+
+  @override
+  String get categoriesMostUsedOn =>
+      'اندراج کرتے وقت سب سے زیادہ استعمال ہونے والی کیٹیگریز پہلے';
 
   @override
   String get mostUsedFirstOff => 'آپ کی اپنی ترتیب: ہینڈل گھسیٹ کر ترتیب دیں';

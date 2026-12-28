@@ -43,6 +43,7 @@ enum SettingKey {
 
   /// Accounts listed most-used first (true) or in the user's drag order.
   accountsByUse('true'),
+  categoriesByUse('true'),
 
   /// Why the last import failed ("UTC time · step · rule"), for the
   /// "Contact us" report; empty once an import succeeds. Device-only.
@@ -132,6 +133,7 @@ enum SettingKey {
     country => 'country',
     tourDone => 'tour_done',
     accountsByUse => 'accounts_by_use',
+    categoriesByUse => 'categories_by_use',
     lastImportError => 'last_import_error',
     ratingNextAsk => 'rating_next_ask',
     updateNextAsk => 'update_next_ask',
