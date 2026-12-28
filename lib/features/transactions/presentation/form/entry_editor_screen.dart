@@ -187,161 +187,176 @@ class _EditorState extends State<_Editor> {
     final dark = Theme.of(context).brightness == Brightness.dark;
     // Read above the Scaffold, which hides the keyboard from its body.
     final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: systemBarsFor(dark: dark),
-      child: Scaffold(
-        // A tap on any empty part of the screen puts the keyboard away;
-        // fields do the same for taps on buttons and chips (onTapOutside).
-        body: GestureDetector(
-          behavior: HitTestBehavior.translucent,
-          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-          child: AmbientBackground(
-            child: SafeArea(
-              child: BlocConsumer<TransactionFormBloc, TransactionFormState>(
-                listenWhen: (a, b) =>
-                    a.status != b.status ||
-                    (b.problem != null && a.problem != b.problem),
-                listener: (context, s) {
-                  if (s.problem != null && s.status == FormStatus.ready) {
-                    Haptics.warning();
-                  } else if (s.status == FormStatus.saved) {
-                    unawaited(Haptics.success());
-                    getIt<Telemetry>().event(
-                      s.editingId == null ? 'entry_added' : 'entry_edited',
-                      {
-                        'type': s.isUdhaar ? 'udhaar' : s.type.name,
-                        if (s.isCategorySplit) 'split': 'categories',
-                        if (s.isPeopleTransfer) 'between': 'people',
-                        if (s.transferLoan != null) 'between': 'person_account',
-                        if (widget.fromReminder && s.editingId == null)
-                          'via': 'reminder',
-                        // How it was filled in, never what (#196).
-                        'seconds': DateTime.now()
-                            .difference(_opened)
-                            .inSeconds
-                            .clamp(0, 3600),
-                        'has_note': s.note.trim().isEmpty ? 'no' : 'yes',
-                        'has_receipt':
-                            s.newReceiptPaths.isEmpty &&
-                                s.keptAttachments.isEmpty
-                            ? 'no'
-                            : 'yes',
-                        'has_tags': s.tags.isEmpty ? 'no' : 'yes',
-                        'backdated':
-                            DateUtils.isSameDay(
-                              s.occurredAt.toLocal(),
-                              DateTime.now(),
-                            )
-                            ? 'no'
-                            : 'yes',
-                        if (s.repeat case final r?) 'repeat': r.name,
-                      },
-                    );
-                    if (s.editingId == null) {
-                      unawaited(getIt<UsageProfile>().checkMilestones());
+    // Back with the keyboard up puts the keyboard away first, so the user
+    // can reach the other fields. Android 16's back handling (target SDK
+    // 36) closed the whole screen instead (feedback, 1.1.1+22; #212).
+    return PopScope(
+      canPop: !typing,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) FocusManager.instance.primaryFocus?.unfocus();
+      },
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: systemBarsFor(dark: dark),
+        child: Scaffold(
+          // A tap on any empty part of the screen puts the keyboard away;
+          // fields do the same for taps on buttons and chips (onTapOutside).
+          body: GestureDetector(
+            behavior: HitTestBehavior.translucent,
+            onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+            child: AmbientBackground(
+              child: SafeArea(
+                child: BlocConsumer<TransactionFormBloc, TransactionFormState>(
+                  listenWhen: (a, b) =>
+                      a.status != b.status ||
+                      (b.problem != null && a.problem != b.problem),
+                  listener: (context, s) {
+                    if (s.problem != null && s.status == FormStatus.ready) {
+                      Haptics.warning();
+                    } else if (s.status == FormStatus.saved) {
+                      unawaited(Haptics.success());
+                      getIt<Telemetry>().event(
+                        s.editingId == null ? 'entry_added' : 'entry_edited',
+                        {
+                          'type': s.isUdhaar ? 'udhaar' : s.type.name,
+                          if (s.isCategorySplit) 'split': 'categories',
+                          if (s.isPeopleTransfer) 'between': 'people',
+                          if (s.transferLoan != null)
+                            'between': 'person_account',
+                          if (widget.fromReminder && s.editingId == null)
+                            'via': 'reminder',
+                          // How it was filled in, never what (#196).
+                          'seconds': DateTime.now()
+                              .difference(_opened)
+                              .inSeconds
+                              .clamp(0, 3600),
+                          'has_note': s.note.trim().isEmpty ? 'no' : 'yes',
+                          'has_receipt':
+                              s.newReceiptPaths.isEmpty &&
+                                  s.keptAttachments.isEmpty
+                              ? 'no'
+                              : 'yes',
+                          'has_tags': s.tags.isEmpty ? 'no' : 'yes',
+                          'backdated':
+                              DateUtils.isSameDay(
+                                s.occurredAt.toLocal(),
+                                DateTime.now(),
+                              )
+                              ? 'no'
+                              : 'yes',
+                          if (s.repeat case final r?) 'repeat': r.name,
+                        },
+                      );
+                      if (s.editingId == null) {
+                        unawaited(getIt<UsageProfile>().checkMilestones());
+                      }
+                      // A new warranty reminds before it ends: that needs
+                      // the phone's permission.
+                      if (s.canWarranty &&
+                          s.warranty != null &&
+                          s.warrantyOn == null) {
+                        getIt<Telemetry>().event('warranty_added', {
+                          'source': 'expense',
+                        });
+                        unawaited(
+                          getIt<ReminderScheduler>().requestPermission(),
+                        );
+                      }
+                      final messenger = ScaffoldMessenger.of(context);
+                      // The app underneath, which outlives this screen.
+                      final root = Navigator.of(
+                        context,
+                        rootNavigator: true,
+                      ).context;
+                      Navigator.pop(context);
+                      messenger.toast(context.l10n.saved);
+                      if (s.editingId == null) {
+                        unawaited(askNotificationsOnce('entry'));
+                        unawaited(maybeAskForRating(root));
+                      }
+                    } else if (s.status == FormStatus.failed) {
+                      Haptics.warning();
+                      showToast(context, context.l10n.receiptFailed);
                     }
-                    // A new warranty reminds before it ends: that needs
-                    // the phone's permission.
-                    if (s.canWarranty &&
-                        s.warranty != null &&
-                        s.warrantyOn == null) {
-                      getIt<Telemetry>().event('warranty_added', {
-                        'source': 'expense',
-                      });
-                      unawaited(getIt<ReminderScheduler>().requestPermission());
+                  },
+                  builder: (context, s) {
+                    if (s.status == FormStatus.loading) {
+                      return const Center(child: CircularProgressIndicator());
                     }
-                    final messenger = ScaffoldMessenger.of(context);
-                    // The app underneath, which outlives this screen.
-                    final root = Navigator.of(
-                      context,
-                      rootNavigator: true,
-                    ).context;
-                    Navigator.pop(context);
-                    messenger.toast(context.l10n.saved);
-                    if (s.editingId == null) {
-                      unawaited(askNotificationsOnce('entry'));
-                      unawaited(maybeAskForRating(root));
-                    }
-                  } else if (s.status == FormStatus.failed) {
-                    Haptics.warning();
-                    showToast(context, context.l10n.receiptFailed);
-                  }
-                },
-                builder: (context, s) {
-                  if (s.status == FormStatus.loading) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      _Header(state: s),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          keyboardDismissBehavior:
-                              ScrollViewKeyboardDismissBehavior.onDrag,
-                          padding: const EdgeInsets.only(bottom: AppSpacing.l),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              _AmountHero(state: s, typing: typing),
-                              if (s.isTransfer)
-                                _TransferEnds(state: s)
-                              else
-                                _AccountStrip(
-                                  key: const Key('accountStrip'),
-                                  label: s.type == TransactionType.income
-                                      ? context.l10n.receivedIn
-                                      : context.l10n.paidFrom,
-                                  accounts: s.accountsByUse,
-                                  selectedId: s.accountId,
-                                  onSelected: (id) => context
-                                      .read<TransactionFormBloc>()
-                                      .add(AccountChanged(id)),
-                                ),
-                              const SizedBox(height: AppSpacing.l),
-                              if (s.isUdhaar)
-                                _UdhaarSection(state: s)
-                              else if (!s.isTransfer) ...[
-                                _FieldLabel(
-                                  s.isCategorySplit
-                                      ? context.l10n.categories
-                                      : context.l10n.category,
-                                  trailing:
-                                      s.canSplitCategories && !s.isCategorySplit
-                                      ? TextButton(
-                                          key: const Key('splitCategories'),
-                                          onPressed: () => context
-                                              .read<TransactionFormBloc>()
-                                              .add(
-                                                const CategorySplitStarted(),
-                                              ),
-                                          child: Text(
-                                            context.l10n.splitCategories,
-                                          ),
-                                        )
-                                      : null,
-                                ),
-                                if (s.isCategorySplit)
-                                  _CategoryLines(state: s)
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _Header(state: s),
+                        Expanded(
+                          child: SingleChildScrollView(
+                            keyboardDismissBehavior:
+                                ScrollViewKeyboardDismissBehavior.onDrag,
+                            padding: const EdgeInsets.only(
+                              bottom: AppSpacing.l,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                _AmountHero(state: s, typing: typing),
+                                if (s.isTransfer)
+                                  _TransferEnds(state: s)
                                 else
-                                  _QuickCategories(state: s),
+                                  _AccountStrip(
+                                    key: const Key('accountStrip'),
+                                    label: s.type == TransactionType.income
+                                        ? context.l10n.receivedIn
+                                        : context.l10n.paidFrom,
+                                    accounts: s.accountsByUse,
+                                    selectedId: s.accountId,
+                                    onSelected: (id) => context
+                                        .read<TransactionFormBloc>()
+                                        .add(AccountChanged(id)),
+                                  ),
+                                const SizedBox(height: AppSpacing.l),
+                                if (s.isUdhaar)
+                                  _UdhaarSection(state: s)
+                                else if (!s.isTransfer) ...[
+                                  _FieldLabel(
+                                    s.isCategorySplit
+                                        ? context.l10n.categories
+                                        : context.l10n.category,
+                                    trailing:
+                                        s.canSplitCategories &&
+                                            !s.isCategorySplit
+                                        ? TextButton(
+                                            key: const Key('splitCategories'),
+                                            onPressed: () => context
+                                                .read<TransactionFormBloc>()
+                                                .add(
+                                                  const CategorySplitStarted(),
+                                                ),
+                                            child: Text(
+                                              context.l10n.splitCategories,
+                                            ),
+                                          )
+                                        : null,
+                                  ),
+                                  if (s.isCategorySplit)
+                                    _CategoryLines(state: s)
+                                  else
+                                    _QuickCategories(state: s),
+                                ],
+                                const SizedBox(height: AppSpacing.l),
+                                _NoteField(state: s),
+                                const SizedBox(height: AppSpacing.l),
+                                _WhenSection(state: s),
+                                const SizedBox(height: AppSpacing.l),
+                                _AddMore(state: s),
                               ],
-                              const SizedBox(height: AppSpacing.l),
-                              _NoteField(state: s),
-                              const SizedBox(height: AppSpacing.l),
-                              _WhenSection(state: s),
-                              const SizedBox(height: AppSpacing.l),
-                              _AddMore(state: s),
-                            ],
+                            ),
                           ),
                         ),
-                      ),
-                      // Under the keyboard, not riding on top of it: back
-                      // at the bottom once the keyboard is put away.
-                      if (!typing) _SaveButton(state: s),
-                    ],
-                  );
-                },
+                        // Under the keyboard, not riding on top of it: back
+                        // at the bottom once the keyboard is put away.
+                        if (!typing) _SaveButton(state: s),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),

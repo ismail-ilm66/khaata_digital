@@ -304,4 +304,28 @@ void main() {
     );
     expect(DateFormat.jm('en').format(at), before, reason: 'same time');
   });
+
+  testWidgets('back with the keyboard up puts it away; the next back '
+      'closes (#212)', (t) async {
+    await openAdd(t);
+    await t.enterText(amount(), '250');
+    t.view.viewInsets = const FakeViewPadding(bottom: 900);
+    await t.pumpAndSettle();
+    bool typing() =>
+        FocusManager.instance.primaryFocus?.context
+            ?.findAncestorWidgetOfExactType<EditableText>() !=
+        null;
+    expect(typing(), isTrue);
+
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(amount(), findsOneWidget, reason: 'still adding');
+    expect(typing(), isFalse);
+
+    t.view.resetViewInsets();
+    await t.pumpAndSettle();
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(amount(), findsNothing);
+  });
 }
