@@ -8,6 +8,7 @@ const List<({String version, String date, List<String> notes})> changelog = [
     notes: [
       'Every country and every currency: search for yours by name in More → Settings, or when adding an account.',
       'Banks and wallets for 11 more countries: Uganda, Kenya, Tanzania, Nigeria, Egypt, Jordan, Afghanistan, Sri Lanka, the Philippines, Singapore and New Zealand.',
+      'Import: Hysab Kytab\'s account-data export now reads every row, including dates written like 12 Dec 2024.',
     ],
   ),
   (

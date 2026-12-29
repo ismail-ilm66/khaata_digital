@@ -371,6 +371,65 @@ abstract final class HkSheet {
     );
   }
 
+  /// Why the transfer rows at [lines] (1-based) found no other half, as
+  /// counts with nothing personal in them, for the import report (#223):
+  /// no other transfer that day ([alone]); another unpaired one the same
+  /// size and sign ([twin]: both halves written as money in, or both
+  /// out); only
+  /// unpaired ones of another size ([size]); or the day's halves all
+  /// paired already ([taken]).
+  static ({int alone, int twin, int size, int taken}) unpairedReasons(
+    List<List<String>> rows,
+    Iterable<int> lines,
+  ) {
+    var alone = 0, twin = 0, size = 0, taken = 0;
+    final header = headerIndex(rows);
+    if (header < 0) return (alone: 0, twin: 0, size: 0, taken: 0);
+    final col = _Columns(rows[header]);
+    final end = _end(rows, header);
+    String day(int i) => col.get(rows[i], HkColumns.date).split(' ').first;
+    // Whole minor units; the currency doesn't matter for comparing.
+    int amount(int i) =>
+        Money.parse(
+          col.get(rows[i], HkColumns.amount),
+          Currency.pkr,
+          round: true,
+        )?.minor ??
+        0;
+    final byDay = <String, List<int>>{};
+    for (var i = header + 1; i < end; i++) {
+      if (_Row._type(col.get(rows[i], HkColumns.type)) == HkColumns.transfer) {
+        (byDay[day(i)] ??= []).add(i);
+      }
+    }
+    final unpaired = {for (final l in lines) l - 1};
+    for (final u in unpaired) {
+      if (u <= header || u >= end) continue;
+      final a = amount(u);
+      final others = [
+        for (final j in byDay[day(u)] ?? const <int>[])
+          if (j != u) j,
+      ];
+      if (others.isEmpty) {
+        alone++;
+      } else if (others.any(
+        (j) =>
+            unpaired.contains(j) &&
+            amount(j) == a &&
+            amount(j).isNegative == a.isNegative,
+      )) {
+        twin++;
+      } else if (others.any(
+        (j) => unpaired.contains(j) && amount(j).isNegative != a.isNegative,
+      )) {
+        size++;
+      } else {
+        taken++;
+      }
+    }
+    return (alone: alone, twin: twin, size: size, taken: taken);
+  }
+
   /// A lone upper-case title ("CATEGORIES"): the next table, in a file
   /// that stacks them on one sheet.
   static bool _isSectionTitle(List<String> cells) {
@@ -471,7 +530,8 @@ class _Columns {
 }
 
 /// A date cell: 20/12/2024, or 2024-12-20 00:24:52 in newer exports
-/// (#189), with the time when it has one.
+/// (#189), or 20 Dec 2024 in some rows of the account-data export (#223),
+/// with the time when it has one.
 class _Day {
   const _Day(this.year, this.month, this.day, {this.hour, this.minute});
 
@@ -481,6 +541,48 @@ class _Day {
   static final _dmy = RegExp(r'^(\d{1,2})/(\d{1,2})/(\d{4})' + _clock);
   static final _ymd = RegExp(r'^(\d{4})-(\d{1,2})-(\d{1,2})' + _clock);
   static const _clock = r'(?:[ T](\d{1,2}):(\d{2})(?::\d{2})?)?$';
+  static final _named = RegExp(
+    r'^(\d{1,2})[ -]([A-Za-z]{3})[A-Za-z]*\.?[ -](\d{4})' + _clock,
+  );
+  static const _months = [
+    'jan', 'feb', 'mar', 'apr', 'may', 'jun', //
+    'jul', 'aug', 'sep', 'oct', 'nov', 'dec',
+  ];
+
+  /// 20 Dec 2024, 20-Dec-2024, 20 December 2024.
+  static _Day? _parseNamed(String raw) {
+    final m = _named.firstMatch(raw);
+    if (m == null) return null;
+    final month = _months.indexOf(m.group(2)!.toLowerCase()) + 1;
+    if (month == 0) return null;
+    return _checked(
+      _Day(
+        int.parse(m.group(3)!),
+        month,
+        int.parse(m.group(1)!),
+        hour: m.group(4) == null ? null : int.parse(m.group(4)!),
+        minute: m.group(5) == null ? null : int.parse(m.group(5)!),
+      ),
+    );
+  }
+
+  /// The account-data export's vch_year, vch_month and vch_day columns,
+  /// for a date cell nothing else reads (#223).
+  static _Day? fromParts(String Function(String) get) {
+    final y = int.tryParse(get('vch_year'));
+    final m = int.tryParse(get('vch_month'));
+    final d = int.tryParse(get('vch_day'));
+    if (y == null || m == null || d == null || m < 1 || m > 12 || d < 1) {
+      return null;
+    }
+    return _checked(_Day(y, m, d));
+  }
+
+  /// [d], or null when it doesn't exist (31/02 would roll over).
+  static _Day? _checked(_Day d) {
+    final check = DateTime(d.year, d.month, d.day);
+    return check.day == d.day && check.month == d.month ? d : null;
+  }
 
   /// Null for anything else, and for impossible dates (31/02), which
   /// would roll over.
@@ -488,7 +590,7 @@ class _Day {
     final dmy = _dmy.firstMatch(raw);
     final ymd = dmy == null ? _ymd.firstMatch(raw) : null;
     final m = dmy ?? ymd;
-    if (m == null) return null;
+    if (m == null) return _parseNamed(raw.trim());
     int at(int dmyGroup, int ymdGroup) =>
         int.parse(m.group(dmy != null ? dmyGroup : ymdGroup)!);
     final d = _Day(
@@ -498,8 +600,7 @@ class _Day {
       hour: m.group(4) == null ? null : int.parse(m.group(4)!),
       minute: m.group(5) == null ? null : int.parse(m.group(5)!),
     );
-    final check = DateTime(d.year, d.month, d.day);
-    return check.day == d.day && check.month == d.month ? d : null;
+    return _checked(d);
   }
 }
 
@@ -559,7 +660,7 @@ class _Row {
     String? tag,
   }) {
     String get(String col) => c.get(cells, col);
-    final date = day ?? _Day.parse(get(HkColumns.date));
+    final date = day ?? _Day.parse(get(HkColumns.date)) ?? _Day.fromParts(get);
     final currencyCode = get(HkColumns.currency);
     final currency = currencyCode.isEmpty
         ? fallback

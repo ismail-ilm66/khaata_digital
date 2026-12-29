@@ -335,11 +335,11 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
   /// The shape of the first row that didn't read: its date and amount
   /// cells (with the column for a mapped file), masked (#198, #217).
   String _shape(ImportDraft draft) {
+    String masked(String s) => '"${ImportIssue.mask(s)}"';
     final bad = draft.warnings
         .where((w) => w.kind == ExchangeWarningKind.unreadableRow)
         .firstOrNull;
-    if (bad == null) return '';
-    String masked(String s) => '"${ImportIssue.mask(s)}"';
+    if (bad == null) return _unpairedShape(draft, masked);
     if (draft.format == ImportFormat.hysabKytab) {
       final k = HkSheet.keyCells(_hkRows, bad.row);
       if (k == null) return '';
@@ -357,6 +357,23 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
     String cell(int? i) => i != null && i < r.length ? masked(r[i]) : '-';
     return 'date ${cell(m.date)} amount ${cell(m.amount)} '
         'order ${m.dateOrder.name}';
+  }
+
+  /// Why transfers found no other half (#223), e.g. "unpaired alone 3
+  /// twin 60 size 2 taken 0, e.g. date "99/99/9999" amount "-9999"": counts
+  /// and one masked example, nothing personal.
+  String _unpairedShape(ImportDraft draft, String Function(String) masked) {
+    if (draft.format != ImportFormat.hysabKytab) return '';
+    final lines = [
+      for (final w in draft.warnings)
+        if (w.kind == ExchangeWarningKind.unpairedTransfer) w.row,
+    ];
+    if (lines.isEmpty) return '';
+    final r = HkSheet.unpairedReasons(_hkRows, lines);
+    final k = HkSheet.keyCells(_hkRows, lines.first);
+    return 'unpaired alone ${r.alone} twin ${r.twin} size ${r.size} '
+        'taken ${r.taken}'
+        '${k == null ? '' : ', e.g. date ${masked(k.date)} amount ${masked(k.amount)}'}';
   }
 
   void _preview(ImportDraft draft, Emitter<ImportState> emit) {

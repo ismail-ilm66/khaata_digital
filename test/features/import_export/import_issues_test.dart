@@ -68,6 +68,29 @@ void main() {
     }
   });
 
+  test(
+    'unpaired transfers: why, counted, with one masked example (#223)',
+    () async {
+      final sent = await choose(
+        'HK.csv',
+        'Voucher Type,Voucher Date,Voucher Amount,Account Name\n'
+            'Transfer,02/12/2026,5000,Meezan\n'
+            'Transfer,02/12/2026,5000,Cash\n'
+            'Transfer,05/12/2026,-250,Cash\n'
+            'Expense,05/12/2026,-90,Cash\n',
+      );
+      final issue = sent.single;
+      expect(issue.problem, 'partial');
+      expect(issue.unpaired, 3);
+      expect(
+        issue.reason,
+        'unpaired alone 1 twin 2 size 0 taken 0, '
+        'e.g. date "99/99/9999" amount "9999"',
+      );
+      expect('${issue.props}', isNot(contains('Meezan')));
+    },
+  );
+
   test('a file that cannot be read at all', () async {
     final sent = await choose('photo.xlsx', 'PK\x03\x04 not really a zip');
     expect(sent.single.problem, 'unreadable');
