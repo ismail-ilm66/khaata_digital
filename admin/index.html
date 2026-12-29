@@ -16,6 +16,7 @@
     --line: #e3e8e5; --brand: #14915a; --brand-soft: #e3f2ea;
     --danger: #c4372f; --danger-soft: #fbe9e7; --idea: #b7791f; --idea-soft: #fbf1df;
     --other: #3b6fb6; --other-soft: #e6eefa;
+    --compare: #a3aea8; --bar-grey: #c9d1cc;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -23,6 +24,7 @@
       --line: #27302b; --brand: #4cc38a; --brand-soft: #1c3127;
       --danger: #ef7b72; --danger-soft: #3a2220; --idea: #e3b35c; --idea-soft: #362c1a;
       --other: #82a9e6; --other-soft: #1e2a3d;
+      --compare: #64716b; --bar-grey: #3c4842;
     }
   }
   * { box-sizing: border-box; }
@@ -130,6 +132,60 @@
   .reply .bar .spacer { flex: 1; }
   .reply .err { margin-top: 0; }
   button:disabled { opacity: .55; cursor: default; }
+  /* Insights (DECISIONS #220) */
+  @media (max-width: 520px) { .tabs { flex-wrap: wrap; } .tabs button { font-size: 15px; padding: 7px 11px; } }
+  .i-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-bottom: 12px; }
+  .i-bar .grow { flex: 1; }
+  .i-note { font-size: 12.5px; color: var(--muted); }
+  .i-bar button.ghost { padding: 5px 12px; font-size: 13px; }
+  .i-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .i-kpi { padding: 14px 16px; min-width: 0; }
+  .i-kpi .l { font-size: 13px; color: var(--muted); font-weight: 600; }
+  .i-kpi b { display: block; font-size: 26px; letter-spacing: -.6px; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .i-d { font-size: 12.5px; font-weight: 700; color: var(--muted); }
+  .i-d.up { color: var(--brand); }
+  .i-d.down { color: var(--danger); }
+  .i-panel { padding: 16px 18px; min-width: 0; }
+  .i-panel h3 { margin: 0 0 2px; font-size: 15.5px; }
+  .i-panel .i-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+  .i-grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+  .i-rows { display: grid; gap: 7px; }
+  .i-row { display: grid; grid-template-columns: minmax(0, 118px) minmax(40px, 1fr) 46px; gap: 10px; align-items: center; font-size: 13.5px; }
+  .i-row > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .i-track { height: 8px; border-radius: 4px; background: var(--bg); overflow: hidden; }
+  .i-fill { height: 8px; border-radius: 4px; background: var(--brand); min-width: 3px; }
+  .i-fill.g { background: var(--bar-grey); }
+  .i-fill.z { min-width: 0; }
+  .i-row .v { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .i-group { font-size: 12px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .4px; margin: 12px 0 6px; }
+  .i-foot { font-size: 12.5px; color: var(--muted); margin-top: 12px; }
+  .i-foot a, .i-msg a { color: var(--brand); font-weight: 600; }
+  .i-wait { color: var(--muted); font-size: 13.5px; padding: 6px 0; }
+  .i-warn { font-size: 13px; background: var(--idea-soft); border-radius: 10px; padding: 8px 10px; }
+  .i-warn code, .i-msg code { font: 12.5px ui-monospace, Menlo, monospace; }
+  .i-msg { padding: 16px 18px; margin-bottom: 12px; }
+  .i-msg p { color: var(--muted); margin: 4px 0 12px; font-size: 14px; }
+  .i-msg.bad { border-color: var(--danger); box-shadow: inset 3px 0 0 var(--danger); }
+  .i-msg .err { margin-top: 8px; }
+  .i-msg a.i-btn { display: inline-block; background: var(--brand); color: #fff; border-radius: 999px; padding: 8px 14px; text-decoration: none; }
+  .i-chart { position: relative; margin-top: 4px; min-height: 190px; }
+  .i-chart svg { display: block; overflow: visible; }
+  .i-cur { fill: none; stroke: var(--brand); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .i-prev { fill: none; stroke: var(--compare); stroke-width: 1.5; stroke-dasharray: 4 4; }
+  .i-gl { stroke: var(--line); stroke-width: 1; }
+  .i-ax { fill: var(--muted); font-size: 11px; font-family: Manrope, system-ui, sans-serif; }
+  .i-val { fill: var(--ink); font-size: 12px; font-weight: 700; font-family: Manrope, system-ui, sans-serif; }
+  .i-dot { fill: var(--brand); stroke: var(--surface); stroke-width: 2; }
+  .i-dot.p { fill: var(--compare); }
+  .i-cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; }
+  .i-tip { position: absolute; top: 0; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0, 0, 0, .12); white-space: nowrap; }
+  .i-tip span { color: var(--muted); }
+  .i-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .i-table td, .i-table th { padding: 6px 4px; border-top: 1px solid var(--line); text-align: left; }
+  .i-table th { font-size: 12px; color: var(--muted); font-weight: 700; border-top: 0; }
+  .i-table .n { text-align: right; font-variant-numeric: tabular-nums; }
+  .i-table td.n { font-weight: 700; }
+  @media (max-width: 680px) { .i-vs { display: none; } .i-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .i-grid2 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -161,6 +217,7 @@
       <button data-v="feedback" class="on">Feedback<span class="badge hidden" id="badge-feedback"></span></button>
       <button data-v="importIssues">Import issues<span class="badge hidden" id="badge-importIssues"></span></button>
       <button data-v="apps">Our apps</button>
+      <button data-v="insights">Insights</button>
     </div>
     <div class="addBar hidden" id="appsBar">
       <p>Shown on Kharcha's More tab, in this order. Changes appear in the app straight away.</p>
@@ -203,7 +260,7 @@
 
 <script type="module">
   import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
-  import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut }
+  import { getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signOut, reauthenticateWithPopup }
     from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
   import { getFirestore, collection, query, orderBy, limit, onSnapshot, doc, updateDoc, deleteDoc, addDoc, setDoc,
     getDocs, getDoc, writeBatch, serverTimestamp, increment, deleteField }
@@ -320,7 +377,7 @@
     $('kindFilter').classList.toggle('hidden', tab !== 'feedback');
     $('seenFilter').classList.toggle('hidden', tab !== 'feedback');
     $('problemFilter').classList.toggle('hidden', tab !== 'importIssues');
-    for (const id of ['stats', 'filters']) $(id).classList.toggle('hidden', tab === 'apps');
+    for (const id of ['stats', 'filters']) $(id).classList.toggle('hidden', tab === 'apps' || tab === 'insights');
     $('appsBar').classList.toggle('hidden', tab !== 'apps');
     editing = null;
     render();
@@ -697,6 +754,7 @@
       $(`badge-${name}`).textContent = open;
       $(`badge-${name}`).classList.toggle('hidden', !open);
     }
+    if (tab === 'insights') return renderInsights();
     const items = data[tab];
     const pending = items.filter((m) => isPending(m)).length;
     $('nPending').textContent = pending;
@@ -867,6 +925,478 @@
     } finally {
       b.disabled = false;
     }
+  });
+
+  // ── Insights (DECISIONS #220) ──────────────────────────────────────
+  // Usage, versions and crashes from GA4's Data API, asked from this
+  // browser with the admin's own Google token (read-only); feedback and
+  // import problems from the Firestore data above, live. Nothing is stored.
+  const GA_PROPERTY = '565954246';
+  const GA_SCOPE = 'https://www.googleapis.com/auth/analytics.readonly';
+  const GA_URL = `https://analyticsdata.googleapis.com/v1beta/properties/${GA_PROPERTY}`;
+  const GA_KEY = 'kharcha.ga4';
+  const DATA_API = 'https://console.cloud.google.com/apis/library/analyticsdata.googleapis.com?project=kharcha-app-82fd3';
+  const CRASHLYTICS = 'https://console.firebase.google.com/project/kharcha-app-82fd3/crashlytics';
+  const DAY = 864e5;
+  // cache[days] = { at, std: [reports], custom: [reports] }; a report may be { error }.
+  const ins = { days: 30, cache: {}, loading: false, error: null, connecting: false, note: '', dau: null };
+
+  const gaStored = () => { try { return JSON.parse(sessionStorage.getItem(GA_KEY) || 'null'); } catch { return null; } };
+  /// Firebase doesn't keep the Google token across reloads, so it's kept
+  /// here for this tab's session, until it runs out (about an hour).
+  function gaToken() {
+    const t = gaStored();
+    return t && t.email === auth.currentUser?.email && t.exp > Date.now() + 60000 ? t.token : null;
+  }
+
+  onAuthStateChanged(auth, (user) => {
+    if (user && gaStored()?.email === user.email) return;
+    sessionStorage.removeItem(GA_KEY);
+    ins.cache = {};
+    ins.error = null;
+  });
+
+  /// Asks Google for read-only Analytics access for the account already
+  /// signed in; the sign-in for the other tabs stays as it is.
+  async function connectGa() {
+    const user = auth.currentUser;
+    if (!user || ins.connecting) return;
+    ins.connecting = true;
+    ins.note = '';
+    render();
+    const provider = new GoogleAuthProvider();
+    provider.addScope(GA_SCOPE);
+    provider.setCustomParameters({ login_hint: user.email });
+    try {
+      const result = await reauthenticateWithPopup(user, provider);
+      const token = GoogleAuthProvider.credentialFromResult(result)?.accessToken;
+      if (!token) throw new Error('Google sent no Analytics access.');
+      const secs = Number(result._tokenResponse?.oauthExpireIn) || 3600;
+      sessionStorage.setItem(GA_KEY, JSON.stringify({ token, email: user.email, exp: Date.now() + secs * 1000 }));
+      ins.cache = {};
+      ins.error = null;
+    } catch (e) {
+      ins.note = e.code === 'auth/user-mismatch' ? `Pick ${user.email}, the account signed in here. To use another account, sign out and sign in with it.`
+        : e.code === 'auth/popup-blocked' ? 'The browser blocked the Google window. Allow pop-ups for this page and try again.'
+        : e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request' ? ''
+        : `Couldn't connect: ${e.code || e.message}`;
+    } finally {
+      ins.connecting = false;
+      render();
+    }
+  }
+
+  function gaError(status, e = {}) {
+    const details = e.details || [];
+    const reasons = details.map((d) => d.reason).filter(Boolean);
+    const err = new Error(e.message || `Google Analytics answered ${status}.`);
+    err.param = /customEvent:(\w+)/.exec(err.message)?.[1];
+    err.kind = status === 401 ? 'expired'
+      : reasons.includes('SERVICE_DISABLED') || /has not been used|is disabled/i.test(err.message) ? 'disabled'
+      : reasons.includes('ACCESS_TOKEN_SCOPE_INSUFFICIENT') ? 'scope'
+      : status === 403 ? 'denied'
+      : status === 429 ? 'quota'
+      : status === 400 && err.param ? 'dimension' : 'other';
+    err.activation = details.find((d) => d.metadata?.activationUrl)?.metadata.activationUrl;
+    return err;
+  }
+
+  async function ga(method, body) {
+    const token = gaToken();
+    if (!token) throw gaError(401);
+    let r;
+    try {
+      r = await fetch(`${GA_URL}:${method}`, {
+        method: 'POST', body: JSON.stringify(body),
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      });
+    } catch (e) {
+      throw Object.assign(new Error(`Couldn't reach Google Analytics (${e.message}).`), { kind: 'other' });
+    }
+    const json = await r.json().catch(() => ({}));
+    if (!r.ok) throw gaError(r.status, json.error);
+    return json;
+  }
+
+  const ACCOUNT_WIDE = ['expired', 'disabled', 'denied', 'scope', 'quota'];
+  /// One call for several reports. One bad report (a custom dimension not
+  /// registered) fails the whole batch, so then each is asked alone and
+  /// only its panel says what's wrong.
+  async function batch(requests) {
+    try {
+      const json = await ga('batchRunReports', { requests });
+      return requests.map((_, i) => json.reports?.[i] || {});
+    } catch (e) {
+      if (ACCOUNT_WIDE.includes(e.kind)) throw e;
+      return Promise.all(requests.map((r) => ga('runReport', r).catch((error) => {
+        if (ACCOUNT_WIDE.includes(error.kind)) throw error;
+        return { error };
+      })));
+    }
+  }
+
+  /// Whole days ending yesterday: today is still coming in, and a part
+  /// day would make every morning look like a drop.
+  function reportRequests(days) {
+    const cur = { name: 'cur', startDate: `${days}daysAgo`, endDate: 'yesterday' };
+    const prev = { name: 'prev', startDate: `${days * 2}daysAgo`, endDate: `${days + 1}daysAgo` };
+    const m = (...names) => names.map((name) => ({ name }));
+    const exact = (fieldName, value) => ({ filter: { fieldName, stringFilter: { value, matchType: 'EXACT' } } });
+    return {
+      std: [
+        { dateRanges: [cur, prev], metrics: m('activeUsers', 'newUsers', 'crashFreeUsersRate', 'crashAffectedUsers') },
+        { dateRanges: [cur, prev], dimensions: m('nthDay', 'date'), metrics: m('activeUsers'), limit: 1000 },
+        { dateRanges: [{ startDate: '7daysAgo', endDate: 'yesterday' }], dimensions: m('appVersion'), metrics: m('activeUsers'), limit: 100 },
+        { dateRanges: [cur], dimensions: m('appVersion'), metrics: m('activeUsers', 'crashAffectedUsers', 'crashFreeUsersRate'), limit: 100 },
+        { dateRanges: [{ startDate: 'yesterday', endDate: 'today' }], dimensions: m('dateHour'), metrics: m('eventCount'),
+          orderBys: [{ dimension: { dimensionName: 'dateHour' }, desc: true }], limit: 1 },
+      ],
+      custom: [
+        { dateRanges: [cur], dimensions: m('customEvent:via'), metrics: m('eventCount'), dimensionFilter: exact('eventName', 'entry_added') },
+        { dateRanges: [cur], dimensions: m('customEvent:format'), metrics: m('eventCount'), dimensionFilter: exact('eventName', 'import') },
+        { dateRanges: [cur], dimensions: m('unifiedScreenName'), metrics: m('screenPageViews'), dimensionFilter: exact('unifiedScreenName', 'sheet/calculator') },
+      ],
+    };
+  }
+
+  async function loadInsights() {
+    const days = ins.days;
+    ins.loading = true;
+    ins.error = null;
+    render();
+    try {
+      const q = reportRequests(days);
+      const [std, custom] = await Promise.all([batch(q.std), batch(q.custom)]);
+      ins.cache[days] = { at: Date.now(), std, custom };
+    } catch (e) {
+      ins.error = e;
+    } finally {
+      ins.loading = false;
+      render();
+    }
+  }
+
+  /// A report's rows as objects: { appVersion: '1.1.2+26', activeUsers: 42 }.
+  function gaRows(rep) {
+    const dims = (rep?.dimensionHeaders || []).map((h) => h.name);
+    const mets = (rep?.metricHeaders || []).map((h) => h.name);
+    return (rep?.rows || []).map((r) => {
+      const o = {};
+      dims.forEach((d, i) => { o[d] = r.dimensionValues[i].value; });
+      mets.forEach((x, i) => { o[x] = Number(r.metricValues[i].value) || 0; });
+      return o;
+    });
+  }
+
+  const fmt = (n) => Number(n || 0).toLocaleString();
+  const share = (x) => (x > 0 && x < 0.005 ? '<1%' : `${Math.round(x * 100)}%`);
+  const vparts = (v) => String(v).split(/[.+]/).map((p) => (/^\d+$/.test(p) ? Number(p) : -1));
+  function newerFirst(a, b) {
+    const x = vparts(a), y = vparts(b);
+    for (let i = 0; i < Math.max(x.length, y.length); i++) if ((y[i] ?? -1) !== (x[i] ?? -1)) return (y[i] ?? -1) - (x[i] ?? -1);
+    return 0;
+  }
+  const dayLabel = (d) => d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  const gaDate = (s) => new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8));
+
+  function change(cur, prev, long) {
+    const vs = `vs previous ${ins.days} days`;
+    if (!prev) return `<div class="i-d" title="${vs}">${cur ? 'nothing before' : '–'}</div>`;
+    const p = Math.round(((cur - prev) / prev) * 100);
+    if (!p) return `<div class="i-d" title="${fmt(prev)} ${vs}">steady</div>`;
+    return `<div class="i-d ${p > 0 ? 'up' : 'down'}" title="${fmt(prev)} ${vs}">${p > 0 ? '▲' : '▼'} ${Math.abs(p)}%${long ? `<span class="i-vs"> ${vs}</span>` : ''}</div>`;
+  }
+
+  /// Bars: label, a thin bar, its value; the row's title has the counts.
+  function bars(items) {
+    return `<div class="i-rows">${items.map((it) => `
+          <div class="i-row" title="${escape(it.title)}"><span>${escape(it.label)}</span>
+            <div class="i-track"><div class="i-fill ${it.grey ? 'g' : ''} ${it.fill ? '' : 'z'}" style="width:${(Math.min(1, it.fill) * 100).toFixed(1)}%"></div></div>
+            <span class="v">${escape(it.value)}</span></div>`).join('')}
+        </div>`;
+  }
+
+  function panel(title, sub, body) {
+    return `<div class="card i-panel"><h3>${title}</h3><div class="i-sub">${sub}</div>${body}</div>`;
+  }
+
+  function panelError(e) {
+    if (e.kind === 'dimension') {
+      return `<div class="i-warn">GA4 doesn't know the <code>${escape(e.param)}</code> parameter yet. Register it: Google Analytics → Admin → Custom definitions → Create custom dimension, scope <b>Event</b>, event parameter <code>${escape(e.param)}</code>. Numbers start from the day it's registered.</div>`;
+    }
+    return `<div class="i-warn">Couldn't load this: ${escape(e.message)}</div>`;
+  }
+
+  /// The card at the top when GA4 isn't connected or doesn't answer.
+  function gaCard(email) {
+    const e = ins.error;
+    const retry = '<button class="ghost" data-ins="refresh">Try again</button>';
+    const connect = (label) => `<button class="primary" data-ins="connect" ${ins.connecting ? 'disabled' : ''}>${ins.connecting ? 'Waiting for Google…' : label}</button>`;
+    const note = ins.note ? `<div class="err">${escape(ins.note)}</div>` : '';
+    if (!gaToken()) {
+      const ended = gaStored()?.email === email;
+      return `<div class="card i-msg"><b>${ended ? 'The Google Analytics connection ended' : 'Connect Google Analytics'}</b>
+        <p>${ended ? 'It lasts about an hour. Connect again to see usage, installs, versions and crashes.'
+          : `Usage, installs, versions and crashes come from GA4 (property ${GA_PROPERTY}). Google asks once to let this page read Analytics; the access is read-only and lasts about an hour.`}
+          The first time, Google may warn that the app isn't verified: it's ours, so choose Advanced, then continue.</p>
+        ${connect(ended ? 'Reconnect' : 'Connect Google Analytics')}${note}</div>`;
+    }
+    if (!e) return '';
+    const msg = {
+      disabled: `<b>The Google Analytics Data API is off</b><p>Turn it on for the Firebase project's Google Cloud project (kharcha-app-82fd3), wait a minute, then try again.</p>
+        <a class="i-btn" href="${escape(e.activation || DATA_API)}" target="_blank" rel="noopener">Enable the API</a> ${retry}`,
+      denied: `<b>${escape(email)} can't read GA4 property ${GA_PROPERTY}</b><p>In Google Analytics → Admin → Property access management, add this account with the Viewer role, then try again.</p>${retry}`,
+      scope: `<b>Google didn't give Analytics access</b><p>Connect again and leave "See and download your Google Analytics data" ticked.</p>${connect('Connect again')}`,
+      quota: `<b>Google Analytics' hourly limit is used up</b><p>GA4 limits how many reports a property can run each hour. Try again later.</p>${retry}`,
+    }[e.kind] || `<b>Couldn't load Google Analytics</b><p>${escape(e.message)}</p>${retry}`;
+    return `<div class="card i-msg bad">${msg}${note}</div>`;
+  }
+
+  function renderInsights() {
+    const email = auth.currentUser?.email || '';
+    if (ins.error?.kind === 'expired') {
+      // Google ended it early: keep who it was for, so the card says Reconnect.
+      sessionStorage.setItem(GA_KEY, JSON.stringify({ ...gaStored(), exp: 0 }));
+      ins.error = null;
+    }
+    const connected = !!gaToken();
+    const c = ins.cache[ins.days];
+    if (connected && !ins.loading && !ins.error && (!c || Date.now() - c.at > 15 * 60000)) return loadInsights();
+    const days = ins.days;
+    const off = !connected || !!ins.error;
+    /// A GA4 report, or why there isn't one.
+    const gaPart = (rep, draw) => (!connected ? '<div class="i-wait">Connect Google Analytics to see this.</div>'
+      : ins.error ? '<div class="i-wait">Google Analytics didn\'t answer; see above.</div>'
+      : !rep ? '<div class="i-wait">Loading…</div>'
+      : rep.error ? panelError(rep.error) : draw(rep));
+    const std = c?.std || [], custom = c?.custom || [];
+
+    // Firestore: the same whole days as GA4.
+    const today0 = new Date().setHours(0, 0, 0, 0);
+    const from = today0 - days * DAY, prevFrom = today0 - 2 * days * DAY;
+    const inCur = (m) => ms(m.createdAt) >= from && ms(m.createdAt) < today0;
+    const inPrev = (m) => ms(m.createdAt) >= prevFrom && ms(m.createdAt) < from;
+
+    // Range, and how fresh each source is.
+    let fresh = 'GA4 not connected';
+    if (connected && ins.loading) fresh = 'Loading GA4…';
+    else if (connected && std[4] && !std[4].error) {
+      const h = gaRows(std[4])[0]?.dateHour;
+      fresh = h ? `GA4 data up to ${h.slice(8, 10)}:00 ${gaDate(h).getTime() === today0 ? 'today' : dayLabel(gaDate(h))}` : 'GA4: nothing yet';
+    } else if (connected && ins.error) fresh = 'GA4 unavailable';
+    const bar = `
+      <div class="i-bar">
+        <div class="seg" id="insRange">${[7, 30, 90].map((d) => `<button data-days="${d}" class="${d === days ? 'on' : ''}">${d} days</button>`).join('')}</div>
+        <span class="grow"></span>
+        <span class="i-note">${fresh} · Firestore live</span>
+        ${connected && !ins.loading && !ins.error ? '<button class="ghost" data-ins="refresh">Refresh</button>' : ''}
+      </div>`;
+
+    // Headline numbers.
+    const k = Object.fromEntries(gaRows(std[0]).map((r) => [r.dateRange, r]));
+    const kc = k.cur || {}, kp = k.prev || {};
+    // No Crashlytics data in GA4 reads as a rate of 0 with no one affected.
+    const hasCrash = (r) => r && (r.crashFreeUsersRate > 0 || r.crashAffectedUsers > 0);
+    const kpiGa = (label, body) => `<div class="card i-kpi"><div class="l">${label}</div>${off || !std[0] || std[0].error
+      ? `<b>–</b><div class="i-d">${off ? 'needs GA4' : std[0]?.error ? 'couldn\'t load' : 'loading'}</div>` : body}</div>`;
+    let crashKpi = '<b>–</b><div class="i-d">no crash data</div>';
+    if (hasCrash(kc)) {
+      const pts = hasCrash(kp) ? (kc.crashFreeUsersRate - kp.crashFreeUsersRate) * 100 : null;
+      crashKpi = `<b>${(kc.crashFreeUsersRate * 100).toFixed(1)}%</b>${pts === null ? `<div class="i-d">${fmt(kc.crashAffectedUsers)} had a crash</div>`
+        : Math.abs(pts) < 0.05 ? `<div class="i-d" title="${fmt(kc.crashAffectedUsers)} users had a crash">steady</div>`
+        : `<div class="i-d ${pts > 0 ? 'up' : 'down'}" title="${fmt(kc.crashAffectedUsers)} users had a crash">${pts > 0 ? '▲' : '▼'} ${Math.abs(pts).toFixed(1)} pts</div>`}`;
+    }
+    // Open: not done, or waiting for a reply; the Feedback tab's count.
+    const fb = data.feedback;
+    const openFb = fb.filter((m) => isPending(m, 'feedback')).length;
+    const newFb = fb.filter(inCur).length, newFbBefore = fb.filter(inPrev).length;
+    const kpis = `
+      <div class="i-kpis">
+        ${kpiGa('Active users', `<b>${fmt(kc.activeUsers)}</b>${change(kc.activeUsers, kp.activeUsers, true)}`)}
+        ${kpiGa('New installs', `<b>${fmt(kc.newUsers)}</b>${change(kc.newUsers, kp.newUsers)}`)}
+        ${kpiGa('Crash-free users', crashKpi)}
+        <div class="card i-kpi"><div class="l">Open feedback</div><b>${fmt(openFb)}</b>
+          <div class="i-d" title="${fmt(newFb)} new in the last ${days} days, ${fmt(newFbBefore)} the ${days} days before">${fmt(fb.length)} in all · ${fmt(newFb)} new</div></div>
+      </div>`;
+
+    // Daily active users: this period, and the one before dashed.
+    ins.dau = null;
+    const dau = gaPart(std[1], (rep) => {
+      const cur = Array(days).fill(0), prev = Array(days).fill(0);
+      let base = null;
+      for (const r of gaRows(rep)) {
+        const i = Number(r.nthDay);
+        if (!(i >= 0 && i < days)) continue;
+        (r.dateRange === 'prev' ? prev : cur)[i] = r.activeUsers;
+        if (r.dateRange !== 'prev' && !base) base = gaDate(r.date).getTime() - i * DAY;
+      }
+      base ??= from;
+      // Dates by calendar day, not 24 h steps, so a clock change can't shift them.
+      const at = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); return d; };
+      ins.dau = { cur, prev, dates: cur.map((_, i) => at(base, i)), prevDates: cur.map((_, i) => at(base, i - days)) };
+      return '<div class="i-chart" id="dauChart"></div>';
+    });
+
+    // Versions in use (last 7 days, whatever the range: "in use" means now).
+    const versions = gaPart(std[2], (rep) => {
+      const list = gaRows(rep).filter((r) => r.activeUsers > 0).sort((a, b) => newerFirst(a.appVersion, b.appVersion));
+      if (!list.length) return '<div class="i-wait">No one in the last 7 days.</div>';
+      const total = list.reduce((s, r) => s + r.activeUsers, 0);
+      const latest = list[0].appVersion.split('+')[0];
+      const shown = list.slice(0, 4).map((r) => ({ label: r.appVersion, n: r.activeUsers, grey: r.appVersion.split('+')[0] !== latest }));
+      const rest = list.slice(4);
+      if (rest.length) shown.push({ label: rest.length === 1 ? rest[0].appVersion : `Older (${rest.length})`, n: rest.reduce((s, r) => s + r.activeUsers, 0), grey: true,
+        title: rest.map((r) => `${r.appVersion}: ${fmt(r.activeUsers)}`).join(', ') });
+      return bars(shown.map((v) => ({ label: v.label, fill: v.n / total, value: share(v.n / total), grey: v.grey, title: v.title || `${v.label}: ${fmt(v.n)} active users` })))
+        + `<div class="i-foot">Green is the latest release, ${escape(latest)}. Someone who updated counts in both.</div>`;
+    });
+
+    // How entries are added: entry_added by its via parameter.
+    const viaName = { reminder: 'From a reminder', duplicate: 'Duplicate', add_again: 'Add again' };
+    const entries = gaPart(custom[0], (rep) => {
+      const by = {};
+      for (const r of gaRows(rep)) {
+        const way = viaName[r['customEvent:via']] || 'Add screen';
+        by[way] = (by[way] || 0) + r.eventCount;
+      }
+      const total = Object.values(by).reduce((s, n) => s + n, 0);
+      const calc = custom[2] && !custom[2].error ? gaRows(custom[2]).reduce((s, r) => s + r.screenPageViews, 0) : null;
+      const calcLine = calc === null ? '' : `<div class="i-foot">Calculator opened ${fmt(calc)} ${calc === 1 ? 'time' : 'times'}.</div>`;
+      if (!total) return `<div class="i-wait">No entries added in the last ${days} days.</div>${calcLine}`;
+      return bars(Object.entries(by).sort((a, b) => b[1] - a[1]).map(([label, n]) => ({ label, fill: n / total, value: share(n / total), title: `${label}: ${fmt(n)} entries` })))
+        + `<div class="i-foot">${fmt(total)} entries added. Add screen: the + button, a quick action or a shortcut.</div>${calcLine}`;
+    });
+
+    // Imports: finished (GA4 import events) against problems reported (Firestore).
+    const fmtName = { hysabKytab: 'Hysab Kitab', mapped: 'Other CSV', unknown: 'Not recognised' };
+    const key = (f) => (!f || f === '(not set)' ? 'unknown' : f);
+    const issues = data.importIssues.filter(inCur);
+    const problems = {};
+    for (const m of issues) problems[key(m.format)] = (problems[key(m.format)] || 0) + 1;
+    const problemsOnly = (why) => {
+      const byVersion = {};
+      for (const m of issues) byVersion[m.appVersion || '?'] = (byVersion[m.appVersion || '?'] || 0) + 1;
+      const max = Math.max(1, ...Object.values(problems), ...Object.values(byVersion));
+      const list = (o, name) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 5)
+        .map(([k, n]) => ({ label: name(k), fill: n / max, value: fmt(n), title: `${name(k)}: ${plural(n, 'problem reported', 'problems reported')}` }));
+      return `${why}${issues.length
+        ? `<div class="i-group">Problems by format</div>${bars(list(problems, (k) => fmtName[k] || k))}
+           <div class="i-group">By app version</div>${bars(list(byVersion, (k) => k).sort((a, b) => newerFirst(a.label, b.label)))}`
+        : `<div class="i-wait">No problems reported in the last ${days} days.</div>`}`;
+    };
+    let importsSub = `Imported (GA4) vs problems reported, by format, last ${days} days`;
+    let imports;
+    if (off || !custom[1] || custom[1].error) {
+      importsSub = `Problems reported in the app, last ${days} days`;
+      imports = problemsOnly(!off && custom[1]?.error ? `${panelError(custom[1].error)}<div style="height:8px"></div>`
+        : off ? '' : '<div class="i-wait">Loading finished imports…</div>');
+    } else {
+      const done = {};
+      for (const r of gaRows(custom[1])) done[key(r['customEvent:format'])] = (done[key(r['customEvent:format'])] || 0) + r.eventCount;
+      const formats = [...new Set([...Object.keys(done), ...Object.keys(problems)])]
+        .map((f) => ({ f, ok: done[f] || 0, bad: problems[f] || 0 })).sort((a, b) => (b.ok + b.bad) - (a.ok + a.bad));
+      const ok = formats.reduce((s, x) => s + x.ok, 0), bad = formats.reduce((s, x) => s + x.bad, 0);
+      imports = formats.length
+        ? bars(formats.map((x) => ({ label: fmtName[x.f] || x.f, fill: x.ok / (x.ok + x.bad), value: share(x.ok / (x.ok + x.bad)),
+          title: `${fmtName[x.f] || x.f}: ${fmt(x.ok)} imported, ${plural(x.bad, 'problem reported', 'problems reported')}` })))
+          + `<div class="i-foot">${fmt(ok)} imported, ${plural(bad, 'problem', 'problems')} reported; the bar is the share imported. A file with skipped rows counts in both.</div>`
+        : `<div class="i-wait">No imports or problems in the last ${days} days.</div>`;
+    }
+
+    // Crashes: GA4 has users, not issues; the issues are in Crashlytics.
+    const crashes = gaPart(std[3], (rep) => {
+      const list = gaRows(rep).filter((r) => r.activeUsers > 0 && hasCrash(r))
+        .sort((a, b) => b.crashAffectedUsers - a.crashAffectedUsers || newerFirst(a.appVersion, b.appVersion)).slice(0, 5);
+      if (!list.length) return `<div class="i-wait">No crash data in GA4 for the last ${days} days.</div>`;
+      const table = `<table class="i-table"><tr><th>Version</th><th class="n">Users</th><th class="n">Crashed</th><th class="n">Crash-free</th></tr>
+        ${list.map((r) => `<tr title="${escape(r.appVersion)}: ${fmt(r.crashAffectedUsers)} of ${fmt(r.activeUsers)} users had a crash"><td>${escape(r.appVersion)}</td>
+          <td class="n">${fmt(r.activeUsers)}</td><td class="n">${fmt(r.crashAffectedUsers)}</td><td class="n">${(r.crashFreeUsersRate * 100).toFixed(1)}%</td></tr>`).join('')}</table>`;
+      return table;
+    });
+    const crashFoot = `<div class="i-foot"><a href="${CRASHLYTICS}" target="_blank" rel="noopener">Open Crashlytics ↗</a> for each crash and its stack trace. A list by issue here needs the Crashlytics → BigQuery link.</div>`;
+
+    $('list').innerHTML = `${bar}${gaCard(email)}${kpis}
+      ${panel('Daily active users', `Last ${days} days, to yesterday · the dashed line is the ${days} days before`, dau)}
+      <div class="i-grid2">
+        ${panel('Versions in use', 'Share of active users, last 7 days', versions)}
+        ${panel('How entries are added', `entry_added by way in, last ${days} days`, entries)}
+        ${panel('Imports', importsSub, imports)}
+        ${panel('Crashes', `Users who had a crash, by version, last ${days} days`, crashes + crashFoot)}
+      </div>`;
+    drawDau();
+    chartSize.disconnect();
+    if ($('dauChart')) chartSize.observe($('dauChart'));
+  }
+
+  // The chart is drawn at its box's width, and again when that changes.
+  let chartWidth = 0;
+  const chartSize = new ResizeObserver(() => { if ($('dauChart') && $('dauChart').clientWidth !== chartWidth) drawDau(); });
+
+  /// A step for about four gridlines: 1, 2 or 5 × 10ⁿ.
+  function niceStep(max) {
+    const raw = Math.max(1, max / 4);
+    const p = 10 ** Math.floor(Math.log10(raw));
+    return [1, 2, 5, 10].find((m) => m * p >= raw) * p;
+  }
+  const compact = (n) => (n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : n >= 1e4 ? `${Math.round(n / 1e3)}k` : n >= 1e3 ? `${+(n / 1e3).toFixed(1)}k` : String(n));
+
+  function drawDau() {
+    const box = $('dauChart'), d = ins.dau;
+    if (!box || !d) return;
+    chartWidth = box.clientWidth;
+    const W = Math.max(240, chartWidth), H = 190, n = d.cur.length;
+    const max = Math.max(1, ...d.cur, ...d.prev);
+    // Headroom over the highest day, so the last day's label fits above it.
+    const step = niceStep(max), top = Math.ceil((max * 1.12) / step) * step;
+    const ticks = [];
+    for (let v = 0; v <= top; v += step) ticks.push(v);
+    const padL = 12 + 6.5 * Math.max(...ticks.map((t) => compact(t).length)), padR = 6, padT = 22, padB = 26;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    const x = (i) => padL + (n < 2 ? pw : (i * pw) / (n - 1));
+    const y = (v) => padT + ph - (v / top) * ph;
+    const line = (vs) => vs.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+    const grid = ticks.map((t) => `<line class="i-gl" x1="${padL}" x2="${W - padR}" y1="${y(t)}" y2="${y(t)}"/>
+      <text class="i-ax" x="${padL - 8}" y="${y(t) + 4}" text-anchor="end">${compact(t)}</text>`).join('');
+    // Evenly spaced dates, counted back from the last day so it's always shown.
+    const every = Math.max(1, Math.ceil((n - 1) / Math.max(1, Math.floor(pw / 78))));
+    const xi = [];
+    for (let i = n - 1; i >= 0; i -= every) xi.push(i);
+    const xl = xi.map((i) => `<text class="i-ax" x="${x(i)}" y="${H - 6}" text-anchor="${i === n - 1 ? 'end' : x(i) - padL < 24 ? 'start' : 'middle'}">${dayLabel(d.dates[i])}</text>`).join('');
+    const lx = x(n - 1), ly = y(d.cur[n - 1]);
+    box.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Daily active users, last ${n} days">${grid}${xl}
+      <path class="i-prev" d="${line(d.prev)}"/><path class="i-cur" d="${line(d.cur)}"/>
+      <circle class="i-dot" cx="${lx}" cy="${ly}" r="3.5"/>
+      <text class="i-val" id="dauLast" x="${lx}" y="${ly - 9}" text-anchor="end">${fmt(d.cur[n - 1])}</text>
+      <g class="hidden" id="dauHover"><line class="i-cross" y1="${padT}" y2="${padT + ph}"/><circle class="i-dot p" r="3.5"/><circle class="i-dot" r="4"/></g>
+      <rect x="${padL - 4}" y="0" width="${pw + 8}" height="${H}" fill="transparent"/></svg>
+      <div class="i-tip hidden" id="dauTip"></div>`;
+    const svg = box.querySelector('svg'), hover = $('dauHover'), tip = $('dauTip');
+    const [cross, dotPrev, dotCur] = hover.children;
+    svg.onpointermove = (ev) => {
+      const px = ev.clientX - svg.getBoundingClientRect().left;
+      const i = Math.max(0, Math.min(n - 1, Math.round(((px - padL) / pw) * (n - 1))));
+      hover.classList.remove('hidden');
+      $('dauLast').classList.add('hidden');
+      cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i));
+      dotCur.setAttribute('cx', x(i)); dotCur.setAttribute('cy', y(d.cur[i]));
+      dotPrev.setAttribute('cx', x(i)); dotPrev.setAttribute('cy', y(d.prev[i]));
+      tip.innerHTML = `<b>${fmt(d.cur[i])}</b> on ${escape(d.dates[i].toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))}<br>
+        <span>${fmt(d.prev[i])} on ${escape(dayLabel(d.prevDates[i]))}, the period before</span>`;
+      tip.classList.remove('hidden');
+      const tw = tip.offsetWidth;
+      tip.style.left = `${x(i) + 12 + tw > W ? Math.max(0, x(i) - 12 - tw) : x(i) + 12}px`;
+    };
+    svg.onpointerleave = () => { hover.classList.add('hidden'); tip.classList.add('hidden'); $('dauLast').classList.remove('hidden'); };
+  }
+
+  $('list').addEventListener('click', (ev) => {
+    if (tab !== 'insights') return;
+    const r = ev.target.closest('#insRange button');
+    if (r) { ins.days = Number(r.dataset.days); ins.error = null; render(); return; }
+    const b = ev.target.closest('button[data-ins]');
+    if (!b) return;
+    if (b.dataset.ins === 'connect') connectGa();
+    if (b.dataset.ins === 'refresh') { delete ins.cache[ins.days]; ins.error = null; render(); }
   });
 </script>
 </body>

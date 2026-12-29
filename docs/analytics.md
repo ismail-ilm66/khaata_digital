@@ -187,6 +187,63 @@ ads targeting later:
 BigQuery → daily export. It keeps raw events beyond GA's limits and lets
 you answer anything later with SQL. Turn it on now so history builds up.
 
+## Admin Insights (setup)
+
+The admin's **Insights** tab (`admin/index.html`, DECISIONS #220) reads
+GA4 straight from the browser, with the admin's own Google account and a
+read-only token. Nothing runs on a server. To make it work, once:
+
+**1. Turn on the Google Analytics Data API.** Google Cloud console,
+project **kharcha-app-82fd3** (the Firebase project; its OAuth client is
+the one asking): APIs & Services → Library → "Google Analytics Data API"
+→ Enable. Until then the tab says the API is off and links here:
+<https://console.cloud.google.com/apis/library/analyticsdata.googleapis.com?project=kharcha-app-82fd3>.
+
+**2. Give the admin's Google account access to the property.** Google
+Analytics → Admin → Property access management (property 565954246) →
+add the account that signs in to the admin, role **Viewer**. Without it
+the tab says the account can't read the property.
+
+**3. The "unverified app" warning.** Connect Google Analytics asks Google
+for `https://www.googleapis.com/auth/analytics.readonly`, a sensitive
+scope, and the Firebase OAuth app isn't verified for it. The first time,
+each admin account sees "Google hasn't verified this app": choose
+Advanced → Go to kharcha-app-82fd3.firebaseapp.com, then allow "See and
+download your Google Analytics data" (leave it ticked; without it the tab
+says access wasn't given). Verification isn't needed for a few admin
+accounts. If the OAuth consent screen (Google Auth Platform → Audience)
+is in **Testing**, add each admin account as a test user.
+
+The token lasts about an hour and is kept in the browser tab's session
+only; after that the tab offers Reconnect. Signing out forgets it.
+
+**4. Custom dimensions it uses.** `via` (on `entry_added`, for How entries
+are added) and `format` (on `import`, for Imports), both Event scope.
+They're not on the missing list above, so they should be among the 20
+registered on 25 December. If either isn't, its panel says so and names
+the parameter to register; numbers start from the day it's registered.
+
+**5. Crashes.** Crash-free users and crash-affected users come from
+Crashlytics' events in GA4, which Firebase sends when Analytics is on.
+A list of crashes by issue needs the **Crashlytics → BigQuery** link
+(optional): Firebase console → Project settings → Integrations → BigQuery
+→ Link, and tick Crashlytics. The tab doesn't read BigQuery yet; it links
+to the Crashlytics page instead.
+
+**What each panel asks GA4.** Every range is whole days ending yesterday,
+against the same number of days before. Each range costs two
+`batchRunReports` calls (eight reports), kept for 15 minutes.
+
+| Panel | Metrics | Dimensions / filter |
+|---|---|---|
+| Active users, New installs, Crash-free users | `activeUsers`, `newUsers`, `crashFreeUsersRate`, `crashAffectedUsers` | two date ranges |
+| Daily active users | `activeUsers` | `nthDay`, `date`, two date ranges |
+| Versions in use | `activeUsers` | `appVersion`, last 7 days |
+| How entries are added | `eventCount`; `screenPageViews` | `customEvent:via`, eventName = `entry_added`; `unifiedScreenName` = `sheet/calculator` |
+| Imports | `eventCount` | `customEvent:format`, eventName = `import` (problems: Firestore `importIssues`) |
+| Crashes | `activeUsers`, `crashAffectedUsers`, `crashFreeUsersRate` | `appVersion` |
+| "GA4 data up to" | `eventCount` | latest `dateHour` |
+
 ## Reading it: recipes
 
 **Which screens get used, and for how long.** Reports → Engagement → Pages
