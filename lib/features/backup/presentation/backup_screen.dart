@@ -12,6 +12,7 @@ import '../../../core/app_refresh.dart';
 import '../../../core/telemetry/telemetry.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/files/file_gateway.dart';
+import '../../../core/files/pick_file.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/context_x.dart';
@@ -89,7 +90,7 @@ class _BackupViewState extends State<_BackupView> {
       context.push(Routes.restore, extra: file);
 
   Future<void> _restoreFromFile() async {
-    final file = await getIt<FileGateway>().pick();
+    final file = await pickFile(context);
     if (file != null && mounted) _openRestore(file);
   }
 

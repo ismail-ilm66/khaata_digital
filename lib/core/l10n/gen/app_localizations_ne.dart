@@ -3109,4 +3109,8 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get currencyAll => 'सबै मुद्राहरू';
+
+  @override
+  String get fileNotOpened =>
+      'यो फाइल खुल्न सकेन। यो Google Drive वा अर्को एपमा छ भने पहिले फोनमा डाउनलोड गर्नुहोस्, अनि फेरि छान्नुहोस्।';
 }

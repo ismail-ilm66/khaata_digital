@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/telemetry/telemetry.dart';
 import '../../../core/di/injection.dart';
-import '../../../core/files/file_gateway.dart';
+import '../../../core/files/pick_file.dart';
 import '../../../core/l10n/gen/app_localizations.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_tokens.dart';
@@ -61,7 +61,7 @@ class _ImportView extends StatelessWidget {
   Future<void> _pick(BuildContext context) async {
     final bloc = context.read<ImportBloc>();
     final noDateTag = context.l10n.tagDateMissing;
-    final file = await getIt<FileGateway>().pick();
+    final file = await pickFile(context);
     if (file != null) bloc.add(ImportFileChosen(file, noDateTag: noDateTag));
   }
 

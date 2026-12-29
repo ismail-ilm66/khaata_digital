@@ -170,6 +170,32 @@ void main() {
     expect(find.text("This isn't a Kharcha backup file."), findsOneWidget);
   });
 
+  testWidgets('a file the picker can\'t open says what to do, on Restore '
+      'and Import, instead of crashing (#224)', (t) async {
+    const note =
+        "Couldn't open that file. If it's in Google Drive or another app, "
+        'download it to your phone first, then choose it again.';
+    await start(t);
+    await openMore(t, 'backupTile');
+    files.pickError = const FileNotOpened('unknown_path');
+    await reveal(t, find.byKey(const Key('restoreFromFile')));
+    await t.tap(find.byKey(const Key('restoreFromFile')));
+    await t.pumpAndSettle();
+    expect(find.text(note), findsOneWidget);
+    expect(find.byKey(const Key('restoreConfirm')), findsNothing);
+    ScaffoldMessenger.of(
+      t.element(find.byKey(const Key('restoreFromFile'))),
+    ).removeCurrentSnackBar();
+    await t.pumpAndSettle();
+
+    await revealAndTap(t, find.byKey(const Key('importTile')));
+    await t.tap(find.byKey(const Key('importChoose')));
+    await t.pumpAndSettle();
+    expect(find.text(note), findsOneWidget);
+    expect(find.byType(ImportScreen), findsOneWidget);
+    files.pickError = null;
+  });
+
   testWidgets('Hysab Kytab import: preview, roles, report', (t) async {
     await start(t);
     await openMore(t, 'backupTile');

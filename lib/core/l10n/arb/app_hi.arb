@@ -860,5 +860,6 @@
   "calculator": "कैलकुलेटर",
   "calculatorUse": "{amount} इस्तेमाल करें",
   "currencyCommon": "आम",
-  "currencyAll": "सभी मुद्राएँ"
+  "currencyAll": "सभी मुद्राएँ",
+  "fileNotOpened": "यह फ़ाइल नहीं खुल सकी। अगर यह Google Drive या किसी दूसरे ऐप में है, तो पहले इसे फ़ोन में डाउनलोड करें, फिर दोबारा चुनें।"
 }

@@ -115,6 +115,7 @@ mean "did it in the app".
 | `setting_changed` | `setting` (storage key, e.g. `theme`, `locale`, `currency_code`), `value` | Which settings people change, to what |
 | `import` | `format` (hysabKytab, mapped…), `size` (entries imported, as a bucket) | Migration from Hysab Kytab |
 | `backup` / `restore` / `data_erased` | `to`, `encrypted` | Backup habits |
+| `file_not_opened` | `code` (the picker's error, e.g. unknown_path; `read`) | A picked file couldn't be read on Import or Restore (#224) |
 | `reminder_opened` | `kind` (… `warranty`), `nudge` | Do reminders bring people back |
 | `notification_permission` | `granted`, `where` | Permission rate |
 | `rating_prompt`, `update_prompt` | `choice` | Prompt responses |

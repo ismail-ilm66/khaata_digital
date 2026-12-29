@@ -3112,4 +3112,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currencyAll => 'All currencies';
+
+  @override
+  String get fileNotOpened =>
+      'Couldn\'t open that file. If it\'s in Google Drive or another app, download it to your phone first, then choose it again.';
 }

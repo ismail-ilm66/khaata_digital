@@ -5269,6 +5269,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All currencies'**
   String get currencyAll;
+
+  /// Shown when the picked file can't be read (a cloud file not downloaded yet, etc.) on Import or Restore (#224).
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open that file. If it\'s in Google Drive or another app, download it to your phone first, then choose it again.'**
+  String get fileNotOpened;
 }
 
 class _AppLocalizationsDelegate

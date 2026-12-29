@@ -3112,4 +3112,8 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get currencyAll => 'সব মুদ্রা';
+
+  @override
+  String get fileNotOpened =>
+      'ফাইলটি খোলা গেল না। এটি Google Drive বা অন্য কোনো অ্যাপে থাকলে আগে ফোনে ডাউনলোড করুন, তারপর আবার বেছে নিন।';
 }

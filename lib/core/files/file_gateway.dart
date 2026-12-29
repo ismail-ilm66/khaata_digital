@@ -11,12 +11,26 @@ import '../lifecycle/system_screens.dart';
 /// A file the user picked: its name and contents.
 typedef PickedFile = ({String name, List<int> bytes});
 
+/// The picked file couldn't be read: Android's picker says `unknown_path`
+/// when it can't copy it in (a Google Drive file not on the phone yet, an
+/// app that won't hand it over, a full phone) (Crashlytics, 1.1.2, #224).
+class FileNotOpened implements Exception {
+  const FileNotOpened(this.code);
+
+  /// The picker's error code, or `read` when reading it failed.
+  final String code;
+
+  @override
+  String toString() => 'FileNotOpened($code)';
+}
+
 /// The system "open" and "save" dialogs (Storage Access Framework on
 /// Android, the Files app on iOS). Files saved here belong to the user and
 /// survive uninstalling Kharcha. Also the share sheet, for a file made
 /// on the spot.
 abstract interface class FileGateway {
-  /// Null when cancelled.
+  /// Null when cancelled; throws [FileNotOpened] when the chosen file
+  /// can't be read. Screens pick through `pickFile`, which says so.
   Future<PickedFile?> pick();
 
   /// False when cancelled.
@@ -63,10 +77,17 @@ class SystemFileGateway implements FileGateway {
   Future<PickedFile?> pick() => _once(() async {
     // Any type: Android can't filter by Kharcha's own extension, and
     // every reader checks the contents anyway.
-    final f = await FilePicker.pickFile();
-    if (f == null) return null;
-    final bytes = await f.xFile.readAsBytes();
-    return (name: f.name, bytes: bytes);
+    try {
+      final f = await FilePicker.pickFile();
+      if (f == null) return null;
+      final bytes = await f.xFile.readAsBytes();
+      return (name: f.name, bytes: bytes);
+    } on PlatformException catch (e) {
+      if (e.code == 'already_active') rethrow; // handled by [_once]
+      throw FileNotOpened(e.code);
+    } on FileSystemException {
+      throw const FileNotOpened('read');
+    }
   }, null);
 
   @override

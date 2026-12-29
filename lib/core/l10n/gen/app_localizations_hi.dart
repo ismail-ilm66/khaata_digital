@@ -3112,4 +3112,8 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get currencyAll => 'सभी मुद्राएँ';
+
+  @override
+  String get fileNotOpened =>
+      'यह फ़ाइल नहीं खुल सकी। अगर यह Google Drive या किसी दूसरे ऐप में है, तो पहले इसे फ़ोन में डाउनलोड करें, फिर दोबारा चुनें।';
 }

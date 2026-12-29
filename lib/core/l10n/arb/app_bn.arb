@@ -860,5 +860,6 @@
   "calculator": "ক্যালকুলেটর",
   "calculatorUse": "{amount} ব্যবহার করুন",
   "currencyCommon": "সাধারণ",
-  "currencyAll": "সব মুদ্রা"
+  "currencyAll": "সব মুদ্রা",
+  "fileNotOpened": "ফাইলটি খোলা গেল না। এটি Google Drive বা অন্য কোনো অ্যাপে থাকলে আগে ফোনে ডাউনলোড করুন, তারপর আবার বেছে নিন।"
 }

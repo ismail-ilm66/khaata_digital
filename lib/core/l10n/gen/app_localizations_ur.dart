@@ -3104,4 +3104,8 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get currencyAll => 'تمام کرنسیاں';
+
+  @override
+  String get fileNotOpened =>
+      'یہ فائل نہیں کھل سکی۔ اگر یہ Google Drive یا کسی اور ایپ میں ہے تو پہلے اسے فون میں ڈاؤن لوڈ کریں، پھر دوبارہ منتخب کریں۔';
 }
