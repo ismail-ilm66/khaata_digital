@@ -2026,5 +2026,18 @@
   "compactListsHint": "Smaller rows, so more entries fit on screen",
   "@compactListsHint": {
     "description": "Under compactLists."
+  },
+  "calculator": "Calculator",
+  "@calculator": {
+    "description": "Button beside the amount on Add/Edit entry (#219), and the title of the calculator sheet it opens."
+  },
+  "calculatorUse": "Use {amount}",
+  "@calculatorUse": {
+    "description": "Main button of the calculator sheet: puts the answer into the amount. amount is formatted, e.g. \"Rs 1,550\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
   }
 }

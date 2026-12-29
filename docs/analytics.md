@@ -49,7 +49,8 @@ in them isn't credited to the page underneath:
 - screen name `sheet/<name>`, class `Sheet: <Name>`;
 - the sheets: `add_account`, `to_pay_form`, `share_statement`, `export`,
   `feedback`, `rating_prompt`, `update_offer`, `biometric_offer`,
-  `split_bill`, `repeat`, `write_off`, `expense_warranty`, `warranty_form`;
+  `split_bill`, `repeat`, `write_off`, `expense_warranty`, `warranty_form`,
+  `calculator`;
 - when a sheet closes, the page is reported again.
 
 | Screen class | Route |

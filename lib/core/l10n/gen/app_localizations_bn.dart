@@ -3098,4 +3098,12 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get compactListsHint =>
       'ছোট সারি, যাতে স্ক্রিনে বেশি এন্ট্রি দেখা যায়';
+
+  @override
+  String get calculator => 'ক্যালকুলেটর';
+
+  @override
+  String calculatorUse(String amount) {
+    return '$amount ব্যবহার করুন';
+  }
 }

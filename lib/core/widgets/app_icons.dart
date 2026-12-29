@@ -100,6 +100,13 @@ abstract final class AppIcons {
   static const IconData edit = PhosphorIconsRegular.pencilSimple;
   static const IconData delete = PhosphorIconsRegular.trash;
   static const IconData duplicate = PhosphorIconsRegular.copy;
+  static const IconData calculator = PhosphorIconsRegular.calculator;
+  static const IconData calcPlus = PhosphorIconsBold.plus;
+  static const IconData calcMinus = PhosphorIconsBold.minus;
+  static const IconData calcTimes = PhosphorIconsBold.x;
+  static const IconData calcDivide = PhosphorIconsBold.divide;
+  static const IconData calcEquals = PhosphorIconsBold.equals;
+  static const IconData calcPercent = PhosphorIconsBold.percent;
   static const IconData compactLists = PhosphorIconsFill.rows;
   static const IconData archive = PhosphorIconsRegular.archive;
   static const IconData restore = PhosphorIconsRegular.arrowCounterClockwise;

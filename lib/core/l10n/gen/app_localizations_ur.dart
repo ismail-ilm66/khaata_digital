@@ -3090,4 +3090,12 @@ class AppLocalizationsUr extends AppLocalizations {
   @override
   String get compactListsHint =>
       'چھوٹی قطاریں، تاکہ اسکرین پر زیادہ اندراجات آئیں';
+
+  @override
+  String get calculator => 'کیلکولیٹر';
+
+  @override
+  String calculatorUse(String amount) {
+    return '$amount استعمال کریں';
+  }
 }

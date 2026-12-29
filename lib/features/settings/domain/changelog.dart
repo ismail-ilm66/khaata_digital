@@ -6,6 +6,7 @@ const List<({String version, String date, List<String> notes})> changelog = [
     version: '1.1.2',
     date: '2026-12',
     notes: [
+      'A calculator while adding: tap the calculator beside the amount to add up a bill (1,200 + 350), take a percentage off, or split a total, then Use puts the answer in the amount.',
       'Duplicate an entry: tap Duplicate on any entry to add it again with a new date, or hold an entry in a list and tap Add again today, for the same lunch, fare or bill in one tap.',
       'Filter Transactions by a tag, category or account and see what it adds up to, right above the list.',
       'Compact lists: turn it on in More → Settings to fit more entries on the screen.',

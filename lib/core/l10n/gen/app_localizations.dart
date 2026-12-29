@@ -5245,6 +5245,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Smaller rows, so more entries fit on screen'**
   String get compactListsHint;
+
+  /// Button beside the amount on Add/Edit entry (#219), and the title of the calculator sheet it opens.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculator'**
+  String get calculator;
+
+  /// Main button of the calculator sheet: puts the answer into the amount. amount is formatted, e.g. "Rs 1,550".
+  ///
+  /// In en, this message translates to:
+  /// **'Use {amount}'**
+  String calculatorUse(String amount);
 }
 
 class _AppLocalizationsDelegate

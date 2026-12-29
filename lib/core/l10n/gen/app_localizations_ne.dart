@@ -3095,4 +3095,12 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get compactListsHint =>
       'साना पङ्क्ति, ताकि स्क्रिनमा धेरै इन्ट्री देखियोस्';
+
+  @override
+  String get calculator => 'क्याल्कुलेटर';
+
+  @override
+  String calculatorUse(String amount) {
+    return '$amount प्रयोग गर्नुहोस्';
+  }
 }

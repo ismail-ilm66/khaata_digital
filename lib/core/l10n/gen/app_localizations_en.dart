@@ -3098,4 +3098,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get compactListsHint => 'Smaller rows, so more entries fit on screen';
+
+  @override
+  String get calculator => 'Calculator';
+
+  @override
+  String calculatorUse(String amount) {
+    return 'Use $amount';
+  }
 }

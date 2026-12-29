@@ -23,6 +23,7 @@ import '../../../../core/widgets/app_icons.dart';
 import '../../../../core/widgets/app_sheet.dart';
 import '../../../../core/widgets/feedback.dart';
 import '../../../../core/widgets/hero_amount_field.dart';
+import '../../../../core/widgets/calculator_sheet.dart';
 import '../../../../core/widgets/pill_button.dart';
 import '../../../../core/widgets/pressable.dart';
 import '../../../../core/widgets/segmented_picker.dart';
@@ -467,17 +468,65 @@ class _AmountHero extends StatelessWidget {
       ),
       child: Column(
         children: [
-          HeroAmountField(
-            fieldKey: const Key('amountField'),
-            value: state.amount.text,
-            currency: state.currency,
-            fontSize: typing ? 46 : 56,
-            autofocus: !state.isEditing && state.amount.isEmpty,
-            onChanged: (text) => bloc.add(AmountTyped(text)),
+          Row(
+            children: [
+              // Balances the calculator button, so the amount stays centred.
+              const SizedBox(width: _CalculatorButton.size),
+              Expanded(
+                child: HeroAmountField(
+                  fieldKey: const Key('amountField'),
+                  value: state.amount.text,
+                  currency: state.currency,
+                  fontSize: typing ? 46 : 56,
+                  autofocus: !state.isEditing && state.amount.isEmpty,
+                  onChanged: (text) => bloc.add(AmountTyped(text)),
+                ),
+              ),
+              const _CalculatorButton(),
+            ],
           ),
           if (state.crossCurrency) _ReceivesField(state: state),
           _ProblemText(state.problem),
         ],
+      ),
+    );
+  }
+}
+
+/// Opens the calculator on the amount; its answer becomes the amount
+/// (#219).
+class _CalculatorButton extends StatelessWidget {
+  const _CalculatorButton();
+
+  static const double size = 44;
+
+  Future<void> _open(BuildContext context) async {
+    final bloc = context.read<TransactionFormBloc>();
+    FocusScope.of(context).unfocus();
+    // The latest typed amount, even before this button rebuilt.
+    final now = bloc.state;
+    final answer = await showCalculator(
+      context,
+      currency: now.currency,
+      amount: now.amount.text,
+    );
+    if (answer != null) bloc.add(AmountTyped(answer));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return SizedBox.square(
+      dimension: size,
+      child: IconButton(
+        key: const Key('calculatorButton'),
+        tooltip: context.l10n.calculator,
+        onPressed: () => _open(context),
+        style: IconButton.styleFrom(
+          backgroundColor: c.surface,
+          foregroundColor: c.brand,
+        ),
+        icon: const Icon(AppIcons.calculator, size: 22),
       ),
     );
   }
