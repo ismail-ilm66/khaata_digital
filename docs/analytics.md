@@ -189,7 +189,7 @@ you answer anything later with SQL. Turn it on now so history builds up.
 
 ## Admin Insights (setup)
 
-The admin's **Insights** tab (`admin/index.html`, DECISIONS #220) reads
+The admin's **Insights** page (`admin-web/`, DECISIONS #220 and #222) reads
 GA4 straight from the browser, with the admin's own Google account and a
 read-only token. Nothing runs on a server. To make it work, once:
 
@@ -237,7 +237,7 @@ against the same number of days before. Each range costs two
 | Panel | Metrics | Dimensions / filter |
 |---|---|---|
 | Active users, New installs, Crash-free users | `activeUsers`, `newUsers`, `crashFreeUsersRate`, `crashAffectedUsers` | two date ranges |
-| Daily active users | `activeUsers` | `nthDay`, `date`, two date ranges |
+| Daily active users (and the KPI sparklines) | `activeUsers`, `newUsers` | `nthDay`, `date`, two date ranges |
 | Versions in use | `activeUsers` | `appVersion`, last 7 days |
 | How entries are added | `eventCount`; `screenPageViews` | `customEvent:via`, eventName = `entry_added`; `unifiedScreenName` = `sheet/calculator` |
 | Imports | `eventCount` | `customEvent:format`, eventName = `import` (problems: Firestore `importIssues`) |
