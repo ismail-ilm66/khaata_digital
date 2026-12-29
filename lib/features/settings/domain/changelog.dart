@@ -10,6 +10,8 @@ const List<({String version, String date, List<String> notes})> changelog = [
       'Banks and wallets for 11 more countries: Uganda, Kenya, Tanzania, Nigeria, Egypt, Jordan, Afghanistan, Sri Lanka, the Philippines, Singapore and New Zealand.',
       'Import: Hysab Kytab\'s account-data export now reads every row, including dates written like 12 Dec 2024.',
       'A file that can\'t be opened (say, one still in Google Drive) now says what to do instead of closing the app.',
+      'Entries show the category, the account and your note on lines of their own, so a long note no longer pushes the account out of sight. Compact lists keep two lines.',
+      'A deep green Home card: choose it in More → Settings → Home card, with money in and out side by side and the budget as a bar.',
     ],
   ),
   (

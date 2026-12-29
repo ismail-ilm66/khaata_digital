@@ -3092,6 +3092,15 @@ class AppLocalizationsUr extends AppLocalizations {
       'چھوٹی قطاریں، تاکہ اسکرین پر زیادہ اندراجات آئیں';
 
   @override
+  String get homeCard => 'ہوم کارڈ';
+
+  @override
+  String get homeCardGreen => 'سبز';
+
+  @override
+  String get homeCardDeep => 'گہرا سبز';
+
+  @override
   String get calculator => 'کیلکولیٹر';
 
   @override

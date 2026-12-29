@@ -384,6 +384,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i795.CompactListsCubit>(
       () => _i795.CompactListsCubit(gh<_i109.SettingsRepository>()),
     );
+    gh.lazySingleton<_i795.HomeCardStyleCubit>(
+      () => _i795.HomeCardStyleCubit(gh<_i109.SettingsRepository>()),
+    );
     gh.lazySingleton<_i795.CategoriesByUseCubit>(
       () => _i795.CategoriesByUseCubit(gh<_i109.SettingsRepository>()),
     );
@@ -523,6 +526,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i795.HomeAccountsGridCubit>(),
         gh<_i795.HomeLayoutCubit>(),
         gh<_i795.CompactListsCubit>(),
+        gh<_i795.HomeCardStyleCubit>(),
         gh<_i295.RecurringRepository>(),
         gh<_i295.ReminderScheduler>(),
       ),

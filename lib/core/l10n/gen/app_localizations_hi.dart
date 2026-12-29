@@ -3100,6 +3100,15 @@ class AppLocalizationsHi extends AppLocalizations {
       'छोटी पंक्तियाँ, ताकि स्क्रीन पर ज़्यादा एंट्री दिखें';
 
   @override
+  String get homeCard => 'होम कार्ड';
+
+  @override
+  String get homeCardGreen => 'हरा';
+
+  @override
+  String get homeCardDeep => 'गहरा हरा';
+
+  @override
   String get calculator => 'कैलकुलेटर';
 
   @override

@@ -6,6 +6,7 @@ import '../../../../core/dates/budget_cycle.dart';
 import '../../../../core/feedback/haptics.dart';
 import '../../../../core/money/currency.dart';
 import '../../../../core/region/country.dart';
+import '../../../home/domain/home_card_style.dart';
 import '../../../home/domain/home_layout.dart';
 import '../../domain/setting_key.dart';
 import '../../domain/settings_repository.dart';
@@ -159,6 +160,19 @@ class CompactListsCubit extends SettingCubit<bool> {
 
   @override
   String encode(bool value) => '$value';
+}
+
+/// Home's summary card: today's green or the deep green (#226).
+@lazySingleton
+class HomeCardStyleCubit extends SettingCubit<HomeCardStyle> {
+  HomeCardStyleCubit(SettingsRepository r)
+    : super(r, SettingKey.homeCardStyle, HomeCardStyle.green);
+
+  @override
+  HomeCardStyle decode(String stored) => HomeCardStyle.decode(stored);
+
+  @override
+  String encode(HomeCardStyle value) => value.name;
 }
 
 /// Accounts on Home and the Accounts screen: most-used first, or the

@@ -88,6 +88,10 @@ enum SettingKey {
   /// Smaller entry rows, so more fit on screen (#216). Off by default.
   compactLists('false'),
 
+  /// Home's summary card: today's green, or the deep green with In and
+  /// Out in columns (#226). See `HomeCardStyle`.
+  homeCardStyle('green'),
+
   /// The Arrange Home spotlight has been shown, or the first-run tour
   /// (which has that step) was (DECISIONS #204).
   arrangeIntroDone('false'),
@@ -149,6 +153,7 @@ enum SettingKey {
     homeAccountsGrid => 'home_accounts_grid',
     homeLayout => 'home_layout',
     compactLists => 'compact_lists',
+    homeCardStyle => 'home_card_style',
     // Renamed from arrange_intro_done: a 1.1.1 test build marked it
     // without showing anything.
     arrangeIntroDone => 'arrange_intro_shown',

@@ -44,9 +44,12 @@ String entryTitle(BuildContext context, EntryView view) {
   return _noteLeads(view) ? e.note : context.categoryName(view.category);
 }
 
-/// One transaction in a list: badge, what it was (the note when there is
-/// one), category and account, and amount. [showDate] puts the day first
-/// in the subtitle, for lists without day headings (sorted by amount).
+/// One transaction in a list: badge, what it was, and amount. Three lines
+/// (#226): the category (or person, or From → To), then the account, then
+/// the note, each with room of its own. Compact lists keep two: the note
+/// leads, with category and account under it. [showDate] puts the day
+/// first on the second line, for lists without day headings (sorted by
+/// amount).
 class EntryTile extends StatelessWidget {
   const EntryTile(
     this.view, {
@@ -75,8 +78,14 @@ class EntryTile extends StatelessWidget {
     // Settings → Compact lists (#216): a smaller badge, less padding.
     final compact = context.watch<CompactListsCubit>().state;
     final badge = compact ? 32.0 : 40.0;
-    final noteLeads = _noteLeads(view);
-    final title = entryTitle(context, view);
+    // The note on a line of its own, under the account (#226).
+    final noteLine = !compact && e.note.isNotEmpty;
+    final noteLeads = !noteLine && _noteLeads(view);
+    final title = noteLine
+        ? transfer || udhaar
+              ? entryTitle(context, view)
+              : context.categoryName(view.category)
+        : entryTitle(context, view);
     final subtitle = [
       if (showDate) context.dayLabel(e.occurredAt.toLocal()),
       if (view.pairedWith case final other?)
@@ -89,7 +98,7 @@ class EntryTile extends StatelessWidget {
             : context.l10n.iGave,
       if (noteLeads)
         context.categoryName(view.category)
-      else if (e.note.isNotEmpty)
+      else if (e.note.isNotEmpty && !noteLine)
         e.note,
       if (view.isSplitPart)
         context.l10n.splitPart(view.splitIndex, view.splitCount),
@@ -106,6 +115,10 @@ class EntryTile extends StatelessWidget {
           vertical: compact ? AppSpacing.xs + 2 : AppSpacing.m,
         ),
         child: Row(
+          // Three lines: the amount sits level with the first.
+          crossAxisAlignment: noteLine
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
           children: [
             transfer
                 ? TintedBadge(icon: AppIcons.transfer, size: badge)
@@ -150,6 +163,16 @@ class EntryTile extends StatelessWidget {
                           ),
                         ),
                       ],
+                    ),
+                  if (noteLine)
+                    Text(
+                      e.note,
+                      key: const Key('entryNote'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.text.bodySmall!.copyWith(
+                        color: c.inkMuted.withValues(alpha: 0.8),
+                      ),
                     ),
                 ],
               ),

@@ -3100,6 +3100,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get compactListsHint => 'Smaller rows, so more entries fit on screen';
 
   @override
+  String get homeCard => 'Home card';
+
+  @override
+  String get homeCardGreen => 'Green';
+
+  @override
+  String get homeCardDeep => 'Deep green';
+
+  @override
   String get calculator => 'Calculator';
 
   @override

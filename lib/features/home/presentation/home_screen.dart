@@ -27,6 +27,7 @@ import '../../accounts/presentation/account_badge.dart';
 import '../../accounts/presentation/accounts_screen.dart';
 import '../../accounts/presentation/ordered_accounts.dart';
 import '../../budgets/presentation/budget_bar.dart';
+import '../domain/home_card_style.dart';
 import '../../onboarding/presentation/home_tour.dart';
 import '../../security/presentation/reveal_balances.dart';
 import '../../settings/presentation/cubit/preference_cubits.dart';
@@ -696,41 +697,77 @@ class _SummaryCard extends StatelessWidget {
         if (e.key != currency) e.value,
     ];
 
+    // Settings → Home card (#226): the deep green puts In and Out in
+    // columns and the budget under a divider, as a bar instead of a ring.
+    final deep =
+        context.watch<HomeCardStyleCubit>().state == HomeCardStyle.deep;
+
     return HeroCard(
+      deep: deep,
       // Read colours and text styles under the card (white on the green).
       child: Builder(
         builder: (context) {
           final c = context.colors;
           final muted = context.text.bodySmall!.copyWith(color: c.inkMuted);
           // "In Rs 185,000": a label and its amount, opening the month's
-          // entries of that kind (#206).
+          // entries of that kind (#206). Deep: an arrow and the label over
+          // the amount, filling its column.
           Widget flow(
             Key key,
             String label,
             Widget amount,
-            VoidCallback onTap,
-          ) => _Figure(
+            VoidCallback onTap, {
+            bool incoming = true,
+          }) => _Figure(
             key: key,
             onTap: onTap,
             // On its own line the amount still shrinks to fit a narrow
             // phone at large text.
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  label,
-                  style: context.text.bodyMedium!.copyWith(color: c.inkMuted),
-                ),
-                const SizedBox(width: AppSpacing.s),
-                Flexible(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: amount,
+            child: deep
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          _FlowChip(incoming: incoming),
+                          const SizedBox(width: AppSpacing.s),
+                          Flexible(
+                            child: Text(
+                              label,
+                              style: context.text.bodyMedium!.copyWith(
+                                color: c.inkMuted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: amount,
+                      ),
+                    ],
+                  )
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        label,
+                        style: context.text.bodyMedium!.copyWith(
+                          color: c.inkMuted,
+                        ),
+                      ),
+                      const SizedBox(width: AppSpacing.s),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: amount,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            ),
           );
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -789,7 +826,7 @@ class _SummaryCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (overall != null) ...[
+                  if (overall != null && !deep) ...[
                     const SizedBox(width: AppSpacing.m),
                     _Figure(
                       key: const Key('homeBudgets'),
@@ -799,11 +836,12 @@ class _SummaryCard extends StatelessWidget {
                   ],
                 ],
               ),
-              const SizedBox(height: AppSpacing.s),
+              SizedBox(height: deep ? AppSpacing.l : AppSpacing.s),
               // Loans are left out, as everywhere money in or out is
-              // counted. A long pair wraps rather than cutting off.
-              Wrap(
-                spacing: AppSpacing.l,
+              // counted. A long pair wraps rather than cutting off; deep
+              // gives each its own column.
+              _FlowPair(
+                columns: deep,
                 children: [
                   flow(
                     const Key('statIncome'),
@@ -826,27 +864,42 @@ class _SummaryCard extends StatelessWidget {
                       style: context.text.titleMedium,
                     ),
                     () => _show(context, l.spent, {TransactionType.expense}),
+                    incoming: false,
                   ),
                 ],
               ),
+              if (deep) ...[
+                const SizedBox(height: AppSpacing.l),
+                Divider(height: 1, thickness: 1, color: c.line),
+                const SizedBox(height: AppSpacing.m),
+              ],
               if (overall != null)
                 _Figure(
                   key: const Key('homeBudgetLine'),
                   onTap: () => context.push(Routes.budgets),
                   // Side by side when they fit; with large text the budget
                   // goes to its own line rather than shrinking either.
-                  child: Wrap(
-                    alignment: WrapAlignment.spaceBetween,
-                    spacing: AppSpacing.s,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        _leftLabel(context, overall),
-                        style: context.text.bodySmall!.copyWith(
-                          color: c.ink,
-                          fontWeight: FontWeight.w600,
-                        ),
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: AppSpacing.s,
+                        children: [
+                          Text(
+                            _leftLabel(context, overall),
+                            style: context.text.bodySmall!.copyWith(
+                              color: c.ink,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(l.budgetOf(_money(overall.limit)), style: muted),
+                        ],
                       ),
-                      Text(l.budgetOf(_money(overall.limit)), style: muted),
+                      if (deep) ...[
+                        const SizedBox(height: AppSpacing.s),
+                        BudgetBar(overall, height: 5),
+                      ],
                     ],
                   ),
                 )
@@ -863,9 +916,20 @@ class _SummaryCard extends StatelessWidget {
                     _Figure(
                       key: const Key('homeSetBudget'),
                       onTap: () => context.push(Routes.budgets),
-                      child: Text(
-                        budgets.isEmpty ? l.setBudget : l.budgets,
-                        style: context.text.labelLarge!.copyWith(color: c.ink),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            budgets.isEmpty ? l.setBudget : l.budgets,
+                            style: context.text.labelLarge!.copyWith(
+                              color: c.ink,
+                            ),
+                          ),
+                          if (deep) ...[
+                            const SizedBox(width: AppSpacing.xs),
+                            Icon(AppIcons.arrowRight, size: 14, color: c.ink),
+                          ],
+                        ],
                       ),
                     ),
                   ],
@@ -888,6 +952,57 @@ class _SummaryCard extends StatelessWidget {
       return state.isCurrent ? l.overThisMonth(amount) : l.budgetOver(amount);
     }
     return state.isCurrent ? l.leftThisMonth(amount) : l.budgetLeft(amount);
+  }
+}
+
+/// Money in and out on the summary card: wrapping side by side, or
+/// (deep card) two equal columns.
+class _FlowPair extends StatelessWidget {
+  const _FlowPair({required this.columns, required this.children});
+
+  final bool columns;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!columns) {
+      return Wrap(spacing: AppSpacing.l, children: children);
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < children.length; i++) ...[
+          if (i > 0) const SizedBox(width: AppSpacing.m),
+          Expanded(child: children[i]),
+        ],
+      ],
+    );
+  }
+}
+
+/// The small round arrow beside In or Out on the deep card.
+class _FlowChip extends StatelessWidget {
+  const _FlowChip({required this.incoming});
+
+  final bool incoming;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final color = incoming ? c.income : c.danger;
+    return Container(
+      width: 20,
+      height: 20,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.2),
+        shape: BoxShape.circle,
+      ),
+      child: Icon(
+        incoming ? AppIcons.arrowDownLeft : AppIcons.arrowUpRight,
+        size: 12,
+        color: color,
+      ),
+    );
   }
 }
 

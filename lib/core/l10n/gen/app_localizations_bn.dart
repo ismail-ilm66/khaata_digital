@@ -3100,6 +3100,15 @@ class AppLocalizationsBn extends AppLocalizations {
       'ছোট সারি, যাতে স্ক্রিনে বেশি এন্ট্রি দেখা যায়';
 
   @override
+  String get homeCard => 'হোম কার্ড';
+
+  @override
+  String get homeCardGreen => 'সবুজ';
+
+  @override
+  String get homeCardDeep => 'গাঢ় সবুজ';
+
+  @override
   String get calculator => 'ক্যালকুলেটর';
 
   @override

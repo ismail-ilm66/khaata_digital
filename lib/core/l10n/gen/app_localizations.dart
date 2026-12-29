@@ -5246,6 +5246,24 @@ abstract class AppLocalizations {
   /// **'Smaller rows, so more entries fit on screen'**
   String get compactListsHint;
 
+  /// Settings → Appearance (#226): how Home's summary card looks.
+  ///
+  /// In en, this message translates to:
+  /// **'Home card'**
+  String get homeCard;
+
+  /// homeCard choice: today's brand-green card (the default).
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get homeCardGreen;
+
+  /// homeCard choice: a deep green card with In and Out in columns.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep green'**
+  String get homeCardDeep;
+
   /// Button beside the amount on Add/Edit entry (#219), and the title of the calculator sheet it opens.
   ///
   /// In en, this message translates to:

@@ -178,6 +178,7 @@ class _KharchaAppState extends State<KharchaApp> {
         BlocProvider.value(value: getIt<AccountsByUseCubit>()),
         BlocProvider.value(value: getIt<CategoriesByUseCubit>()),
         BlocProvider.value(value: getIt<CompactListsCubit>()),
+        BlocProvider.value(value: getIt<HomeCardStyleCubit>()),
         BlocProvider.value(value: getIt<NetWorthLoansCubit>()),
         BlocProvider.value(value: getIt<HomeAccountsGridCubit>()),
         BlocProvider.value(value: getIt<HomeLayoutCubit>()),

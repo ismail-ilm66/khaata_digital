@@ -3097,6 +3097,15 @@ class AppLocalizationsNe extends AppLocalizations {
       'साना पङ्क्ति, ताकि स्क्रिनमा धेरै इन्ट्री देखियोस्';
 
   @override
+  String get homeCard => 'होम कार्ड';
+
+  @override
+  String get homeCardGreen => 'हरियो';
+
+  @override
+  String get homeCardDeep => 'गाढा हरियो';
+
+  @override
   String get calculator => 'क्याल्कुलेटर';
 
   @override

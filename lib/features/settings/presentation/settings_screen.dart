@@ -18,6 +18,7 @@ import '../../../core/widgets/page_scaffold.dart';
 import '../../../core/widgets/section.dart';
 import '../../../core/widgets/segmented_picker.dart';
 import '../../../core/widgets/surface_card.dart';
+import '../../home/domain/home_card_style.dart';
 import '../../reminders/presentation/daily_reminder_section.dart';
 import '../../security/presentation/lock_cubit.dart';
 import '../../security/presentation/reveal_balances.dart';
@@ -170,6 +171,28 @@ class SettingsScreen extends StatelessWidget {
                             PickerOption(ThemeMode.dark, l10n.themeDark),
                           ],
                         ),
+                      ),
+                    ),
+                    SettingTile(
+                      icon: AppIcons.home.filled,
+                      title: l10n.homeCard,
+                      control: BlocBuilder<HomeCardStyleCubit, HomeCardStyle>(
+                        builder: (context, style) =>
+                            SegmentedPicker<HomeCardStyle>(
+                              key: const Key('homeCardSelector'),
+                              value: style,
+                              onChanged: context.read<HomeCardStyleCubit>().set,
+                              options: [
+                                PickerOption(
+                                  HomeCardStyle.green,
+                                  l10n.homeCardGreen,
+                                ),
+                                PickerOption(
+                                  HomeCardStyle.deep,
+                                  l10n.homeCardDeep,
+                                ),
+                              ],
+                            ),
                       ),
                     ),
                     BlocBuilder<LocaleCubit, Locale>(

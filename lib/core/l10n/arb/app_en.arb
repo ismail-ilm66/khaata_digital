@@ -2027,6 +2027,18 @@
   "@compactListsHint": {
     "description": "Under compactLists."
   },
+  "homeCard": "Home card",
+  "@homeCard": {
+    "description": "Settings → Appearance (#226): how Home's summary card looks."
+  },
+  "homeCardGreen": "Green",
+  "@homeCardGreen": {
+    "description": "homeCard choice: today's brand-green card (the default)."
+  },
+  "homeCardDeep": "Deep green",
+  "@homeCardDeep": {
+    "description": "homeCard choice: a deep green card with In and Out in columns."
+  },
   "calculator": "Calculator",
   "@calculator": {
     "description": "Button beside the amount on Add/Edit entry (#219), and the title of the calculator sheet it opens."
