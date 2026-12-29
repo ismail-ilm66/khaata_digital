@@ -105,6 +105,12 @@ void main() {
         2,
         reason: 'IQD stored before it was known used the 2-decimal fallback',
       );
+      expect(Currency.of('UGX').decimals, 2, reason: 'the same for UGX');
+      expect(Currency.of('UGX').symbol, 'USh');
+      final ugx = const MoneyFormat().parts(
+        Money.major(50000, Currency.of('UGX')),
+      );
+      expect((ugx.symbol, ugx.number), ('USh', '50,000'));
     });
 
     test('resolves informal symbols', () {
@@ -120,6 +126,7 @@ void main() {
       expect(Currency.fromSymbol('Rs'), pkr, reason: 'Rs stays rupee of PK');
       expect(Currency.fromSymbol('د.ع')!.code, 'IQD');
       expect(Currency.fromSymbol('IQD')!.code, 'IQD');
+      expect(Currency.fromSymbol('USh')!.code, 'UGX');
       expect(Currency.fromSymbol('???'), isNull);
       expect(Currency.fromSymbol(''), isNull);
     });

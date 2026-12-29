@@ -11,6 +11,7 @@ const List<({String version, String date, List<String> notes})> changelog = [
       'Compact lists: turn it on in More → Settings to fit more entries on the screen.',
       'Fixed: going back from People, opened from Home, closed the app.',
       'Fixed: rows typed into an exported .xlsx in Excel or Google Sheets were skipped on import.',
+      'Uganda Shillings (UGX) as a currency, for your home currency or any account.',
       'Transfer: From and To are rows you can swipe, with your accounts and your people, so most transfers take one tap each. The list button at the start of each row still opens everything, with balances and Add person.',
       'Categories in your own order: More → Categories → Sort → Your order, then drag Grocery, Fuel or any category to the top. Adding an entry follows your order.',
       'Hysab Kitab imports match your balances: rows its export left without a date are kept, dated like the row above and tagged Date missing so you can find them, and transfers no longer go missing between accounts that looked like people.',

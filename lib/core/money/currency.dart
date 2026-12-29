@@ -14,7 +14,8 @@ class Currency {
   static const pkr = Currency('PKR', 'Rs', 2);
   static const usd = Currency('USD', r'$', 2);
 
-  /// Currencies Pakistani users most often hold or earn in.
+  /// Currencies Pakistani users most often hold or earn in, and others
+  /// users have asked for.
   static const List<Currency> known = [
     pkr,
     usd,
@@ -36,6 +37,9 @@ class Currency {
     Currency('IDR', 'Rp', 2),
     Currency('NPR', 'रु', 2),
     Currency('IQD', 'IQD', 2),
+    // ISO gives UGX no minor unit, but UGX stored before it was known used
+    // the 2-decimal fallback; .00 never shows (#218).
+    Currency('UGX', 'USh', 2),
   ];
 
   static final Map<String, Currency> _byCode = {
@@ -64,6 +68,8 @@ class Currency {
     'nrs': 'NPR',
     'د.ع': 'IQD',
     'dhs': 'AED',
+    'ush': 'UGX',
+    'ush.': 'UGX',
     'د.إ': 'AED',
   };
 
