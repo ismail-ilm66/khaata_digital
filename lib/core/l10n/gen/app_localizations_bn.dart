@@ -3106,4 +3106,10 @@ class AppLocalizationsBn extends AppLocalizations {
   String calculatorUse(String amount) {
     return '$amount ব্যবহার করুন';
   }
+
+  @override
+  String get currencyCommon => 'সাধারণ';
+
+  @override
+  String get currencyAll => 'সব মুদ্রা';
 }

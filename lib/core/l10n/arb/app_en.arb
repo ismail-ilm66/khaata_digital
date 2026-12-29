@@ -2039,5 +2039,13 @@
         "type": "String"
       }
     }
+  },
+  "currencyCommon": "Common",
+  "@currencyCommon": {
+    "description": "Heading over the most-used currencies at the top of the currency picker (#221)."
+  },
+  "currencyAll": "All currencies",
+  "@currencyAll": {
+    "description": "Heading over every other currency in the currency picker, A–Z by code (#221)."
   }
 }

@@ -11,6 +11,7 @@ import '../../../core/router/routes.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/context_x.dart';
 import '../../../core/widgets/app_icons.dart';
+import '../../../core/widgets/currency_picker.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/app_switch.dart';
 import '../../../core/widgets/page_scaffold.dart';
@@ -59,20 +60,10 @@ class SettingsScreen extends StatelessWidget {
                           style: context.text.titleSmall,
                         ),
                         onTap: () async {
-                          final c = await pickOne<Currency>(
+                          final c = await pickCurrency(
                             context,
                             title: l10n.homeCurrency,
                             selected: currency,
-                            items: [
-                              for (final c in Currency.known)
-                                PickItem(
-                                  value: c,
-                                  title: c.code,
-                                  subtitle: c.symbol == c.code
-                                      ? null
-                                      : c.symbol,
-                                ),
-                            ],
                           );
                           if (c != null && context.mounted) {
                             await context.read<CurrencyCubit>().set(c);

@@ -1401,6 +1401,660 @@ abstract final class AccountPresets {
     ),
   ];
 
+  /// Uganda (#221).
+  static const List<AccountPreset> _ug = [
+    AccountPreset(
+      key: 'mtnmomo',
+      name: 'MTN MoMo',
+      type: AccountType.wallet,
+      color: 0xFFFFCB05,
+      monogram: 'MTN',
+      aliases: ['MTN Mobile Money', 'MoMo'],
+    ),
+    AccountPreset(
+      key: 'airtelmoney',
+      name: 'Airtel Money',
+      type: AccountType.wallet,
+      color: 0xFFE40000,
+      monogram: 'AM',
+    ),
+    AccountPreset(
+      key: 'stanbic',
+      name: 'Stanbic Bank',
+      type: AccountType.bank,
+      color: 0xFF0033A1,
+      monogram: 'SB',
+      aliases: ['Stanbic'],
+    ),
+    AccountPreset(
+      key: 'centenary',
+      name: 'Centenary Bank',
+      type: AccountType.bank,
+      color: 0xFF1B3F8B,
+      monogram: 'CB',
+      aliases: ['Centenary', 'Cente'],
+    ),
+    AccountPreset(
+      key: 'absa',
+      name: 'Absa Bank',
+      type: AccountType.bank,
+      color: 0xFFDC0032,
+      monogram: 'absa',
+      aliases: ['Absa'],
+    ),
+    AccountPreset(
+      key: 'dfcu',
+      name: 'dfcu Bank',
+      type: AccountType.bank,
+      color: 0xFF00467F,
+      monogram: 'dfcu',
+      aliases: ['dfcu'],
+    ),
+    AccountPreset(
+      key: 'equity',
+      name: 'Equity Bank',
+      type: AccountType.bank,
+      color: 0xFFA32A29,
+      monogram: 'EB',
+    ),
+    AccountPreset(
+      key: 'scbug',
+      name: 'Standard Chartered Uganda',
+      type: AccountType.bank,
+      color: 0xFF0473EA,
+      monogram: 'SC',
+    ),
+  ];
+
+  /// Sri Lanka (#221).
+  static const List<AccountPreset> _lk = [
+    AccountPreset(
+      key: 'bankofceylon',
+      name: 'Bank of Ceylon',
+      type: AccountType.bank,
+      color: 0xFFF7B500,
+      monogram: 'BoC',
+    ),
+    AccountPreset(
+      key: 'peoplesbank',
+      name: 'People\'s Bank',
+      type: AccountType.bank,
+      color: 0xFF8B1A1A,
+      monogram: 'PB',
+    ),
+    AccountPreset(
+      key: 'combank',
+      name: 'Commercial Bank of Ceylon',
+      type: AccountType.bank,
+      color: 0xFF005BAA,
+      monogram: 'CB',
+      aliases: ['ComBank'],
+    ),
+    AccountPreset(
+      key: 'hnb',
+      name: 'Hatton National Bank',
+      type: AccountType.bank,
+      color: 0xFFFDB913,
+      monogram: 'HNB',
+      aliases: ['HNB'],
+    ),
+    AccountPreset(
+      key: 'sampath',
+      name: 'Sampath Bank',
+      type: AccountType.bank,
+      color: 0xFFF26522,
+      monogram: 'SB',
+      aliases: ['Sampath'],
+    ),
+    AccountPreset(
+      key: 'seylan',
+      name: 'Seylan Bank',
+      type: AccountType.bank,
+      color: 0xFFC8102E,
+      monogram: 'SL',
+      aliases: ['Seylan'],
+    ),
+    AccountPreset(
+      key: 'ndb',
+      name: 'NDB Bank',
+      type: AccountType.bank,
+      color: 0xFF003B71,
+      monogram: 'NDB',
+    ),
+    AccountPreset(
+      key: 'ezcash',
+      name: 'eZ Cash',
+      type: AccountType.wallet,
+      color: 0xFFE4002B,
+      monogram: 'eZ',
+    ),
+    AccountPreset(
+      key: 'frimi',
+      name: 'FriMi',
+      type: AccountType.wallet,
+      color: 0xFFE6007E,
+      monogram: 'FM',
+    ),
+  ];
+
+  /// Afghanistan (#221).
+  static const List<AccountPreset> _af = [
+    AccountPreset(
+      key: 'azizi',
+      name: 'Azizi Bank',
+      type: AccountType.bank,
+      color: 0xFF00843D,
+      monogram: 'AZ',
+    ),
+    AccountPreset(
+      key: 'aib',
+      name: 'Afghanistan International Bank',
+      type: AccountType.bank,
+      color: 0xFF003A70,
+      monogram: 'AIB',
+    ),
+    AccountPreset(
+      key: 'ghazanfar',
+      name: 'Ghazanfar Bank',
+      type: AccountType.bank,
+      color: 0xFF1B75BC,
+      monogram: 'GB',
+    ),
+    AccountPreset(
+      key: 'millie',
+      name: 'Bank-e-Millie Afghan',
+      type: AccountType.bank,
+      color: 0xFF006233,
+      monogram: 'BMA',
+      aliases: ['Millie Bank'],
+    ),
+    AccountPreset(
+      key: 'iba',
+      name: 'Islamic Bank of Afghanistan',
+      type: AccountType.bank,
+      color: 0xFF00703C,
+      monogram: 'IBA',
+    ),
+    AccountPreset(
+      key: 'mpaisa',
+      name: 'M-Paisa',
+      type: AccountType.wallet,
+      color: 0xFFE2001A,
+      monogram: 'MP',
+      aliases: ['MPaisa'],
+    ),
+    AccountPreset(
+      key: 'hesabpay',
+      name: 'HesabPay',
+      type: AccountType.wallet,
+      color: 0xFF2E3192,
+      monogram: 'HP',
+    ),
+  ];
+
+  /// Egypt (#221).
+  static const List<AccountPreset> _eg = [
+    AccountPreset(
+      key: 'nbe',
+      name: 'National Bank of Egypt',
+      type: AccountType.bank,
+      color: 0xFF005A3C,
+      monogram: 'NBE',
+      aliases: ['NBE'],
+    ),
+    AccountPreset(
+      key: 'banquemisr',
+      name: 'Banque Misr',
+      type: AccountType.bank,
+      color: 0xFF8B1E3F,
+      monogram: 'BM',
+    ),
+    AccountPreset(
+      key: 'cib',
+      name: 'CIB',
+      type: AccountType.bank,
+      color: 0xFF0060A9,
+      monogram: 'CIB',
+      aliases: ['Commercial International Bank'],
+    ),
+    AccountPreset(
+      key: 'banqueducaire',
+      name: 'Banque du Caire',
+      type: AccountType.bank,
+      color: 0xFF0072BC,
+      monogram: 'BdC',
+    ),
+    AccountPreset(
+      key: 'instapay',
+      name: 'InstaPay',
+      type: AccountType.wallet,
+      color: 0xFF4B1F6F,
+      monogram: 'IP',
+    ),
+    AccountPreset(
+      key: 'vodafonecash',
+      name: 'Vodafone Cash',
+      type: AccountType.wallet,
+      color: 0xFFE60000,
+      monogram: 'VC',
+    ),
+    AccountPreset(
+      key: 'fawry',
+      name: 'Fawry',
+      type: AccountType.wallet,
+      color: 0xFF004B8D,
+      monogram: 'FW',
+    ),
+  ];
+
+  /// Jordan (#221).
+  static const List<AccountPreset> _jo = [
+    AccountPreset(
+      key: 'arabbank',
+      name: 'Arab Bank',
+      type: AccountType.bank,
+      color: 0xFF00539B,
+      monogram: 'AB',
+    ),
+    AccountPreset(
+      key: 'housingbank',
+      name: 'Housing Bank',
+      type: AccountType.bank,
+      color: 0xFFF58220,
+      monogram: 'HB',
+      aliases: ['HBTF'],
+    ),
+    AccountPreset(
+      key: 'jib',
+      name: 'Jordan Islamic Bank',
+      type: AccountType.bank,
+      color: 0xFF00843D,
+      monogram: 'JIB',
+    ),
+    AccountPreset(
+      key: 'bankofjordan',
+      name: 'Bank of Jordan',
+      type: AccountType.bank,
+      color: 0xFF0055A5,
+      monogram: 'BoJ',
+    ),
+    AccountPreset(
+      key: 'cairoamman',
+      name: 'Cairo Amman Bank',
+      type: AccountType.bank,
+      color: 0xFF00A3E0,
+      monogram: 'CAB',
+    ),
+    AccountPreset(
+      key: 'zaincash',
+      name: 'Zain Cash',
+      type: AccountType.wallet,
+      color: 0xFF1D1D1B,
+      monogram: 'ZC',
+    ),
+    AccountPreset(
+      key: 'orangemoney',
+      name: 'Orange Money',
+      type: AccountType.wallet,
+      color: 0xFFFF7900,
+      monogram: 'OM',
+    ),
+  ];
+
+  /// Philippines (#221).
+  static const List<AccountPreset> _ph = [
+    AccountPreset(
+      key: 'gcash',
+      name: 'GCash',
+      type: AccountType.wallet,
+      color: 0xFF007DFE,
+      monogram: 'GC',
+    ),
+    AccountPreset(
+      key: 'maya',
+      name: 'Maya',
+      type: AccountType.wallet,
+      color: 0xFF00A651,
+      monogram: 'MY',
+      aliases: ['PayMaya'],
+    ),
+    AccountPreset(
+      key: 'bdo',
+      name: 'BDO',
+      type: AccountType.bank,
+      color: 0xFF0033A0,
+      monogram: 'BDO',
+      aliases: ['BDO Unibank'],
+    ),
+    AccountPreset(
+      key: 'bpi',
+      name: 'BPI',
+      type: AccountType.bank,
+      color: 0xFFB11116,
+      monogram: 'BPI',
+    ),
+    AccountPreset(
+      key: 'metrobank',
+      name: 'Metrobank',
+      type: AccountType.bank,
+      color: 0xFF003DA5,
+      monogram: 'MB',
+    ),
+    AccountPreset(
+      key: 'landbank',
+      name: 'Landbank',
+      type: AccountType.bank,
+      color: 0xFF008C45,
+      monogram: 'LB',
+    ),
+    AccountPreset(
+      key: 'unionbank',
+      name: 'UnionBank',
+      type: AccountType.bank,
+      color: 0xFFF26F21,
+      monogram: 'UB',
+    ),
+    AccountPreset(
+      key: 'securitybank',
+      name: 'Security Bank',
+      type: AccountType.bank,
+      color: 0xFF0A5BA8,
+      monogram: 'SB',
+    ),
+    AccountPreset(
+      key: 'gotyme',
+      name: 'GoTyme Bank',
+      type: AccountType.bank,
+      color: 0xFF00C2B3,
+      monogram: 'GT',
+      aliases: ['GoTyme'],
+    ),
+  ];
+
+  /// Kenya (#221).
+  static const List<AccountPreset> _ke = [
+    AccountPreset(
+      key: 'mpesa',
+      name: 'M-Pesa',
+      type: AccountType.wallet,
+      color: 0xFF00A94F,
+      monogram: 'MP',
+      aliases: ['MPesa'],
+    ),
+    AccountPreset(
+      key: 'airtelmoney',
+      name: 'Airtel Money',
+      type: AccountType.wallet,
+      color: 0xFFE40000,
+      monogram: 'AM',
+    ),
+    AccountPreset(
+      key: 'kcb',
+      name: 'KCB',
+      type: AccountType.bank,
+      color: 0xFF006A4E,
+      monogram: 'KCB',
+      aliases: ['KCB Bank'],
+    ),
+    AccountPreset(
+      key: 'equity',
+      name: 'Equity Bank',
+      type: AccountType.bank,
+      color: 0xFFA32A29,
+      monogram: 'EB',
+    ),
+    AccountPreset(
+      key: 'coopbank',
+      name: 'Co-operative Bank',
+      type: AccountType.bank,
+      color: 0xFF1B9E3E,
+      monogram: 'Co-op',
+      aliases: ['Co-op Bank'],
+    ),
+    AccountPreset(
+      key: 'ncba',
+      name: 'NCBA',
+      type: AccountType.bank,
+      color: 0xFF0E2D6B,
+      monogram: 'NCBA',
+    ),
+    AccountPreset(
+      key: 'absa',
+      name: 'Absa Bank',
+      type: AccountType.bank,
+      color: 0xFFDC0032,
+      monogram: 'absa',
+      aliases: ['Absa'],
+    ),
+    AccountPreset(
+      key: 'stanbic',
+      name: 'Stanbic Bank',
+      type: AccountType.bank,
+      color: 0xFF0033A1,
+      monogram: 'SB',
+      aliases: ['Stanbic'],
+    ),
+  ];
+
+  /// Nigeria (#221).
+  static const List<AccountPreset> _ng = [
+    AccountPreset(
+      key: 'opay',
+      name: 'OPay',
+      type: AccountType.wallet,
+      color: 0xFF1DCF9F,
+      monogram: 'OP',
+    ),
+    AccountPreset(
+      key: 'palmpay',
+      name: 'PalmPay',
+      type: AccountType.wallet,
+      color: 0xFF6E2CF4,
+      monogram: 'PP',
+    ),
+    AccountPreset(
+      key: 'moniepoint',
+      name: 'Moniepoint',
+      type: AccountType.wallet,
+      color: 0xFF0357EE,
+      monogram: 'MP',
+    ),
+    AccountPreset(
+      key: 'kuda',
+      name: 'Kuda',
+      type: AccountType.bank,
+      color: 0xFF40196D,
+      monogram: 'K',
+    ),
+    AccountPreset(
+      key: 'accessbank',
+      name: 'Access Bank',
+      type: AccountType.bank,
+      color: 0xFFF58220,
+      monogram: 'AB',
+    ),
+    AccountPreset(
+      key: 'gtbank',
+      name: 'GTBank',
+      type: AccountType.bank,
+      color: 0xFFDD4F05,
+      monogram: 'GT',
+      aliases: ['GTB', 'Guaranty Trust Bank'],
+    ),
+    AccountPreset(
+      key: 'zenith',
+      name: 'Zenith Bank',
+      type: AccountType.bank,
+      color: 0xFFE30613,
+      monogram: 'ZB',
+    ),
+    AccountPreset(
+      key: 'firstbank',
+      name: 'FirstBank',
+      type: AccountType.bank,
+      color: 0xFF003B65,
+      monogram: 'FB',
+      aliases: ['First Bank of Nigeria'],
+    ),
+    AccountPreset(
+      key: 'uba',
+      name: 'UBA',
+      type: AccountType.bank,
+      color: 0xFFD71E28,
+      monogram: 'UBA',
+      aliases: ['United Bank for Africa'],
+    ),
+  ];
+
+  /// Tanzania (#221).
+  static const List<AccountPreset> _tz = [
+    AccountPreset(
+      key: 'mpesa',
+      name: 'M-Pesa',
+      type: AccountType.wallet,
+      color: 0xFF00A94F,
+      monogram: 'MP',
+      aliases: ['MPesa'],
+    ),
+    AccountPreset(
+      key: 'mixx',
+      name: 'Mixx by Yas',
+      type: AccountType.wallet,
+      color: 0xFF00205B,
+      monogram: 'Mixx',
+      aliases: ['Tigo Pesa'],
+    ),
+    AccountPreset(
+      key: 'airtelmoney',
+      name: 'Airtel Money',
+      type: AccountType.wallet,
+      color: 0xFFE40000,
+      monogram: 'AM',
+    ),
+    AccountPreset(
+      key: 'halopesa',
+      name: 'HaloPesa',
+      type: AccountType.wallet,
+      color: 0xFFF7941D,
+      monogram: 'HP',
+    ),
+    AccountPreset(
+      key: 'crdb',
+      name: 'CRDB Bank',
+      type: AccountType.bank,
+      color: 0xFF2E7D32,
+      monogram: 'CRDB',
+      aliases: ['CRDB'],
+    ),
+    AccountPreset(
+      key: 'nmb',
+      name: 'NMB Bank',
+      type: AccountType.bank,
+      color: 0xFF00539F,
+      monogram: 'NMB',
+    ),
+    AccountPreset(
+      key: 'nbctz',
+      name: 'NBC Bank',
+      type: AccountType.bank,
+      color: 0xFFC8102E,
+      monogram: 'NBC',
+    ),
+  ];
+
+  /// Singapore (#221).
+  static const List<AccountPreset> _sg = [
+    AccountPreset(
+      key: 'dbs',
+      name: 'DBS',
+      type: AccountType.bank,
+      color: 0xFFED1C24,
+      monogram: 'DBS',
+    ),
+    AccountPreset(
+      key: 'posb',
+      name: 'POSB',
+      type: AccountType.bank,
+      color: 0xFF0B4EA2,
+      monogram: 'POSB',
+    ),
+    AccountPreset(
+      key: 'ocbc',
+      name: 'OCBC',
+      type: AccountType.bank,
+      color: 0xFFD71920,
+      monogram: 'OCBC',
+    ),
+    AccountPreset(
+      key: 'uob',
+      name: 'UOB',
+      type: AccountType.bank,
+      color: 0xFF0B3B8C,
+      monogram: 'UOB',
+    ),
+    AccountPreset(
+      key: 'paylah',
+      name: 'DBS PayLah!',
+      type: AccountType.wallet,
+      color: 0xFFE2231A,
+      monogram: 'PL',
+      aliases: ['PayLah'],
+    ),
+    AccountPreset(
+      key: 'grabpay',
+      name: 'GrabPay',
+      type: AccountType.wallet,
+      color: 0xFF00B14F,
+      monogram: 'GP',
+    ),
+    AccountPreset(
+      key: 'trustbank',
+      name: 'Trust Bank',
+      type: AccountType.bank,
+      color: 0xFF1C1C1C,
+      monogram: 'T',
+    ),
+  ];
+
+  /// New Zealand (#221).
+  static const List<AccountPreset> _nz = [
+    AccountPreset(
+      key: 'anz',
+      name: 'ANZ',
+      type: AccountType.bank,
+      color: 0xFF007DBA,
+      monogram: 'ANZ',
+    ),
+    AccountPreset(
+      key: 'asb',
+      name: 'ASB',
+      type: AccountType.bank,
+      color: 0xFFFFCC00,
+      monogram: 'ASB',
+    ),
+    AccountPreset(
+      key: 'bnz',
+      name: 'BNZ',
+      type: AccountType.bank,
+      color: 0xFF0018A8,
+      monogram: 'BNZ',
+    ),
+    AccountPreset(
+      key: 'westpac',
+      name: 'Westpac',
+      type: AccountType.bank,
+      color: 0xFFDA1710,
+      monogram: 'WP',
+    ),
+    AccountPreset(
+      key: 'kiwibank',
+      name: 'Kiwibank',
+      type: AccountType.bank,
+      color: 0xFF6CBE45,
+      monogram: 'KB',
+    ),
+  ];
+
   static const Map<String, List<AccountPreset>> _byCountry = {
     'PK': pakistan,
     'IN': _in,
@@ -1422,6 +2076,17 @@ abstract final class AccountPresets {
     'TR': _tr,
     'CN': _cn,
     'EU': _eu,
+    'UG': _ug,
+    'LK': _lk,
+    'AF': _af,
+    'EG': _eg,
+    'JO': _jo,
+    'PH': _ph,
+    'KE': _ke,
+    'NG': _ng,
+    'TZ': _tz,
+    'SG': _sg,
+    'NZ': _nz,
   };
 
   /// What the add-account picker offers for [countryCode]: Cash, that

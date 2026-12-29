@@ -3098,4 +3098,10 @@ class AppLocalizationsUr extends AppLocalizations {
   String calculatorUse(String amount) {
     return '$amount استعمال کریں';
   }
+
+  @override
+  String get currencyCommon => 'عام';
+
+  @override
+  String get currencyAll => 'تمام کرنسیاں';
 }

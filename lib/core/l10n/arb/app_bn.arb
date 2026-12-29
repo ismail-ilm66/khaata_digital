@@ -858,5 +858,7 @@
   "compactLists": "কমপ্যাক্ট তালিকা",
   "compactListsHint": "ছোট সারি, যাতে স্ক্রিনে বেশি এন্ট্রি দেখা যায়",
   "calculator": "ক্যালকুলেটর",
-  "calculatorUse": "{amount} ব্যবহার করুন"
+  "calculatorUse": "{amount} ব্যবহার করুন",
+  "currencyCommon": "সাধারণ",
+  "currencyAll": "সব মুদ্রা"
 }

@@ -5,12 +5,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/di/injection.dart';
-import '../../../core/money/currency.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/context_x.dart';
 import '../../../core/widgets/amount_field.dart';
+import '../../../core/widgets/currency_picker.dart';
 import '../../../core/widgets/app_icons.dart';
-import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/feedback.dart';
 import '../../../core/widgets/page_scaffold.dart';
 import '../../../core/widgets/pill_button.dart';
@@ -219,18 +218,10 @@ class _AccountFormState extends State<_AccountForm> {
                               style: context.text.titleSmall,
                             ),
                             onTap: () async {
-                              final picked = await pickOne<Currency>(
+                              final picked = await pickCurrency(
                                 context,
                                 title: l.currency,
                                 selected: d.currency,
-                                items: [
-                                  for (final c in Currency.known)
-                                    PickItem(
-                                      value: c,
-                                      title: c.code,
-                                      subtitle: c.symbol,
-                                    ),
-                                ],
                               );
                               if (picked != null) {
                                 _cubit.update(d.copyWith(currency: picked));

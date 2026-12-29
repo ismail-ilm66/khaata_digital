@@ -5257,6 +5257,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Use {amount}'**
   String calculatorUse(String amount);
+
+  /// Heading over the most-used currencies at the top of the currency picker (#221).
+  ///
+  /// In en, this message translates to:
+  /// **'Common'**
+  String get currencyCommon;
+
+  /// Heading over every other currency in the currency picker, A–Z by code (#221).
+  ///
+  /// In en, this message translates to:
+  /// **'All currencies'**
+  String get currencyAll;
 }
 
 class _AppLocalizationsDelegate

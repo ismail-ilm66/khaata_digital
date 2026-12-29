@@ -21,7 +21,8 @@ class CountryFlag extends StatelessWidget {
       Text(country.flag, style: TextStyle(fontSize: size, height: 1.1));
 }
 
-/// A sheet of every country with its own bank list.
+/// A sheet of every country (#221), searchable by name or currency. The
+/// euro entry names its biggest members so "Germany" finds it.
 Future<Country?> pickCountry(BuildContext context, Country selected) =>
     pickOne<Country>(
       context,
@@ -32,6 +33,11 @@ Future<Country?> pickCountry(BuildContext context, Country selected) =>
           PickItem(
             value: c,
             title: countryName(context, c),
+            subtitle: switch (c.code) {
+              'ZZ' => null,
+              'EU' => 'EUR · Germany, France, Italy, Spain, Netherlands…',
+              _ => c.currencyCode,
+            },
             leading: CountryFlag(c, size: 26),
           ),
       ],

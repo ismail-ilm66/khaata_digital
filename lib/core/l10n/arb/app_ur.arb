@@ -858,5 +858,7 @@
   "compactLists": "مختصر فہرستیں",
   "compactListsHint": "چھوٹی قطاریں، تاکہ اسکرین پر زیادہ اندراجات آئیں",
   "calculator": "کیلکولیٹر",
-  "calculatorUse": "{amount} استعمال کریں"
+  "calculatorUse": "{amount} استعمال کریں",
+  "currencyCommon": "عام",
+  "currencyAll": "تمام کرنسیاں"
 }

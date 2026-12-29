@@ -3106,4 +3106,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String calculatorUse(String amount) {
     return '$amount इस्तेमाल करें';
   }
+
+  @override
+  String get currencyCommon => 'आम';
+
+  @override
+  String get currencyAll => 'सभी मुद्राएँ';
 }

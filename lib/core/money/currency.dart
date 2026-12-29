@@ -1,5 +1,7 @@
 import 'package:meta/meta.dart';
 
+part 'world_currencies.dart';
+
 /// An ISO 4217 currency with its display symbol and minor-unit exponent.
 @immutable
 class Currency {
@@ -42,9 +44,14 @@ class Currency {
     Currency('UGX', 'USh', 2),
   ];
 
-  static final Map<String, Currency> _byCode = {
-    for (final c in known) c.code: c,
-  };
+  /// Every ISO currency: [known] first, then the rest by code (#221).
+  static const List<Currency> all = [...known, ..._world];
+
+  static final Map<String, Currency> _byCode = {for (final c in all) c.code: c};
+
+  /// The currency's English name ("Ugandan Shilling"); the code when
+  /// unknown.
+  String get name => _names[code] ?? code;
 
   /// Informal symbols seen in user data and Hysab Kytab exports.
   static const Map<String, String> _symbolAliases = {

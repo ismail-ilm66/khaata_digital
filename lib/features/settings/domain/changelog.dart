@@ -3,6 +3,14 @@
 /// language for everything else.
 const List<({String version, String date, List<String> notes})> changelog = [
   (
+    version: '1.1.3',
+    date: '2026-12',
+    notes: [
+      'Every country and every currency: search for yours by name in More → Settings, or when adding an account.',
+      'Banks and wallets for 11 more countries: Uganda, Kenya, Tanzania, Nigeria, Egypt, Jordan, Afghanistan, Sri Lanka, the Philippines, Singapore and New Zealand.',
+    ],
+  ),
+  (
     version: '1.1.2',
     date: '2026-12',
     notes: [

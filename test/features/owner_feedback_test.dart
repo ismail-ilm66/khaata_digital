@@ -13,6 +13,7 @@ import 'package:khaata_digital/core/money/money.dart';
 import 'package:khaata_digital/core/router/routes.dart';
 import 'package:khaata_digital/core/widgets/amount_text.dart';
 import 'package:khaata_digital/core/widgets/app_switch.dart';
+import 'package:khaata_digital/core/widgets/app_sheet.dart';
 import 'package:khaata_digital/core/widgets/glass_nav_bar.dart';
 import 'package:khaata_digital/features/accounts/presentation/accounts_screen.dart';
 import 'package:khaata_digital/features/budgets/domain/budget.dart';
@@ -406,11 +407,15 @@ void main() {
 
     await t.tap(find.byKey(const Key('presetCountry')));
     await t.pumpAndSettle();
-    await t.scrollUntilVisible(
-      find.text('United Arab Emirates'),
-      200,
-      scrollable: find.byType(Scrollable).last,
+    // Every country is listed now (#221): search, as people would.
+    await t.enterText(
+      find.descendant(
+        of: find.byType(SheetSearchField),
+        matching: find.byType(TextField),
+      ),
+      'Emirates',
     );
+    await t.pumpAndSettle();
     await t.tap(find.text('United Arab Emirates'));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('preset-enbd')), findsOneWidget);

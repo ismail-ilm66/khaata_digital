@@ -858,5 +858,7 @@
   "compactLists": "कॉम्पैक्ट सूचियाँ",
   "compactListsHint": "छोटी पंक्तियाँ, ताकि स्क्रीन पर ज़्यादा एंट्री दिखें",
   "calculator": "कैलकुलेटर",
-  "calculatorUse": "{amount} इस्तेमाल करें"
+  "calculatorUse": "{amount} इस्तेमाल करें",
+  "currencyCommon": "आम",
+  "currencyAll": "सभी मुद्राएँ"
 }

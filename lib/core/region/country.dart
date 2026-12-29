@@ -1,5 +1,7 @@
 import 'package:meta/meta.dart';
 
+part 'world_countries.dart';
+
 /// Where the user banks: picks the banks and wallets offered when adding an
 /// account, and suggests a home currency during onboarding.
 @immutable
@@ -35,40 +37,59 @@ abstract final class Countries {
   static const pakistan = Country('PK', 'Pakistan', 'PKR');
   static const other = Country('ZZ', 'Other', 'USD');
 
+  static const uganda = Country('UG', 'Uganda', 'UGX');
+
   /// Countries with their own bank list, Pakistan first, then by name.
-  static const List<Country> all = [
+  static const List<Country> withBanks = [
     pakistan,
+    Country('AF', 'Afghanistan', 'AFN'),
     Country('AU', 'Australia', 'AUD'),
     Country('BH', 'Bahrain', 'BHD'),
     Country('BD', 'Bangladesh', 'BDT'),
     Country('CA', 'Canada', 'CAD'),
     Country('CN', 'China', 'CNY'),
+    Country('EG', 'Egypt', 'EGP'),
     Country('EU', 'Europe (euro)', 'EUR'),
     Country('IN', 'India', 'INR'),
     Country('ID', 'Indonesia', 'IDR'),
     Country('IQ', 'Iraq', 'IQD'),
+    Country('JO', 'Jordan', 'JOD'),
+    Country('KE', 'Kenya', 'KES'),
     Country('KW', 'Kuwait', 'KWD'),
     Country('MY', 'Malaysia', 'MYR'),
     Country('NP', 'Nepal', 'NPR'),
+    Country('NZ', 'New Zealand', 'NZD'),
+    Country('NG', 'Nigeria', 'NGN'),
     Country('OM', 'Oman', 'OMR'),
+    Country('PH', 'Philippines', 'PHP'),
     Country('QA', 'Qatar', 'QAR'),
     Country('SA', 'Saudi Arabia', 'SAR'),
+    Country('SG', 'Singapore', 'SGD'),
+    Country('LK', 'Sri Lanka', 'LKR'),
+    Country('TZ', 'Tanzania', 'TZS'),
     Country('TR', 'Turkey', 'TRY'),
+    uganda,
     Country('AE', 'United Arab Emirates', 'AED'),
     Country('GB', 'United Kingdom', 'GBP'),
     Country('US', 'United States', 'USD'),
+  ];
+
+  /// Every country (#221): Pakistan first, then by name, Other last.
+  /// Those without their own bank list get Cash and the international
+  /// wallets, and suggest their own currency.
+  static final List<Country> all = [
+    pakistan,
+    ...([...withBanks.skip(1), ..._world]
+      ..sort((a, b) => a.name.compareTo(b.name))),
     other,
   ];
 
-  /// Euro countries share one list.
-  static const Set<String> _euro = {
-    'AT', 'BE', 'CY', 'DE', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'IE', 'IT', //
-    'LT', 'LU', 'LV', 'MT', 'NL', 'PT', 'SI', 'SK',
-  };
+  /// Whether [c] has a bank list of its own.
+  static bool hasBanks(Country c) => withBanks.contains(c);
 
   static Country? byCode(String code) {
     final upper = code.toUpperCase();
-    final key = _euro.contains(upper) ? 'EU' : upper;
+    final key = _euroCodes.contains(upper) ? 'EU' : upper;
     for (final c in all) {
       if (c.code == key) return c;
     }
@@ -140,8 +161,8 @@ abstract final class Countries {
       return byCode('US')!;
     }
     if (region != null) return region;
-    for (final c in all) {
-      if (c != other && c.currencyCode == currencyCode) return c;
+    for (final c in withBanks) {
+      if (c.currencyCode == currencyCode) return c;
     }
     return pakistan;
   }

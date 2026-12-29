@@ -13,6 +13,7 @@ import '../../../core/telemetry/telemetry.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/context_x.dart';
 import '../../../core/widgets/ambient_background.dart';
+import '../../../core/widgets/currency_picker.dart';
 import '../../../core/widgets/app_icons.dart';
 import '../../../core/widgets/app_sheet.dart';
 import '../../../core/dates/budget_cycle.dart';
@@ -284,18 +285,10 @@ class _Setup extends StatelessWidget {
               subtitle: l.homeCurrencyHint,
               trailing: Text(s.currency.code, style: context.text.titleSmall),
               onTap: () async {
-                final c = await pickOne<Currency>(
+                final c = await pickCurrency(
                   context,
                   title: l.homeCurrency,
                   selected: s.currency,
-                  items: [
-                    for (final c in Currency.known)
-                      PickItem(
-                        value: c,
-                        title: c.code,
-                        subtitle: c.symbol == c.code ? null : c.symbol,
-                      ),
-                  ],
                 );
                 if (c != null) await cubit.setCurrency(c);
               },
