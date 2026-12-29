@@ -36,6 +36,20 @@ class PeriodTotals extends Equatable {
   List<Object?> get props => [income, expense];
 }
 
+/// What a filtered list adds up to: every entry counted, and income and
+/// spending per currency (udhaar counted but not summed, as everywhere).
+class EntrySummary extends Equatable {
+  const EntrySummary({required this.count, required this.totals});
+
+  static const empty = EntrySummary(count: 0, totals: PeriodTotals.empty);
+
+  final int count;
+  final PeriodTotals totals;
+
+  @override
+  List<Object?> get props => [count, totals];
+}
+
 abstract interface class TransactionsRepository {
   Stream<EntryPage> watch(EntryQuery query);
   Stream<EntryView?> watchOne(String id);
@@ -58,6 +72,12 @@ abstract interface class TransactionsRepository {
     String? group,
   });
 
+  /// Saves a copy of entry [id] on [at], without its receipts: the whole
+  /// split, or both sides of a transfer between people, as a new one
+  /// (#215). Returns the copy's id (its first part's), null if [id] is
+  /// gone.
+  Future<String?> duplicate(String id, DateTime at);
+
   /// The live parts of a split, in order.
   Future<List<LedgerEntry>> splitParts(String group);
   Stream<List<EntryView>> watchSplit(String group);
@@ -68,6 +88,9 @@ abstract interface class TransactionsRepository {
   Future<void> restore(String id);
 
   Stream<PeriodTotals> watchTotals(DateRange range);
+
+  /// [watch]'s matches for [query], counted and added up (no paging).
+  Stream<EntrySummary> watchSummary(EntryQuery query);
 
   /// When the first and the last entry happened; null with none.
   Stream<({DateTime first, DateTime last})?> watchSpan();

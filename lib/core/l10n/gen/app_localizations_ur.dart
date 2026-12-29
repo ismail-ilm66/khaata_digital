@@ -3058,4 +3058,36 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get tryIt => 'آزمائیں';
+
+  @override
+  String get duplicate => 'نقل بنائیں';
+
+  @override
+  String get duplicateEllipsis => 'نقل بنائیں…';
+
+  @override
+  String get duplicateHint =>
+      'ایک نقل کھلتی ہے، تاکہ پہلے تاریخ یا کچھ اور بدل سکیں';
+
+  @override
+  String duplicateNote(String date) {
+    return '$date والے اندراج کی نقل';
+  }
+
+  @override
+  String get addAgainToday => 'آج دوبارہ شامل کریں';
+
+  @override
+  String get addAgainTodayHint =>
+      'آج کی تاریخ سے نقل محفوظ ہو جاتی ہے، واپس بھی لے سکتے ہیں';
+
+  @override
+  String get addedAgain => 'آج کے لیے دوبارہ شامل ہو گیا';
+
+  @override
+  String get compactLists => 'مختصر فہرستیں';
+
+  @override
+  String get compactListsHint =>
+      'چھوٹی قطاریں، تاکہ اسکرین پر زیادہ اندراجات آئیں';
 }

@@ -151,13 +151,107 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase>
   }) {
     final toAcc = alias(accounts, 'to_acc');
     final t = transactions;
-    final q = select(t).join([
-      innerJoin(accounts, accounts.id.equalsExp(t.accountId)),
-      leftOuterJoin(toAcc, toAcc.id.equalsExp(t.toAccountId)),
-      leftOuterJoin(categories, categories.id.equalsExp(t.categoryId)),
-      leftOuterJoin(people, people.id.equalsExp(t.personId)),
-    ]);
+    final q = select(t).join(_entryJoins(toAcc))
+      ..where(
+        _entryWhere(
+          toAcc,
+          types: types,
+          accountIds: accountIds,
+          categoryIds: categoryIds,
+          tagNames: tagNames,
+          personIds: personIds,
+          excludeUdhaar: excludeUdhaar,
+          onlyUdhaar: onlyUdhaar,
+          search: search,
+          fromMillis: fromMillis,
+          toMillis: toMillis,
+          id: id,
+          splitGroup: splitGroup,
+        ),
+      );
 
+    final size = FunctionCallExpression<int>('ABS', [t.amountMinor]);
+    q.orderBy(switch (sort) {
+      EntrySort.newest => [
+        OrderingTerm.desc(t.occurredAt),
+        OrderingTerm.desc(t.createdAt),
+      ],
+      EntrySort.oldest => [
+        OrderingTerm.asc(t.occurredAt),
+        OrderingTerm.asc(t.createdAt),
+      ],
+      // One currency at a time (the home one first): Rs 500 and $500
+      // aren't comparable. Same amount: newest first.
+      EntrySort.largest || EntrySort.smallest => [
+        if (sortCurrency != null)
+          OrderingTerm.desc(t.currencyCode.equals(sortCurrency)),
+        OrderingTerm.asc(t.currencyCode),
+        sort == EntrySort.largest
+            ? OrderingTerm.desc(size)
+            : OrderingTerm.asc(size),
+        OrderingTerm.desc(t.occurredAt),
+        OrderingTerm.desc(t.createdAt),
+      ],
+    });
+    if (limit != null) q.limit(limit);
+
+    return q.map(
+      (r) => (
+        tx: r.readTable(t),
+        from: r.readTable(accounts),
+        to: r.readTableOrNull(toAcc),
+        category: r.readTableOrNull(categories),
+        person: r.readTableOrNull(people),
+      ),
+    );
+  }
+
+  /// What a list row joins in: both accounts, the category, the person.
+  /// [columns] false for aggregates, which read none of them.
+  List<Join> _entryJoins($AccountsTable toAcc, {bool columns = true}) {
+    final t = transactions;
+    return [
+      innerJoin(
+        accounts,
+        accounts.id.equalsExp(t.accountId),
+        useColumns: columns,
+      ),
+      leftOuterJoin(
+        toAcc,
+        toAcc.id.equalsExp(t.toAccountId),
+        useColumns: columns,
+      ),
+      leftOuterJoin(
+        categories,
+        categories.id.equalsExp(t.categoryId),
+        useColumns: columns,
+      ),
+      leftOuterJoin(
+        people,
+        people.id.equalsExp(t.personId),
+        useColumns: columns,
+      ),
+    ];
+  }
+
+  /// [queryEntries]' filters over [_entryJoins], so a list and its
+  /// [entrySummary] always agree on what matches.
+  Expression<bool> _entryWhere(
+    $AccountsTable toAcc, {
+    Set<TransactionType> types = const {},
+    Set<String> accountIds = const {},
+    Set<String> categoryIds = const {},
+    Set<String> tagNames = const {},
+    Set<String> personIds = const {},
+    bool excludeUdhaar = false,
+    bool onlyUdhaar = false,
+    String search = '',
+    int? fromMillis,
+    int? toMillis,
+    String? id,
+    String? splitGroup,
+  }) {
+    final t = transactions;
     final conditions = [
       ..._filters(
         types: types,
@@ -193,41 +287,56 @@ class TransactionsDao extends DatabaseAccessor<AppDatabase>
                 : t.amountMinor.equals(amount.abs())),
       );
     }
+    return conditions.reduce((a, b) => a & b);
+  }
 
-    final size = FunctionCallExpression<int>('ABS', [t.amountMinor]);
-    q
-      ..where(conditions.reduce((a, b) => a & b))
-      ..orderBy(switch (sort) {
-        EntrySort.newest => [
-          OrderingTerm.desc(t.occurredAt),
-          OrderingTerm.desc(t.createdAt),
-        ],
-        EntrySort.oldest => [
-          OrderingTerm.asc(t.occurredAt),
-          OrderingTerm.asc(t.createdAt),
-        ],
-        // One currency at a time (the home one first): Rs 500 and $500
-        // aren't comparable. Same amount: newest first.
-        EntrySort.largest || EntrySort.smallest => [
-          if (sortCurrency != null)
-            OrderingTerm.desc(t.currencyCode.equals(sortCurrency)),
-          OrderingTerm.asc(t.currencyCode),
-          sort == EntrySort.largest
-              ? OrderingTerm.desc(size)
-              : OrderingTerm.asc(size),
-          OrderingTerm.desc(t.occurredAt),
-          OrderingTerm.desc(t.createdAt),
-        ],
-      });
-    if (limit != null) q.limit(limit);
-
+  /// How many entries match [queryEntries]' filters, with their sum per
+  /// type and currency; [udhaar] apart, as it isn't income or spending.
+  Selectable<
+    ({TransactionType type, String currency, bool udhaar, int count, int total})
+  >
+  entrySummary({
+    Set<TransactionType> types = const {},
+    Set<String> accountIds = const {},
+    Set<String> categoryIds = const {},
+    Set<String> tagNames = const {},
+    Set<String> personIds = const {},
+    bool excludeUdhaar = false,
+    bool onlyUdhaar = false,
+    String search = '',
+    int? fromMillis,
+    int? toMillis,
+  }) {
+    final toAcc = alias(accounts, 'to_acc');
+    final t = transactions;
+    final udhaar = t.personId.isNotNull();
+    final count = t.id.count();
+    final total = t.amountMinor.sum();
+    final q = selectOnly(t).join(_entryJoins(toAcc, columns: false))
+      ..addColumns([t.type, t.currencyCode, udhaar, count, total])
+      ..where(
+        _entryWhere(
+          toAcc,
+          types: types,
+          accountIds: accountIds,
+          categoryIds: categoryIds,
+          tagNames: tagNames,
+          personIds: personIds,
+          excludeUdhaar: excludeUdhaar,
+          onlyUdhaar: onlyUdhaar,
+          search: search,
+          fromMillis: fromMillis,
+          toMillis: toMillis,
+        ),
+      )
+      ..groupBy([t.type, t.currencyCode, udhaar]);
     return q.map(
       (r) => (
-        tx: r.readTable(t),
-        from: r.readTable(accounts),
-        to: r.readTableOrNull(toAcc),
-        category: r.readTableOrNull(categories),
-        person: r.readTableOrNull(people),
+        type: r.readWithConverter(t.type)!,
+        currency: r.read(t.currencyCode)!,
+        udhaar: r.read(udhaar)!,
+        count: r.read(count) ?? 0,
+        total: r.read(total) ?? 0,
       ),
     );
   }

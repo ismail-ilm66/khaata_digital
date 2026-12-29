@@ -24,6 +24,7 @@ import '../domain/transactions_repository.dart';
 import 'form/entry_editor_screen.dart';
 import 'list/entry_list.dart';
 import 'list/filter_bar.dart';
+import 'list/filtered_total.dart';
 import 'list/kind_pills.dart';
 import 'list/transaction_list_bloc.dart';
 import '../../../core/widgets/pick_month.dart';
@@ -281,6 +282,16 @@ class _TransactionsViewState extends State<_TransactionsView> {
                 ),
               ),
             ),
+            // Narrowed by account, category or tag: what that adds up to,
+            // under the whole month's card (#214).
+            if (more > 0 && !state.isEmpty)
+              SliverToBoxAdapter(
+                child: FilteredTotal(
+                  query: q,
+                  currency: currency,
+                  masked: masked,
+                ),
+              ),
             if (state.isEmpty)
               SliverFillRemaining(
                 hasScrollBody: false,

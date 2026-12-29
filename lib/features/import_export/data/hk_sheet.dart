@@ -354,6 +354,23 @@ abstract final class HkSheet {
     return -1;
   }
 
+  /// Row [line]'s (1-based) type, date and amount cells, as [read] sees
+  /// them; null when [rows] has no header or no such row.
+  static ({String type, String date, String amount})? keyCells(
+    List<List<String>> rows,
+    int line,
+  ) {
+    final header = headerIndex(rows);
+    if (header < 0 || line <= header + 1 || line > rows.length) return null;
+    final col = _Columns(rows[header]);
+    final cells = rows[line - 1];
+    return (
+      type: col.get(cells, HkColumns.type),
+      date: col.get(cells, HkColumns.date),
+      amount: col.get(cells, HkColumns.amount),
+    );
+  }
+
   /// A lone upper-case title ("CATEGORIES"): the next table, in a file
   /// that stacks them on one sheet.
   static bool _isSectionTitle(List<String> cells) {

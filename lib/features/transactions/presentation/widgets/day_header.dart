@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/date_labels.dart';
 import '../../../../core/theme/app_tokens.dart';
 import '../../../../core/theme/context_x.dart';
 import '../../../../core/widgets/amount_text.dart';
+import '../../../settings/presentation/cubit/preference_cubits.dart';
 import '../../domain/day_group.dart';
 
 /// A day's label inside the list card ("Today", "Wed, 11 Nov") and, when
@@ -19,10 +21,11 @@ class DayHeader extends StatelessWidget {
     final small = context.text.labelMedium!.copyWith(
       color: context.colors.inkMuted,
     );
+    final compact = context.watch<CompactListsCubit>().state;
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(
+      padding: EdgeInsetsDirectional.fromSTEB(
         AppSpacing.l,
-        AppSpacing.m,
+        compact ? AppSpacing.s : AppSpacing.m,
         AppSpacing.l,
         0,
       ),

@@ -223,6 +223,18 @@ class SettingsScreen extends StatelessWidget {
                         ),
                       ),
                     ),
+                    BlocBuilder<CompactListsCubit, bool>(
+                      builder: (context, on) => SettingTile(
+                        key: const Key('compactListsTile'),
+                        icon: AppIcons.compactLists,
+                        title: l10n.compactLists,
+                        subtitle: l10n.compactListsHint,
+                        trailing: AppSwitch(
+                          value: on,
+                          onChanged: context.read<CompactListsCubit>().set,
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),

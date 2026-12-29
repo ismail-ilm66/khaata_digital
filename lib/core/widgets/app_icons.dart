@@ -99,6 +99,8 @@ abstract final class AppIcons {
   static const IconData receipt = PhosphorIconsRegular.receipt;
   static const IconData edit = PhosphorIconsRegular.pencilSimple;
   static const IconData delete = PhosphorIconsRegular.trash;
+  static const IconData duplicate = PhosphorIconsRegular.copy;
+  static const IconData compactLists = PhosphorIconsFill.rows;
   static const IconData archive = PhosphorIconsRegular.archive;
   static const IconData restore = PhosphorIconsRegular.arrowCounterClockwise;
   static const IconData show = PhosphorIconsRegular.eye;

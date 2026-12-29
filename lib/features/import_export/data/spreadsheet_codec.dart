@@ -46,11 +46,33 @@ abstract final class SpreadsheetCodec {
     ];
   }
 
-  static String _text(CellValue? v) => switch (v) {
-    null => '',
-    TextCellValue(:final value) => (value.text ?? '').trim(),
-    _ => v.toString().trim(),
-  };
+  /// Typed cells (a date or amount entered in a spreadsheet app) come out
+  /// as [XlsxReader] writes them: `2024-12-20`, `2024-12-20 14:30:00`,
+  /// `14:30`, `1500.5`. The package's ISO form (`…T00:00:00.000Z`) didn't
+  /// read as a date.
+  static String _text(CellValue? v) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    return switch (v) {
+      null => '',
+      TextCellValue(:final value) => (value.text ?? '').trim(),
+      DateCellValue(:final year, :final month, :final day) =>
+        '$year-${two(month)}-${two(day)}',
+      DateTimeCellValue(
+        :final year,
+        :final month,
+        :final day,
+        :final hour,
+        :final minute,
+        :final second,
+      ) =>
+        '$year-${two(month)}-${two(day)} '
+            '${two(hour)}:${two(minute)}:${two(second)}',
+      TimeCellValue(:final hour, :final minute) =>
+        '${two(hour)}:${two(minute)}',
+      DoubleCellValue(:final value) => XlsxReader.number(value),
+      _ => v.toString().trim(),
+    };
+  }
 
   /// UTF-8 CSV with a byte-order mark so Excel shows Urdu correctly.
   static List<int> encodeCsv(List<List<String>> rows) =>

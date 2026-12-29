@@ -60,6 +60,8 @@ void main() {
     expect(issue.headerRow, 1);
     expect(issue.header, contains('Voucher Desc'));
     expect((issue.rows, issue.records, issue.unreadable), (4, 1, 1));
+    // How the row that didn't read looks, masked (#217).
+    expect(issue.reason, 'date "aaaa aaaaaaa" amount "-999" type "Expense"');
     final everything = '${issue.props}';
     for (final private in ['Mart', 'Ali Khan', '2165', 'tuesday', '2024']) {
       expect(everything, isNot(contains(private)));

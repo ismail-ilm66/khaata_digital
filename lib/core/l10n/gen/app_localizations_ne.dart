@@ -3064,4 +3064,35 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get tryIt => 'प्रयोग गर्नुहोस्';
+
+  @override
+  String get duplicate => 'कपी बनाउनुहोस्';
+
+  @override
+  String get duplicateEllipsis => 'कपी बनाउनुहोस्…';
+
+  @override
+  String get duplicateHint => 'एउटा कपी खुल्छ, पहिले मिति वा अरू केही बदल्न';
+
+  @override
+  String duplicateNote(String date) {
+    return '$date को इन्ट्रीको कपी';
+  }
+
+  @override
+  String get addAgainToday => 'आज फेरि थप्नुहोस्';
+
+  @override
+  String get addAgainTodayHint =>
+      'आजको मितिमा कपी सेभ हुन्छ, फिर्ता पनि गर्न सकिन्छ';
+
+  @override
+  String get addedAgain => 'आजको लागि फेरि थपियो';
+
+  @override
+  String get compactLists => 'कम्प्याक्ट सूची';
+
+  @override
+  String get compactListsHint =>
+      'साना पङ्क्ति, ताकि स्क्रिनमा धेरै इन्ट्री देखियोस्';
 }

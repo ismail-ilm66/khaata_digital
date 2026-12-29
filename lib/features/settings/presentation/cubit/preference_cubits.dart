@@ -148,6 +148,19 @@ class CategoriesByUseCubit extends SettingCubit<bool> {
   String encode(bool value) => '$value';
 }
 
+/// Entry rows a size smaller, so more fit on screen (#216).
+@lazySingleton
+class CompactListsCubit extends SettingCubit<bool> {
+  CompactListsCubit(SettingsRepository r)
+    : super(r, SettingKey.compactLists, false);
+
+  @override
+  bool decode(String stored) => stored == 'true';
+
+  @override
+  String encode(bool value) => '$value';
+}
+
 /// Accounts on Home and the Accounts screen: most-used first, or the
 /// user's own drag order.
 @lazySingleton

@@ -24,10 +24,10 @@ import '../domain/ledger_entry.dart';
 import '../domain/transaction_type.dart';
 import '../domain/transactions_repository.dart';
 import 'form/entry_editor_screen.dart';
+import 'widgets/entry_actions.dart';
 import 'widgets/entry_tile.dart';
 import 'widgets/receipts.dart';
 import '../../../core/widgets/watch.dart';
-import '../../../core/widgets/app_sheet.dart';
 import '../../../core/widgets/fit_end.dart';
 
 /// One transaction in full, with its receipts (spec 3.2 #4 "tap → detail").
@@ -74,18 +74,7 @@ class _Detail extends StatelessWidget {
     final id = view.entry.id;
     final messenger = ScaffoldMessenger.of(context);
     final l = context.l10n;
-    final split = view.isSplitPart;
-    final pair = view.peoplePair;
-    final sure = await confirmSheet(
-      context,
-      title: split ? l.deleteSplitTitle : l.deleteEntryTitle,
-      message: pair != null
-          ? l.deletePeopleTransferBody(pair.from, pair.to)
-          : split
-          ? l.deleteSplitBody(view.splitCount)
-          : l.deleteEntryBody,
-      confirmLabel: l.delete,
-    );
+    final sure = await confirmDeleteEntry(context, view);
     if (!sure || !context.mounted) return;
     Navigator.pop(context);
     await repo.delete(id);
@@ -241,17 +230,25 @@ class _Detail extends StatelessWidget {
                       label: Text(l.edit),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.m),
-                  // Shrinks rather than leave the screen at large text.
-                  FitEnd(
-                    fraction: 0.4,
-                    child: TextButton.icon(
-                      key: const Key('deleteEntry'),
-                      style: TextButton.styleFrom(foregroundColor: c.danger),
-                      onPressed: () => _delete(context),
-                      icon: const Icon(AppIcons.delete, size: 18),
-                      label: Text(l.delete),
+                  // A balance correction isn't something to repeat.
+                  if (e.type != TransactionType.adjustment) ...[
+                    const SizedBox(width: AppSpacing.s),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        key: const Key('duplicateEntry'),
+                        onPressed: () => EntryEditor.duplicate(context, e.id),
+                        icon: const Icon(AppIcons.duplicate, size: 18),
+                        label: FittedBox(child: Text(l.duplicate)),
+                      ),
                     ),
+                  ],
+                  const SizedBox(width: AppSpacing.xs),
+                  IconButton(
+                    key: const Key('deleteEntry'),
+                    tooltip: l.delete,
+                    color: c.danger,
+                    onPressed: () => _delete(context),
+                    icon: const Icon(AppIcons.delete),
                   ),
                 ],
               ),

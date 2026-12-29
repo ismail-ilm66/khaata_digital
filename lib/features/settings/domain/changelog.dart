@@ -3,6 +3,22 @@
 /// language for everything else.
 const List<({String version, String date, List<String> notes})> changelog = [
   (
+    version: '1.1.2',
+    date: '2026-12',
+    notes: [
+      'Duplicate an entry: tap Duplicate on any entry to add it again with a new date, or hold an entry in a list and tap Add again today, for the same lunch, fare or bill in one tap.',
+      'Filter Transactions by a tag, category or account and see what it adds up to, right above the list.',
+      'Compact lists: turn it on in More → Settings to fit more entries on the screen.',
+      'Fixed: going back from People, opened from Home, closed the app.',
+      'Fixed: rows typed into an exported .xlsx in Excel or Google Sheets were skipped on import.',
+      'Transfer: From and To are rows you can swipe, with your accounts and your people, so most transfers take one tap each. The list button at the start of each row still opens everything, with balances and Add person.',
+      'Categories in your own order: More → Categories → Sort → Your order, then drag Grocery, Fuel or any category to the top. Adding an entry follows your order.',
+      'Hysab Kitab imports match your balances: rows its export left without a date are kept, dated like the row above and tagged Date missing so you can find them, and transfers no longer go missing between accounts that looked like people.',
+      'A file with an amount of 0 or no account name now says so, instead of "couldn\'t read".',
+      'Back while typing puts the keyboard away, instead of closing the screen.',
+    ],
+  ),
+  (
     version: '1.1.1',
     date: '2026-12',
     notes: [

@@ -5191,6 +5191,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try it'**
   String get tryIt;
+
+  /// Button on an entry's page (#215): opens Add filled in from this entry, dated today.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get duplicate;
+
+  /// In the long-press menu on an entry: the same as duplicate, but it opens the Add screen first.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate…'**
+  String get duplicateEllipsis;
+
+  /// Under duplicateEllipsis in the long-press menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens a copy, to change the date or anything else first'**
+  String get duplicateHint;
+
+  /// Under the amount when the Add screen opened as a Duplicate; date is the original entry's day ("Today", "Wed, Dec 2").
+  ///
+  /// In en, this message translates to:
+  /// **'A copy of the entry from {date}'**
+  String duplicateNote(String date);
+
+  /// Long-press menu on an entry: saves a copy dated now at once (#215).
+  ///
+  /// In en, this message translates to:
+  /// **'Add again today'**
+  String get addAgainToday;
+
+  /// Under addAgainToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves a copy dated today; you can undo it'**
+  String get addAgainTodayHint;
+
+  /// Toast after Add again today, with Undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Added again for today'**
+  String get addedAgain;
+
+  /// Settings → Appearance switch (#216): smaller entry rows. Off by default.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact lists'**
+  String get compactLists;
+
+  /// Under compactLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Smaller rows, so more entries fit on screen'**
+  String get compactListsHint;
 }
 
 class _AppLocalizationsDelegate

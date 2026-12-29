@@ -83,7 +83,7 @@ mean "did it in the app".
 
 | Event | Params | Answers |
 |---|---|---|
-| `entry_added` / `entry_edited` | `type` (expense, income, transfer, udhaar…), `seconds` (open → save), `has_note`, `has_receipt`, `has_tags`, `backdated` (yes / no), `repeat` (frequency), `split` (categories), `between` (people, person_account), `via` (reminder) | What people record, how fast, which fields they use |
+| `entry_added` / `entry_edited` | `type` (expense, income, transfer, udhaar…), `seconds` (open → save), `has_note`, `has_receipt`, `has_tags`, `backdated` (yes / no), `repeat` (frequency), `split` (categories), `between` (people, person_account), `via` (reminder; duplicate: Add opened from Duplicate; add_again: saved from a row's long-press, no editor) | What people record, how fast, which fields they use |
 | `quick_action` | `tile` | Which Home shortcuts earn their place |
 | `home_arrange` | `step` (open, move, hide, add, actions, reset) | Do people arrange Home, and what they change |
 | `arrange_intro` | `how` (tried / not_now) | Does the one-time Arrange Home spotlight get tried |
@@ -131,7 +131,7 @@ and resume, and when the setting changes.
 | `home_country` | PK, IN… or auto (the bank list's country, not GA's geo Country) |
 | `theme` | system, light, dark |
 | `month_start` | 1–28 (salary date) |
-| `hide_balances`, `app_lock`, `auto_backup`, `daily_reminder`, `net_worth_loans` | true / false |
+| `hide_balances`, `app_lock`, `auto_backup`, `daily_reminder`, `net_worth_loans`, `compact_lists` | true / false |
 | `drive_backup` | connected / disconnected |
 | `accounts_layout` | row / grid |
 | `entries` | 0, 1-9, 10-49, 50-199, 200-999, 1000+ |
@@ -160,8 +160,8 @@ already says 14.
 `hide_balances`, `app_lock`, `auto_backup`, `daily_reminder`,
 `net_worth_loans`, `drive_backup`, `accounts_layout`, `entries`,
 `accounts`, `people`, `currencies`, `uses_budgets`, `uses_recurring`,
-`uses_to_pay`, `install_age`, `imported_from`. That's 21 of the 25
-allowed.
+`uses_to_pay`, `install_age`, `imported_from`, `compact_lists`. That's
+22 of the 25 allowed.
 
 **4. Custom metrics** (Admin → Custom definitions → Custom metrics):
 

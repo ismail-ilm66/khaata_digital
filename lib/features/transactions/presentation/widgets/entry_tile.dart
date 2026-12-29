@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/date_labels.dart';
 import '../../../../core/money/money.dart';
@@ -10,6 +11,7 @@ import '../../../../core/widgets/app_icons.dart';
 import '../../../../core/widgets/tinted_badge.dart';
 import '../../../categories/presentation/category_badge.dart';
 import '../../../people/presentation/person_badge.dart';
+import '../../../settings/presentation/cubit/preference_cubits.dart';
 import '../../domain/ledger_entry.dart';
 import '../../domain/transaction_type.dart';
 
@@ -25,6 +27,23 @@ class StatementRows {
   final bool masked;
 }
 
+/// What the user wrote is what they recognise: a note leads, with the
+/// category under it. Transfers and udhaar keep accounts / the person.
+bool _noteLeads(EntryView view) =>
+    view.entry.type != TransactionType.transfer &&
+    !view.isUdhaar &&
+    view.entry.note.isNotEmpty;
+
+/// A row's first line: the note, the category, the person, or From → To.
+String entryTitle(BuildContext context, EntryView view) {
+  final e = view.entry;
+  if (e.type == TransactionType.transfer) {
+    return '${view.accountName} → ${view.toAccountName ?? '—'}';
+  }
+  if (view.isUdhaar) return view.personName ?? context.l10n.person;
+  return _noteLeads(view) ? e.note : context.categoryName(view.category);
+}
+
 /// One transaction in a list: badge, what it was (the note when there is
 /// one), category and account, and amount. [showDate] puts the day first
 /// in the subtitle, for lists without day headings (sorted by amount).
@@ -33,12 +52,16 @@ class EntryTile extends StatelessWidget {
     this.view, {
     super.key,
     this.onTap,
+    this.onLongPress,
     this.showDate = false,
     this.statement,
   });
 
   final EntryView view;
   final VoidCallback? onTap;
+
+  /// The entry's actions (lists, #215).
+  final VoidCallback? onLongPress;
   final bool showDate;
   final StatementRows? statement;
 
@@ -49,16 +72,11 @@ class EntryTile extends StatelessWidget {
     final transfer = e.type == TransactionType.transfer;
 
     final udhaar = view.isUdhaar;
-    // What the user wrote is what they recognise: a note leads, with the
-    // category under it. Transfers and udhaar keep accounts / the person.
-    final noteLeads = !transfer && !udhaar && e.note.isNotEmpty;
-    final title = transfer
-        ? '${view.accountName} → ${view.toAccountName ?? '—'}'
-        : udhaar
-        ? view.personName ?? context.l10n.person
-        : noteLeads
-        ? e.note
-        : context.categoryName(view.category);
+    // Settings → Compact lists (#216): a smaller badge, less padding.
+    final compact = context.watch<CompactListsCubit>().state;
+    final badge = compact ? 32.0 : 40.0;
+    final noteLeads = _noteLeads(view);
+    final title = entryTitle(context, view);
     final subtitle = [
       if (showDate) context.dayLabel(e.occurredAt.toLocal()),
       if (view.pairedWith case final other?)
@@ -81,18 +99,19 @@ class EntryTile extends StatelessWidget {
 
     return InkWell(
       onTap: onTap,
+      onLongPress: onLongPress,
       child: Padding(
-        padding: const EdgeInsets.symmetric(
+        padding: EdgeInsets.symmetric(
           horizontal: AppSpacing.l,
-          vertical: AppSpacing.m,
+          vertical: compact ? AppSpacing.xs + 2 : AppSpacing.m,
         ),
         child: Row(
           children: [
             transfer
-                ? TintedBadge(icon: AppIcons.transfer, size: 40)
+                ? TintedBadge(icon: AppIcons.transfer, size: badge)
                 : udhaar
-                ? PersonBadge(view.personName ?? '?')
-                : CategoryBadge(view.category),
+                ? PersonBadge(view.personName ?? '?', size: badge)
+                : CategoryBadge(view.category, size: badge),
             const SizedBox(width: kBadgeGap),
             Expanded(
               child: Column(

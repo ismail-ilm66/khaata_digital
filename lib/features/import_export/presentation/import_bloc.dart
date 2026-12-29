@@ -184,6 +184,9 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
   /// The chosen file's shape, for [_report].
   var _file = const ImportIssue(problem: '', step: 'read');
 
+  /// A Hysab Kytab / Kharcha file's rows, for [_shape].
+  List<List<String>> _hkRows = const [];
+
   /// What kind of file is being imported (Hysab Kytab, a mapped CSV…),
   /// for Analytics; empty before one is read.
   String get format => _file.format;
@@ -244,6 +247,7 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
     _reported.clear();
     _picked = e.file;
     _issueId = null;
+    _hkRows = const [];
     _file = ImportIssue(
       problem: '',
       step: 'read',
@@ -266,6 +270,7 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
       );
       if (ImportService.isHysabKytab(rows)) {
         _file = _file.copyWith(format: ImportFormat.hysabKytab.name);
+        _hkRows = rows;
         final draft = await _import.draftFile(
           sheets,
           currency: _currency.state,
@@ -327,18 +332,29 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
     }
   }
 
-  /// For a mapped file, the shape of the first row that didn't read:
-  /// which column it was and how its cells look, masked (#198).
+  /// The shape of the first row that didn't read: its date and amount
+  /// cells (with the column for a mapped file), masked (#198, #217).
   String _shape(ImportDraft draft) {
-    final m = state.mapping;
-    if (draft.format != ImportFormat.mapped || m == null) return '';
     final bad = draft.warnings
         .where((w) => w.kind == ExchangeWarningKind.unreadableRow)
         .firstOrNull;
-    if (bad == null || bad.row < 1 || bad.row > state.rows.length) return '';
+    if (bad == null) return '';
+    String masked(String s) => '"${ImportIssue.mask(s)}"';
+    if (draft.format == ImportFormat.hysabKytab) {
+      final k = HkSheet.keyCells(_hkRows, bad.row);
+      if (k == null) return '';
+      // Kharcha and Hysab Kytab's type words aren't personal; others are
+      // masked like the rest.
+      final known = const ['expense', 'income', 'transfer'];
+      final type = known.contains(k.type.toLowerCase())
+          ? k.type
+          : ImportIssue.mask(k.type);
+      return 'date ${masked(k.date)} amount ${masked(k.amount)} type "$type"';
+    }
+    final m = state.mapping;
+    if (m == null || bad.row < 1 || bad.row > state.rows.length) return '';
     final r = state.rows[bad.row - 1];
-    String cell(int? i) =>
-        i != null && i < r.length ? '"${ImportIssue.mask(r[i])}"' : '-';
+    String cell(int? i) => i != null && i < r.length ? masked(r[i]) : '-';
     return 'date ${cell(m.date)} amount ${cell(m.amount)} '
         'order ${m.dateOrder.name}';
   }

@@ -112,6 +112,24 @@ class LedgerEntry extends Equatable {
     splitGroup: splitGroup,
   );
 
+  /// A new entry like this one on [at] (#215): no receipts, no split
+  /// group (a split is copied part by part into a new one).
+  EntryDraft copyDraft(DateTime at) => EntryDraft(
+    type: type,
+    amount: amount.abs(),
+    accountId: accountId,
+    toAccountId: toAccountId,
+    toAmount: toAmount,
+    fxRateMicros: fxRateMicros,
+    categoryId: categoryId,
+    personId: personId,
+    occurredAt: at,
+    note: note,
+    place: place,
+    tags: tags,
+    events: events,
+  );
+
   @override
   List<Object?> get props => [
     id,

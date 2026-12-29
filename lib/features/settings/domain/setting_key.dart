@@ -85,6 +85,9 @@ enum SettingKey {
   /// #204): JSON, see `HomeLayout`; empty = the standard layout.
   homeLayout(''),
 
+  /// Smaller entry rows, so more fit on screen (#216). Off by default.
+  compactLists('false'),
+
   /// The Arrange Home spotlight has been shown, or the first-run tour
   /// (which has that step) was (DECISIONS #204).
   arrangeIntroDone('false'),
@@ -145,6 +148,7 @@ enum SettingKey {
     netWorthLoans => 'net_worth_loans',
     homeAccountsGrid => 'home_accounts_grid',
     homeLayout => 'home_layout',
+    compactLists => 'compact_lists',
     // Renamed from arrange_intro_done: a 1.1.1 test build marked it
     // without showing anything.
     arrangeIntroDone => 'arrange_intro_shown',

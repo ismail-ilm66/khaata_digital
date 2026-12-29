@@ -267,6 +267,18 @@ class TransactionsRepositoryImpl implements TransactionsRepository {
     return ids;
   });
 
+  @override
+  Future<String?> duplicate(String id, DateTime at) async {
+    final entry = await byId(id);
+    if (entry == null) return null;
+    final group = entry.splitGroup;
+    final parts = group == null ? [entry] : await splitParts(group);
+    if (parts.length < 2) return save(entry.copyDraft(at));
+    return (await saveSplit([
+      for (final p in parts) (id: null, draft: p.copyDraft(at)),
+    ])).first;
+  }
+
   static EntryDraft _withGroup(EntryDraft d, String? group) => EntryDraft(
     type: d.type,
     amount: d.amount,
@@ -325,6 +337,43 @@ class TransactionsRepositoryImpl implements TransactionsRepository {
           );
         }
         return PeriodTotals(income: income, expense: expense);
+      });
+
+  @override
+  Stream<EntrySummary> watchSummary(EntryQuery q) => _dao
+      .entrySummary(
+        types: q.types,
+        accountIds: q.accountIds,
+        categoryIds: q.categoryIds,
+        tagNames: q.tags,
+        personIds: q.personIds,
+        excludeUdhaar: q.excludeUdhaar,
+        onlyUdhaar: q.onlyUdhaar,
+        search: q.search,
+        fromMillis: q.range?.startMillis,
+        toMillis: q.range?.endMillis,
+      )
+      .watch()
+      .map((rows) {
+        var count = 0;
+        final income = <Currency, Money>{};
+        final expense = <Currency, Money>{};
+        for (final r in rows) {
+          count += r.count;
+          if (r.udhaar) continue;
+          final into = switch (r.type) {
+            TransactionType.income => income,
+            TransactionType.expense => expense,
+            _ => null,
+          };
+          if (into == null) continue;
+          final c = Currency.of(r.currency);
+          into[c] = Money(r.total, c);
+        }
+        return EntrySummary(
+          count: count,
+          totals: PeriodTotals(income: income, expense: expense),
+        );
       });
 
   @override

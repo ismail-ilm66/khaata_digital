@@ -3066,4 +3066,36 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get tryIt => 'চেষ্টা করুন';
+
+  @override
+  String get duplicate => 'কপি করুন';
+
+  @override
+  String get duplicateEllipsis => 'কপি করুন…';
+
+  @override
+  String get duplicateHint =>
+      'একটি কপি খোলে, যাতে আগে তারিখ বা অন্য কিছু বদলাতে পারেন';
+
+  @override
+  String duplicateNote(String date) {
+    return '$date-এর এন্ট্রির কপি';
+  }
+
+  @override
+  String get addAgainToday => 'আজ আবার যোগ করুন';
+
+  @override
+  String get addAgainTodayHint =>
+      'আজকের তারিখে একটি কপি সেভ হয়, আনডুও করতে পারেন';
+
+  @override
+  String get addedAgain => 'আজকের জন্য আবার যোগ হলো';
+
+  @override
+  String get compactLists => 'কমপ্যাক্ট তালিকা';
+
+  @override
+  String get compactListsHint =>
+      'ছোট সারি, যাতে স্ক্রিনে বেশি এন্ট্রি দেখা যায়';
 }

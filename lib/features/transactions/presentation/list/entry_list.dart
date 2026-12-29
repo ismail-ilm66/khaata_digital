@@ -15,9 +15,9 @@ import '../../domain/ledger_entry.dart';
 import '../../domain/transactions_repository.dart';
 import '../form/entry_editor_screen.dart';
 import '../widgets/day_header.dart';
+import '../widgets/entry_actions.dart';
 import '../widgets/entry_tile.dart';
 import 'transaction_list_bloc.dart';
-import '../../../../core/widgets/app_sheet.dart';
 
 /// The grouped list body shared by Transactions, Search and entry lists:
 /// one card per budget cycle with a small label for each day, and
@@ -184,19 +184,7 @@ class _SwipeableEntry extends StatelessWidget {
           await EntryEditor.open(context, editId: id);
           return false;
         }
-        final l = context.l10n;
-        final split = view.isSplitPart;
-        final pair = view.peoplePair;
-        return confirmSheet(
-          context,
-          title: split ? l.deleteSplitTitle : l.deleteEntryTitle,
-          message: pair != null
-              ? l.deletePeopleTransferBody(pair.from, pair.to)
-              : split
-              ? l.deleteSplitBody(view.splitCount)
-              : l.deleteEntryBody,
-          confirmLabel: l.delete,
-        );
+        return confirmDeleteEntry(context, view);
       },
       onDismissed: (_) {
         context.read<TransactionListBloc>().add(EntryDeleted(id));
@@ -216,6 +204,7 @@ class _SwipeableEntry extends StatelessWidget {
         showDate: showDate,
         statement: statement,
         onTap: () => context.push(Routes.entry(id)),
+        onLongPress: () => showEntryActions(context, view),
       ),
     );
   }

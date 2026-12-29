@@ -3066,4 +3066,36 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get tryIt => 'आज़माएँ';
+
+  @override
+  String get duplicate => 'कॉपी बनाएँ';
+
+  @override
+  String get duplicateEllipsis => 'कॉपी बनाएँ…';
+
+  @override
+  String get duplicateHint =>
+      'एक कॉपी खुलती है, ताकि पहले तारीख़ या कुछ और बदल सकें';
+
+  @override
+  String duplicateNote(String date) {
+    return '$date वाली एंट्री की कॉपी';
+  }
+
+  @override
+  String get addAgainToday => 'आज फिर से जोड़ें';
+
+  @override
+  String get addAgainTodayHint =>
+      'आज की तारीख़ से कॉपी सेव हो जाती है, वापस भी ले सकते हैं';
+
+  @override
+  String get addedAgain => 'आज के लिए फिर से जुड़ गया';
+
+  @override
+  String get compactLists => 'कॉम्पैक्ट सूचियाँ';
+
+  @override
+  String get compactListsHint =>
+      'छोटी पंक्तियाँ, ताकि स्क्रीन पर ज़्यादा एंट्री दिखें';
 }

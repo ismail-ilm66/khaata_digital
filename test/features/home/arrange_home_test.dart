@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:khaata_digital/features/people/presentation/people_screen.dart';
 import 'package:khaata_digital/app.dart';
 import 'package:khaata_digital/core/db/app_database.dart';
 import 'package:khaata_digital/features/categories/domain/category_kind.dart';
@@ -212,6 +213,21 @@ void main() {
       await reveal(t, find.byKey(const Key('homePeople')));
       expect(find.byKey(const Key('receivable')), findsOneWidget);
       expect(find.byKey(const Key('needsAttention')), findsNothing);
+
+      // Its title opens People over Home, so back comes home instead of
+      // leaving the app.
+      await t.tap(
+        find.descendant(
+          of: find.byKey(const Key('homePeople')),
+          matching: find.text('People'),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(find.byType(PeopleScreen), findsOneWidget);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      expect(find.byType(PeopleScreen), findsNothing);
+      expect(find.byKey(const Key('homePeople')), findsOneWidget);
     });
 
     testWidgets('an added section with nothing in it says so', (t) async {

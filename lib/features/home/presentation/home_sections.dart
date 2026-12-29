@@ -148,7 +148,7 @@ class HomePeople extends StatelessWidget {
     return Section(
       key: const Key('homePeople'),
       title: context.l10n.people,
-      onTap: () => context.go(Routes.people),
+      onTap: () => context.push(Routes.people),
       child: rows.isEmpty
           ? const HomeSectionEmpty()
           : SurfaceCard(children: rows),

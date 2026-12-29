@@ -58,6 +58,10 @@ abstract final class EntryEditor {
   static Future<void> open(BuildContext context, {String? editId}) =>
       context.push(editId == null ? Routes.addEntry : Routes.editEntry(editId));
 
+  /// A new entry filled in from [id], dated now (Duplicate, #215).
+  static Future<void> duplicate(BuildContext context, String id) =>
+      context.push(Routes.addEntry, extra: EntryEditorArgs(copyOf: id));
+
   /// A new entry of [type] (Home's quick actions); a transfer can go
   /// straight into the first account of [toAccountType].
   static Future<void> start(
@@ -106,9 +110,13 @@ class EntryEditorArgs {
     this.toPay,
     this.toAccountType,
     this.fromReminder = false,
+    this.copyOf,
   });
 
   final TransactionType type;
+
+  /// Duplicate: the entry to start from.
+  final String? copyOf;
 
   /// Opened by tapping a reminder to add spending: the saved entry says
   /// so (`entry_added via: reminder`), to measure the reminders.
@@ -144,6 +152,7 @@ class EntryEditorScreen extends StatelessWidget {
         ..add(
           FormStarted(
             editId: editId,
+            copyOf: args?.copyOf,
             type: args?.type ?? TransactionType.expense,
             toAccountType: args?.toAccountType,
             udhaar: args?.udhaar,
@@ -223,7 +232,9 @@ class _EditorState extends State<_Editor> {
                           if (s.transferLoan != null)
                             'between': 'person_account',
                           if (widget.fromReminder && s.editingId == null)
-                            'via': 'reminder',
+                            'via': 'reminder'
+                          else if (s.copiedFrom != null)
+                            'via': 'duplicate',
                           // How it was filled in, never what (#196).
                           'seconds': DateTime.now()
                               .difference(_opened)
@@ -297,6 +308,8 @@ class _EditorState extends State<_Editor> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
                                 _AmountHero(state: s, typing: typing),
+                                if (s.copiedFrom case final from?)
+                                  _CopyNote(from),
                                 if (s.isTransfer)
                                   _TransferEnds(state: s)
                                 else
@@ -2222,4 +2235,35 @@ Future<void> _chooseRepeat(
     },
   );
   if (result != null) bloc.add(RepeatChanged(result.$1, remind: result.$2));
+}
+
+/// Under the amount on a Duplicate: where it came from, so a copy is never
+/// mistaken for the original being edited.
+class _CopyNote extends StatelessWidget {
+  const _CopyNote(this.from);
+
+  final DateTime from;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppSpacing.m),
+      child: Row(
+        key: const Key('copyNote'),
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(AppIcons.duplicate, size: 16, color: c.inkMuted),
+          const SizedBox(width: AppSpacing.xs),
+          Flexible(
+            child: Text(
+              context.l10n.duplicateNote(context.dayLabel(from)),
+              textAlign: TextAlign.center,
+              style: context.text.bodySmall,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

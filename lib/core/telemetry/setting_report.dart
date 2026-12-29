@@ -38,6 +38,7 @@ import '../../features/settings/domain/setting_key.dart';
     property: null,
   ),
   SettingKey.netWorthLoans => (value: stored, property: 'net_worth_loans'),
+  SettingKey.compactLists => (value: stored, property: 'compact_lists'),
   SettingKey.homeAccountsGrid => (
     value: stored == 'true' ? 'grid' : 'row',
     property: 'accounts_layout',

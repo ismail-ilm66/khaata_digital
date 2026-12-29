@@ -35,6 +35,7 @@ sealed class TransactionFormEvent {
 final class FormStarted extends TransactionFormEvent {
   const FormStarted({
     this.editId,
+    this.copyOf,
     this.type = TransactionType.expense,
     this.toAccountType,
     this.udhaar,
@@ -45,6 +46,10 @@ final class FormStarted extends TransactionFormEvent {
     this.plannedPaymentId,
   });
   final String? editId;
+
+  /// Opens pre-filled from this entry, but as a new one dated now, with no
+  /// receipts or warranty (Duplicate, #215).
+  final String? copyOf;
   final TransactionType type;
 
   /// A transfer into the first account of this type (Home's Invest);
@@ -223,6 +228,7 @@ class TransactionFormState extends Equatable {
   const TransactionFormState({
     this.status = FormStatus.loading,
     this.editingId,
+    this.copiedFrom,
     this.type = TransactionType.expense,
     this.amount = const AmountBuffer(),
     this.toAmount = const AmountBuffer(),
@@ -262,6 +268,9 @@ class TransactionFormState extends Equatable {
 
   final FormStatus status;
   final String? editingId;
+
+  /// A Duplicate: when the entry it was copied from happened.
+  final DateTime? copiedFrom;
   final TransactionType type;
   final AmountBuffer amount;
 
@@ -604,6 +613,7 @@ class TransactionFormState extends Equatable {
   }) => TransactionFormState(
     status: status ?? this.status,
     editingId: editingId ?? this.editingId,
+    copiedFrom: copiedFrom,
     type: type ?? this.type,
     amount: amount ?? this.amount,
     toAmount: toAmount ?? this.toAmount,
@@ -645,6 +655,7 @@ class TransactionFormState extends Equatable {
   List<Object?> get props => [
     status,
     editingId,
+    copiedFrom,
     type,
     amount,
     toAmount,
@@ -873,7 +884,8 @@ class TransactionFormBloc
       for (final s in accountSummaries) s.account.id: s.balance,
     };
 
-    if (e.editId case final id?) {
+    if (e.editId ?? e.copyOf case final id?) {
+      final copy = e.editId == null;
       var entry = await _transactions.byId(id);
       if (entry == null) {
         emit(state.copyWith(status: FormStatus.failed));
@@ -903,11 +915,12 @@ class TransactionFormBloc
         }
       }
       final split = parts.length > 1 && !pair;
-      final warranty = await _warranties.forTransaction(entry.id);
+      final warranty = copy ? null : await _warranties.forTransaction(entry.id);
       emit(
         TransactionFormState(
           status: FormStatus.ready,
-          editingId: entry.id,
+          editingId: copy ? null : entry.id,
+          copiedFrom: copy ? entry.occurredAt.toLocal() : null,
           type: pair ? TransactionType.transfer : entry.type,
           amount: AmountBuffer.fromMoney(
             split
@@ -925,11 +938,11 @@ class TransactionFormBloc
           categoryId: entry.categoryId,
           personId: entry.personId,
           place: entry.place,
-          occurredAt: entry.occurredAt.toLocal(),
+          occurredAt: copy ? DateTime.now() : entry.occurredAt.toLocal(),
           note: entry.note,
           tags: entry.tags,
           events: entry.events,
-          keptAttachments: entry.attachments,
+          keptAttachments: copy ? const [] : entry.attachments,
           accounts: accounts,
           categories: categories,
           frequentCategoryIds: frequent,
@@ -937,19 +950,19 @@ class TransactionFormBloc
           homeCurrency: home,
           isUdhaar: !pair && entry.personId != null,
           people: people,
-          splitGroup: group,
+          splitGroup: copy ? null : group,
           firstLineAuto: false,
           balances: balances,
           accountBalances: accountBalances,
           toPersonId: pair ? gave.personId : null,
-          pairIds: pair ? (from: received.id, to: gave.id) : null,
+          pairIds: pair && !copy ? (from: received.id, to: gave.id) : null,
           warranty: warranty?.toDraft(),
           warrantyOn: warranty?.transactionId,
           lines: split
               ? [
                   for (final p in parts)
                     CategoryLine(
-                      id: p.id,
+                      id: copy ? null : p.id,
                       categoryId: p.categoryId,
                       minor: p.amount.minor,
                     ),

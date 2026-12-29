@@ -3068,4 +3068,34 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tryIt => 'Try it';
+
+  @override
+  String get duplicate => 'Duplicate';
+
+  @override
+  String get duplicateEllipsis => 'Duplicate…';
+
+  @override
+  String get duplicateHint =>
+      'Opens a copy, to change the date or anything else first';
+
+  @override
+  String duplicateNote(String date) {
+    return 'A copy of the entry from $date';
+  }
+
+  @override
+  String get addAgainToday => 'Add again today';
+
+  @override
+  String get addAgainTodayHint => 'Saves a copy dated today; you can undo it';
+
+  @override
+  String get addedAgain => 'Added again for today';
+
+  @override
+  String get compactLists => 'Compact lists';
+
+  @override
+  String get compactListsHint => 'Smaller rows, so more entries fit on screen';
 }
