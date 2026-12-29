@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -55,6 +56,7 @@ class FirebaseTelemetry implements Telemetry {
     final previous = FlutterError.onError;
     FlutterError.onError = (details) {
       previous?.call(details);
+      if (isOfflinePicture(details)) return;
       unawaited(crashes.recordFlutterFatalError(details));
     };
     PlatformDispatcher.instance.onError = (error, stack) {
@@ -62,6 +64,23 @@ class FirebaseTelemetry implements Telemetry {
       return true;
     };
   }
+
+  /// A picture from the internet (a promoted app's icon) that couldn't
+  /// download because the phone is offline or the connection dropped.
+  /// Expected, and the picture shows its letter instead, so it isn't a
+  /// crash; Flutter reports it only when no picture is still waiting for
+  /// it (the screen was left first). A server's error (a broken link)
+  /// is still reported.
+  @visibleForTesting
+  static bool isOfflinePicture(FlutterErrorDetails details) =>
+      details.library == 'image resource service' &&
+      switch (details.exception) {
+        SocketException() ||
+        HttpException() ||
+        HandshakeException() ||
+        TimeoutException() => true,
+        _ => false,
+      };
 
   /// The route showing, to report again when a sheet over it closes.
   String? _route;
