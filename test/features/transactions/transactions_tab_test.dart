@@ -239,4 +239,16 @@ void main() {
     await sortBy(t, 'Oldest first');
     expect(order(t), ['Tea', 'Rent share', 'Groceries']);
   });
+
+  // User screenshot: "Export option here if possible? csv and pdf" (#228).
+  testWidgets('Export beside search offers this month or everything', (
+    t,
+  ) async {
+    await open(t);
+    await t.tap(find.byKey(const Key('exportButton')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('exportScope')), findsOneWidget);
+    expect(find.byKey(const Key('exportFormat')), findsOneWidget);
+    expect(find.text('CSV'), findsOneWidget);
+  });
 }

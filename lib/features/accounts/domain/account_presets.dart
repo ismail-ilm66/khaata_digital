@@ -387,6 +387,23 @@ abstract final class AccountPresets {
       monogram: 'NS',
       aliases: ['CDNS', 'Qaumi Bachat', 'National Savings Centre'],
     ),
+    // Fuel cards (#227).
+    AccountPreset(
+      key: 'totalinfinity',
+      name: 'Total Infinity Card',
+      type: AccountType.card,
+      color: 0xFFE4002B,
+      monogram: 'TI',
+      aliases: ['Total Infinity', 'TotalEnergies Card', 'Total Parco Card'],
+    ),
+    AccountPreset(
+      key: 'psocard',
+      name: 'PSO Card',
+      type: AccountType.card,
+      color: 0xFF00843D,
+      monogram: 'PSO',
+      aliases: ['PSO Cards', 'PSO Fleet Card'],
+    ),
   ];
 
   /// Offered in every country (freelancers, remittances).
@@ -412,6 +429,31 @@ abstract final class AccountPresets {
       type: AccountType.wallet,
       color: 0xFFFF4800,
       monogram: 'PO',
+    ),
+    // Dollar accounts and remittances for freelancers (#227).
+    AccountPreset(
+      key: 'elevatepay',
+      name: 'Elevate Pay',
+      type: AccountType.wallet,
+      color: 0xFF2E37E6,
+      monogram: 'EP',
+      aliases: ['Elevate'],
+    ),
+    AccountPreset(
+      key: 'nsave',
+      name: 'Nsave',
+      type: AccountType.wallet,
+      color: 0xFFEE1C25,
+      monogram: 'NS',
+      aliases: ['N Save'],
+    ),
+    AccountPreset(
+      key: 'acemoney',
+      name: 'ACE Money Transfer',
+      type: AccountType.wallet,
+      color: 0xFFD7192D,
+      monogram: 'ACE',
+      aliases: ['ACE Money', 'ACE'],
     ),
   ];
 

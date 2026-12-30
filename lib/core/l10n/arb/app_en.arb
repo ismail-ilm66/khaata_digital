@@ -2039,6 +2039,15 @@
   "@homeCardDeep": {
     "description": "homeCard choice: a deep green card with In and Out in columns."
   },
+  "addToAccount": "Add to {account}",
+  "@addToAccount": {
+    "description": "Account page button: a new entry in this account.",
+    "placeholders": {"account": {"type": "String"}}
+  },
+  "addHere": "Add here",
+  "@addHere": {
+    "description": "Account page button when the account name is too long for addToAccount."
+  },
   "calculator": "Calculator",
   "@calculator": {
     "description": "Button beside the amount on Add/Edit entry (#219), and the title of the calculator sheet it opens."

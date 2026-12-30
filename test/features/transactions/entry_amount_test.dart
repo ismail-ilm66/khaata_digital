@@ -63,10 +63,24 @@ void main() {
     expect(color, AppColors.light.ink);
   });
 
-  testWidgets('udhaar received: never income-green (a loan, not income)', (
-    t,
-  ) async {
-    final (_, color) = await render(t, TransactionType.income, personId: 'p');
-    expect(color, AppColors.light.ink);
+  // Udhaar in colour (#227): received green, gave red.
+  testWidgets('udhaar received: plus, green', (t) async {
+    final (text, color) = await render(
+      t,
+      TransactionType.income,
+      personId: 'p',
+    );
+    expect(text, startsWith('+'));
+    expect(color, AppColors.light.income);
+  });
+
+  testWidgets('udhaar gave: minus, red', (t) async {
+    final (text, color) = await render(
+      t,
+      TransactionType.expense,
+      personId: 'p',
+    );
+    expect(text, startsWith('−'));
+    expect(color, AppColors.light.danger);
   });
 }

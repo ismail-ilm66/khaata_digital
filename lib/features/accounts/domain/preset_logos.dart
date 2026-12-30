@@ -1,6 +1,7 @@
 // Generated from the bundled assets/logos/*.webp (DECISIONS #199): the
 // presets with a logo. Regenerate when adding or removing one.
 const presetLogos = <String>{
+  'acemoney',
   'adcb',
   'akbank',
   'albaraka',
@@ -52,6 +53,7 @@ const presetLogos = <String>{
   'dibpk',
   'dohabank',
   'easypaisa',
+  'elevatepay',
   'enbd',
   'esewa',
   'everest',
@@ -108,12 +110,14 @@ const presetLogos = <String>{
   'nepalbank',
   'nicasia',
   'nimb',
+  'nsave',
   'ovo',
   'papara',
   'payoneer',
   'paypal',
   'paytm',
   'phonepe',
+  'psocard',
   'publicbank',
   'qib',
   'qicard',
@@ -146,6 +150,7 @@ const presetLogos = <String>{
   'tbi',
   'td',
   'tng',
+  'totalinfinity',
   'ubl',
   'upaisa',
   'upay',

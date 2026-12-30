@@ -18,6 +18,7 @@ import '../../../core/widgets/period_card.dart';
 import '../../../core/widgets/paged_scroll_listener.dart';
 import '../../../core/widgets/pill_button.dart';
 import '../../../core/widgets/watch.dart';
+import '../../import_export/presentation/export_sheet.dart';
 import '../../settings/presentation/cubit/preference_cubits.dart';
 import '../domain/entry_query.dart';
 import '../domain/transactions_repository.dart';
@@ -182,11 +183,36 @@ class _TransactionsViewState extends State<_TransactionsView> {
             context.read<TransactionListBloc>().add(const MoreRequested()),
         child: PageScaffold(
           title: l.navTransactions,
-          trailing: HeaderButton(
-            key: const Key('searchButton'),
-            icon: AppIcons.search,
-            tooltip: l.search,
-            onPressed: () => context.push(Routes.search),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Export what the list shows: its month (or all time) and
+              // filters, as Excel or CSV (#228, user email).
+              HeaderButton(
+                key: const Key('exportButton'),
+                icon: AppIcons.share,
+                tooltip: l.export,
+                onPressed: () => showExportSheet(
+                  context,
+                  view: q,
+                  viewLabel: _allTime
+                      ? l.allTime
+                      : cycle.label(
+                          shown,
+                          locale: Localizations.localeOf(
+                            context,
+                          ).toLanguageTag(),
+                        ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.s),
+              HeaderButton(
+                key: const Key('searchButton'),
+                icon: AppIcons.search,
+                tooltip: l.search,
+                onPressed: () => context.push(Routes.search),
+              ),
+            ],
           ),
           slivers: [
             SliverPadding(

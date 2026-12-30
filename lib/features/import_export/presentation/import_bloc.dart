@@ -360,8 +360,9 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
   }
 
   /// Why transfers found no other half (#223), e.g. "unpaired alone 3
-  /// twin 60 size 2 taken 0, e.g. date "99/99/9999" amount "-9999"": counts
-  /// and one masked example, nothing personal.
+  /// twin 60 size 2 taken 0 cat 0 desc 2 named 0, e.g. date "99/99/9999"
+  /// amount "-9999"": counts (and what else those rows carry, #227) and
+  /// one masked example, nothing personal.
   String _unpairedShape(ImportDraft draft, String Function(String) masked) {
     if (draft.format != ImportFormat.hysabKytab) return '';
     final lines = [
@@ -370,9 +371,11 @@ class ImportBloc extends Bloc<ImportEvent, ImportState> {
     ];
     if (lines.isEmpty) return '';
     final r = HkSheet.unpairedReasons(_hkRows, lines);
+    final c = HkSheet.unpairedCells(_hkRows, lines);
     final k = HkSheet.keyCells(_hkRows, lines.first);
     return 'unpaired alone ${r.alone} twin ${r.twin} size ${r.size} '
-        'taken ${r.taken}'
+        'taken ${r.taken} cat ${c.category} desc ${c.description} '
+        'named ${c.named}'
         '${k == null ? '' : ', e.g. date ${masked(k.date)} amount ${masked(k.amount)}'}';
   }
 

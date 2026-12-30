@@ -5264,6 +5264,18 @@ abstract class AppLocalizations {
   /// **'Deep green'**
   String get homeCardDeep;
 
+  /// Account page button: a new entry in this account.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to {account}'**
+  String addToAccount(String account);
+
+  /// Account page button when the account name is too long for addToAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add here'**
+  String get addHere;
+
   /// Button beside the amount on Add/Edit entry (#219), and the title of the calculator sheet it opens.
   ///
   /// In en, this message translates to:

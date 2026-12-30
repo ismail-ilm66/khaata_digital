@@ -125,6 +125,14 @@ void main() {
       expect(find.text('Ahmed'), findsWidgets);
       expect(find.byKey(const Key('openingLine')), findsOneWidget);
       expect(find.text('Starting balance'), findsOneWidget);
+      // Before everything, so no day of its own (#227).
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('openingLine')),
+          matching: find.text('Owed you'),
+        ),
+        findsOneWidget,
+      );
       expect(await balanceOf(t, 'Ahmed'), {Currency.pkr: rs(5000)});
       final cash = (await t.runAsync(() => db.accountsDao.balances()))!;
       expect(cash.single.balanceMinor, 0, reason: 'no account moved');

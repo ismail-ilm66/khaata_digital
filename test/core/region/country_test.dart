@@ -53,7 +53,14 @@ void main() {
       expect(gb.first, 'Cash');
       expect(gb, containsAll(['Barclays', 'Monzo']));
       expect(gb, isNot(contains('HBL')));
-      expect(gb.sublist(gb.length - 3), ['PayPal', 'Wise', 'Payoneer']);
+      expect(gb.sublist(gb.length - 6), [
+        'PayPal',
+        'Wise',
+        'Payoneer',
+        'Elevate Pay',
+        'Nsave',
+        'ACE Money Transfer',
+      ]);
       expect(names('PK'), containsAll(['HBL', 'Easypaisa']));
       expect(names('BD'), containsAll(['bKash', 'Nagad', 'BRAC Bank']));
       expect(names('ID'), containsAll(['GoPay', 'DANA', 'BCA']));
@@ -66,7 +73,15 @@ void main() {
       );
       expect(Countries.byCode('NP')!.currencyCode, 'NPR');
       expect(Countries.byCode('IQ')!.currencyCode, 'IQD');
-      expect(names('ZZ'), ['Cash', 'PayPal', 'Wise', 'Payoneer']);
+      expect(names('ZZ'), [
+        'Cash',
+        'PayPal',
+        'Wise',
+        'Payoneer',
+        'Elevate Pay',
+        'Nsave',
+        'ACE Money Transfer',
+      ]);
     });
 
     test('every country with its own list has its own banks', () {
@@ -113,6 +128,9 @@ void main() {
         'PayPal',
         'Wise',
         'Payoneer',
+        'Elevate Pay',
+        'Nsave',
+        'ACE Money Transfer',
       ]);
     });
 
@@ -169,6 +187,22 @@ void main() {
       expect(key('Bank of China'), 'boc');
       expect(key('First Women Bank'), isNot('firstbank'));
       expect(key('Meezan Bank'), 'meezan');
+    });
+
+    test('fuel cards and freelancer wallets by name (#227)', () {
+      String? key(String n) => AccountPresets.match(n)?.key;
+      expect(key('Total Infinity'), 'totalinfinity');
+      expect(key('PSO Card'), 'psocard');
+      expect(key('Elevate Pay'), 'elevatepay');
+      expect(key('Nsave USD'), 'nsave');
+      expect(key('ACE Money Transfer'), 'acemoney');
+      // Plain words stay plain.
+      expect(key('Total savings'), isNot('totalinfinity'));
+      expect(key('Petrol'), isNull);
+      final pk = AccountPresets.forCountry(
+        Countries.pakistan.code,
+      ).map((p) => p.key);
+      expect(pk, containsAll(['psocard', 'totalinfinity', 'nsave']));
     });
 
     test('the list: Pakistan first, A–Z, Other last, no duplicates', () {

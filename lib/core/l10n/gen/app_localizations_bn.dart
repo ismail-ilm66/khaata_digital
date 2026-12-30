@@ -3109,6 +3109,14 @@ class AppLocalizationsBn extends AppLocalizations {
   String get homeCardDeep => 'গাঢ় সবুজ';
 
   @override
+  String addToAccount(String account) {
+    return '$account-এ যোগ করুন';
+  }
+
+  @override
+  String get addHere => 'এখানে যোগ করুন';
+
+  @override
   String get calculator => 'ক্যালকুলেটর';
 
   @override

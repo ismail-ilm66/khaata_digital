@@ -10,6 +10,7 @@ import '../../../../core/widgets/fit_end.dart';
 import '../../../../core/widgets/app_icons.dart';
 import '../../../../core/widgets/tinted_badge.dart';
 import '../../../categories/presentation/category_badge.dart';
+import '../../../people/domain/person.dart';
 import '../../../people/presentation/person_badge.dart';
 import '../../../settings/presentation/cubit/preference_cubits.dart';
 import '../../domain/ledger_entry.dart';
@@ -114,93 +115,113 @@ class EntryTile extends StatelessWidget {
           horizontal: AppSpacing.l,
           vertical: compact ? AppSpacing.xs + 2 : AppSpacing.m,
         ),
-        child: Row(
-          // Three lines: the amount sits level with the first.
-          crossAxisAlignment: noteLine
-              ? CrossAxisAlignment.start
-              : CrossAxisAlignment.center,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            transfer
-                ? TintedBadge(icon: AppIcons.transfer, size: badge)
-                : udhaar
-                ? PersonBadge(view.personName ?? '?', size: badge)
-                : CategoryBadge(view.category, size: badge),
-            const SizedBox(width: kBadgeGap),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.text.titleSmall,
+            Row(
+              // Three lines: the amount sits level with the first.
+              crossAxisAlignment: noteLine
+                  ? CrossAxisAlignment.start
+                  : CrossAxisAlignment.center,
+              children: [
+                transfer
+                    ? TintedBadge(icon: AppIcons.transfer, size: badge)
+                    : udhaar
+                    ? PersonBadge(view.personName ?? '?', size: badge)
+                    : CategoryBadge(view.category, size: badge),
+                const SizedBox(width: kBadgeGap),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.text.titleSmall,
+                      ),
+                      if (subtitle.isNotEmpty ||
+                          e.attachments.isNotEmpty ||
+                          view.isSplitPart)
+                        Row(
+                          children: [
+                            if (view.isSplitPart) ...[
+                              Icon(
+                                AppIcons.splitPart,
+                                key: const Key('splitPartMark'),
+                                size: 13,
+                                color: c.inkMuted,
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                            ],
+                            if (e.attachments.isNotEmpty) ...[
+                              Icon(
+                                AppIcons.receipt,
+                                size: 13,
+                                color: c.inkMuted,
+                              ),
+                              const SizedBox(width: AppSpacing.xs),
+                            ],
+                            Expanded(
+                              child: Text(
+                                subtitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: context.text.bodySmall,
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
                   ),
-                  if (subtitle.isNotEmpty ||
-                      e.attachments.isNotEmpty ||
-                      view.isSplitPart)
-                    Row(
+                ),
+                const SizedBox(width: AppSpacing.s),
+                if (statement case final s?)
+                  FitEnd(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        if (view.isSplitPart) ...[
-                          Icon(
-                            AppIcons.splitPart,
-                            key: const Key('splitPartMark'),
-                            size: 13,
-                            color: c.inkMuted,
-                          ),
-                          const SizedBox(width: AppSpacing.xs),
-                        ],
-                        if (e.attachments.isNotEmpty) ...[
-                          Icon(AppIcons.receipt, size: 13, color: c.inkMuted),
-                          const SizedBox(width: AppSpacing.xs),
-                        ],
-                        Expanded(
-                          child: Text(
-                            subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                        AmountText(
+                          e.effectOn(s.accountId),
+                          signed: true,
+                          colored: !transfer,
+                          style: udhaar
+                              ? udhaarAmountStyle(
+                                  context,
+                                  e,
+                                  context.text.titleSmall,
+                                )
+                              : context.text.titleSmall,
+                        ),
+                        if (s.after[e.id] case final after?)
+                          AmountText(
+                            after,
+                            key: Key('balanceAfter-${e.id}'),
+                            masked: s.masked,
                             style: context.text.bodySmall,
                           ),
-                        ),
                       ],
                     ),
-                  if (noteLine)
-                    Text(
-                      e.note,
-                      key: const Key('entryNote'),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: context.text.bodySmall!.copyWith(
-                        color: c.inkMuted.withValues(alpha: 0.8),
-                      ),
-                    ),
-                ],
-              ),
+                  )
+                else
+                  FitEnd(child: EntryAmount(e, style: context.text.titleSmall)),
+              ],
             ),
-            const SizedBox(width: AppSpacing.s),
-            if (statement case final s?)
-              FitEnd(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    AmountText(
-                      e.effectOn(s.accountId),
-                      signed: true,
-                      colored: !transfer && !udhaar,
-                      style: context.text.titleSmall,
-                    ),
-                    if (s.after[e.id] case final after?)
-                      AmountText(
-                        after,
-                        key: Key('balanceAfter-${e.id}'),
-                        masked: s.masked,
-                        style: context.text.bodySmall,
-                      ),
-                  ],
+            // The note runs the full width, under the amount too (#228,
+            // user screenshot: notes cut short beside empty space).
+            if (noteLine)
+              Padding(
+                padding: EdgeInsetsDirectional.only(start: badge + kBadgeGap),
+                child: Text(
+                  e.note,
+                  key: const Key('entryNote'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.text.bodySmall!.copyWith(
+                    color: c.inkMuted.withValues(alpha: 0.8),
+                  ),
                 ),
-              )
-            else
-              FitEnd(child: EntryAmount(e, style: context.text.titleSmall)),
+              ),
           ],
         ),
       ),
@@ -219,13 +240,24 @@ class EntryAmount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final neutral =
-        entry.type == TransactionType.transfer || entry.personId != null;
+    final udhaar =
+        entry.personId != null && entry.type != TransactionType.transfer;
     return AmountText(
       entry.signedAmount,
       signed: entry.type == TransactionType.income,
-      colored: !neutral,
-      style: style,
+      colored: entry.type != TransactionType.transfer,
+      style: udhaar ? udhaarAmountStyle(context, entry, style) : style,
     );
   }
 }
+
+/// Udhaar in colour (#227, owner's call on user feedback): "I received"
+/// green like income, "I gave" red, so lending and getting paid back read at
+/// a glance. Ordinary spending stays ink.
+TextStyle? udhaarAmountStyle(
+  BuildContext context,
+  LedgerEntry entry,
+  TextStyle? style,
+) => UdhaarDirection.of(entry.type) == UdhaarDirection.gave
+    ? (style ?? context.text.bodyLarge!).copyWith(color: context.colors.danger)
+    : style;

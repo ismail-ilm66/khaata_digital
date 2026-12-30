@@ -860,6 +860,8 @@
   "homeCard": "होम कार्ड",
   "homeCardGreen": "हरा",
   "homeCardDeep": "गहरा हरा",
+  "addToAccount": "{account} में जोड़ें",
+  "addHere": "यहाँ जोड़ें",
   "calculator": "कैलकुलेटर",
   "calculatorUse": "{amount} इस्तेमाल करें",
   "currencyCommon": "आम",

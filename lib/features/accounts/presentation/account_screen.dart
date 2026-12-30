@@ -16,6 +16,7 @@ import '../../../core/widgets/watch.dart';
 import '../../security/presentation/reveal_balances.dart';
 import '../../settings/presentation/cubit/preference_cubits.dart';
 import '../../transactions/domain/entry_query.dart';
+import '../../transactions/presentation/form/entry_editor_screen.dart';
 import '../../transactions/presentation/list/entry_list.dart';
 import '../../transactions/presentation/list/filter_bar.dart';
 import '../../transactions/presentation/list/kind_pills.dart';
@@ -192,6 +193,32 @@ class _AccountViewState extends State<_AccountView> {
             ),
           ],
         ),
+        // Add an entry here without leaving the history (#227, picked B):
+        // Add opens over this page, so saving comes back to the same spot.
+        bottom: a.isArchived
+            ? null
+            : Center(
+                child: FilledButton.icon(
+                  key: const Key('addInAccount'),
+                  onPressed: () => EntryEditor.inAccount(context, a.id),
+                  // A pill that fits its label, not the full-width page action.
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 50),
+                    shape: const StadiumBorder(),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.l,
+                    ),
+                  ),
+                  icon: const Icon(AppIcons.add, size: 20),
+                  label: Text(
+                    a.name.characters.length <= 18
+                        ? l.addToAccount(a.name)
+                        : l.addHere,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
         slivers: [
           SliverPadding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.page),

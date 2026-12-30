@@ -3,6 +3,21 @@
 /// language for everything else.
 const List<({String version, String date, List<String> notes})> changelog = [
   (
+    version: '1.1.4',
+    date: '2026-12',
+    notes: [
+      'Entries show the category, the account and your note on lines of their own, so a long note no longer pushes the account out of sight. Compact lists keep two lines.',
+      'A deep green Home card: choose it in More → Settings → Home card, with money in and out side by side and the budget as a bar.',
+      'Import: transfers in Hysab Kytab\'s older export (one row per transfer) now come in as transfers between your accounts.',
+      'A person\'s starting balance no longer shows the day you added them, so it doesn\'t look like it was recorded today.',
+      'New accounts with their logos: Total Infinity Card and PSO Card, and Elevate Pay, Nsave and ACE Money Transfer in every country.',
+      'Add to an account from its own page: the account is already picked, and saving brings you back to the same place in its history.',
+      'Udhaar in colour: what you received in green, what you gave in red.',
+      'Export from Transactions: the button beside search saves the month you\'re looking at, with its filters, as Excel or CSV.',
+      'Home is more compact, and a note in a list uses the full width.',
+    ],
+  ),
+  (
     version: '1.1.3',
     date: '2026-12',
     notes: [
@@ -10,8 +25,6 @@ const List<({String version, String date, List<String> notes})> changelog = [
       'Banks and wallets for 11 more countries: Uganda, Kenya, Tanzania, Nigeria, Egypt, Jordan, Afghanistan, Sri Lanka, the Philippines, Singapore and New Zealand.',
       'Import: Hysab Kytab\'s account-data export now reads every row, including dates written like 12 Dec 2024.',
       'A file that can\'t be opened (say, one still in Google Drive) now says what to do instead of closing the app.',
-      'Entries show the category, the account and your note on lines of their own, so a long note no longer pushes the account out of sight. Compact lists keep two lines.',
-      'A deep green Home card: choose it in More → Settings → Home card, with money in and out side by side and the budget as a bar.',
     ],
   ),
   (

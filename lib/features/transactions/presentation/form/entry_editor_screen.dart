@@ -79,6 +79,13 @@ abstract final class EntryEditor {
     ),
   );
 
+  /// A new entry in [accountId] (an account's own page, #227).
+  static Future<void> inAccount(BuildContext context, String accountId) =>
+      context.push(
+        Routes.addEntry,
+        extra: EntryEditorArgs(accountId: accountId),
+      );
+
   /// Opens a new udhaar entry with [personId] (People screen actions).
   static Future<void> udhaar(
     BuildContext context, {
@@ -110,6 +117,7 @@ class EntryEditorArgs {
     this.amount,
     this.toPay,
     this.toAccountType,
+    this.accountId,
     this.fromReminder = false,
     this.copyOf,
   });
@@ -125,6 +133,9 @@ class EntryEditorArgs {
 
   /// A transfer into the first account of this type (Home's Invest).
   final AccountType? toAccountType;
+
+  /// Starts with this account picked.
+  final String? accountId;
 
   final UdhaarDirection? udhaar;
   final String? personId;
@@ -156,6 +167,7 @@ class EntryEditorScreen extends StatelessWidget {
             copyOf: args?.copyOf,
             type: args?.type ?? TransactionType.expense,
             toAccountType: args?.toAccountType,
+            accountId: args?.accountId,
             udhaar: args?.udhaar,
             personId: args?.personId,
             amount: args?.amount ?? args?.toPay?.amount,

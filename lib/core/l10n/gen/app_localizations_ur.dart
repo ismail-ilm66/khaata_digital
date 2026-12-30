@@ -3101,6 +3101,14 @@ class AppLocalizationsUr extends AppLocalizations {
   String get homeCardDeep => 'گہرا سبز';
 
   @override
+  String addToAccount(String account) {
+    return '$account میں شامل کریں';
+  }
+
+  @override
+  String get addHere => 'یہاں شامل کریں';
+
+  @override
   String get calculator => 'کیلکولیٹر';
 
   @override

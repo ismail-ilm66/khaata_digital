@@ -84,7 +84,7 @@ void main() {
       expect(issue.unpaired, 3);
       expect(
         issue.reason,
-        'unpaired alone 1 twin 2 size 0 taken 0, '
+        'unpaired alone 1 twin 2 size 0 taken 0 cat 0 desc 0 named 0, '
         'e.g. date "99/99/9999" amount "9999"',
       );
       expect('${issue.props}', isNot(contains('Meezan')));

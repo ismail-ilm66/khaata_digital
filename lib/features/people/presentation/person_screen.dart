@@ -22,6 +22,7 @@ import '../../../core/widgets/surface_card.dart';
 import '../../../core/widgets/tinted_badge.dart';
 import '../../settings/presentation/cubit/preference_cubits.dart';
 import '../../transactions/presentation/form/entry_editor_screen.dart';
+import '../../transactions/presentation/widgets/entry_tile.dart';
 import '../domain/person.dart';
 import 'person_badge.dart';
 import 'person_sheets.dart';
@@ -374,11 +375,14 @@ class _LedgerRow extends StatelessWidget {
         e != null && UdhaarDirection.of(e.type) == UdhaarDirection.gave;
     final note = w?.note ?? e?.note ?? '';
     // A write-off or a starting balance moved no money, so there's no
-    // account to name.
+    // account to name. The starting balance comes before everything, so it
+    // has no day of its own (#227): the day the person was added read as
+    // "recorded today" under older entries.
     final subtitle = [
       if (opening != null)
-        opening.isNegative ? l.youOwedBefore : l.owedYouBefore,
-      context.dayLabel(line.occurredAt.toLocal()),
+        opening.isNegative ? l.youOwedBefore : l.owedYouBefore
+      else
+        context.dayLabel(line.occurredAt.toLocal()),
       ?line.view?.accountName,
       if (note.isNotEmpty) note,
     ].join(' · ');
@@ -435,7 +439,12 @@ class _LedgerRow extends StatelessWidget {
               children: [
                 AmountText(
                   opening?.abs() ?? w?.amount.abs() ?? e!.amount,
-                  style: context.text.titleSmall,
+                  // Entries in colour like everywhere else; a starting
+                  // balance or a write-off moved no money and stays ink.
+                  colored: e != null && !gave,
+                  style: e == null
+                      ? context.text.titleSmall
+                      : udhaarAmountStyle(context, e, context.text.titleSmall),
                 ),
                 // The running total gives the balance away.
                 AmountText(

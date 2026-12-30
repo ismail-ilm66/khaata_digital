@@ -38,6 +38,7 @@ final class FormStarted extends TransactionFormEvent {
     this.copyOf,
     this.type = TransactionType.expense,
     this.toAccountType,
+    this.accountId,
     this.udhaar,
     this.personId,
     this.amount,
@@ -55,6 +56,9 @@ final class FormStarted extends TransactionFormEvent {
   /// A transfer into the first account of this type (Home's Invest);
   /// a plain transfer when there is none.
   final AccountType? toAccountType;
+
+  /// Opened from this account's page (#227): it starts picked.
+  final String? accountId;
 
   /// Paying something from the To-pay list: its category and title, and
   /// the item to mark paid once the entry is saved.
@@ -974,8 +978,10 @@ class TransactionFormBloc
     }
 
     // Nothing is pre-chosen: the account is picked each time, on purpose.
+    // Opened from an account's own page, that account is the obvious one.
     final base = TransactionFormState(
       status: FormStatus.ready,
+      accountId: accounts.any((a) => a.id == e.accountId) ? e.accountId : null,
       occurredAt: DateTime.now(),
       accounts: accounts,
       categories: categories,

@@ -267,6 +267,8 @@ abstract final class HkSheet {
         if (parsed[i].undated) undated.add(i);
       }
     }
+    // Every account the file names, for a transfer written as one row.
+    final accounts = _accountNames(parsed);
     for (var i = 0; i < parsed.length; i++) {
       if (used.contains(i)) continue;
       final r = parsed[i];
@@ -276,6 +278,14 @@ abstract final class HkSheet {
         continue;
       }
       final j = _partner(parsed, i, used, byDay, undated);
+      // Older exports write a transfer as one row (#227), naming the
+      // other account in its category or description.
+      final other = j == null ? _otherAccount(r, accounts) : null;
+      if (other != null) {
+        records.add(r.oneRowTransfer(other));
+        lines.add([r.line]);
+        continue;
+      }
       if (j == null) {
         warnings.add(
           ExchangeWarning(
@@ -293,6 +303,57 @@ abstract final class HkSheet {
       lines.add([r.line, parsed[j].line]);
     }
     return ExchangeResult(records, warnings, lines: lines);
+  }
+
+  /// Account names in the file, by their lower-case form.
+  static Map<String, String> _accountNames(List<_Row> rows) => {
+    for (final r in rows)
+      if (r.account != HkColumns.noAccount)
+        r.account.trim().toLowerCase(): r.account,
+  };
+
+  /// The other account a lone transfer row names: its category, or its
+  /// whole description, when that is another account in the file.
+  static String? _otherAccount(_Row r, Map<String, String> accounts) {
+    for (final cell in [r.category, r.description]) {
+      final other = accounts[cell?.trim().toLowerCase()];
+      if (other != null && other != r.account) return other;
+    }
+    return null;
+  }
+
+  /// What unpaired transfer rows carry beside their own account (#227),
+  /// for the report: how many have a category, a description, and either
+  /// naming an account in the file (counts only).
+  static ({int category, int description, int named}) unpairedCells(
+    List<List<String>> rows,
+    Iterable<int> lines,
+  ) {
+    var category = 0, description = 0, named = 0;
+    final header = headerIndex(rows);
+    if (header < 0) return (category: 0, description: 0, named: 0);
+    final col = _Columns(rows[header]);
+    final end = _end(rows, header);
+    final accounts = <String>{
+      for (var i = header + 1; i < end; i++)
+        col.get(rows[i], HkColumns.account).trim().toLowerCase(),
+    }..remove('');
+    for (final l in lines) {
+      final i = l - 1;
+      if (i <= header || i >= end) continue;
+      final cat = col.get(rows[i], HkColumns.category).trim();
+      final note = col.get(rows[i], HkColumns.description).trim();
+      final realCat =
+          cat.isNotEmpty &&
+          cat.toLowerCase() != HkColumns.noCategory.toLowerCase();
+      if (realCat) category++;
+      if (note.isNotEmpty) description++;
+      if (accounts.contains(cat.toLowerCase()) ||
+          accounts.contains(note.toLowerCase())) {
+        named++;
+      }
+    }
+    return (category: category, description: description, named: named);
   }
 
   /// Where this table ends: at the next table's title, or the last row.
@@ -613,6 +674,7 @@ class _Row {
     required this.amount,
     required this.account,
     required this.note,
+    required this.description,
     required this.category,
     required this.tags,
     required this.events,
@@ -634,6 +696,9 @@ class _Row {
   final Money amount;
   final String account;
   final String note;
+
+  /// The description cell as written (the note may add travel details).
+  final String description;
   final String? category;
   final List<String> tags;
   final List<String> events;
@@ -715,6 +780,7 @@ class _Row {
           ? HkColumns.noAccount
           : get(HkColumns.account),
       note: note,
+      description: get(HkColumns.description),
       category:
           category.isEmpty ||
               category.toLowerCase() == HkColumns.noCategory.toLowerCase()
@@ -812,6 +878,15 @@ class _Row {
     type: TransactionType.adjustment,
     amount: amount,
     account: account,
+  );
+
+  /// A transfer written as one row (#227): money out of [account] to
+  /// [other] when negative, into [account] from [other] when positive.
+  ExchangeRecord oneRowTransfer(String other) => _record(
+    type: TransactionType.transfer,
+    amount: amount.abs(),
+    account: amount.isNegative ? account : other,
+    toAccount: amount.isNegative ? other : account,
   );
 
   /// Joins two transfer rows (either order) into one record.

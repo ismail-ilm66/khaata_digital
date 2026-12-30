@@ -230,12 +230,14 @@ class _HomeViewState extends State<_HomeView> {
                           state: s,
                           layout: layout,
                           // The card sits closer to the shortcuts under it.
+                          // Tighter than other pages (#228, user
+                          // screenshot).
                           gap:
                               section == HomeSection.summary &&
                                   sections.elementAtOrNull(i + 1) ==
                                       HomeSection.quickActions
-                              ? AppSpacing.l
-                              : AppSpacing.xl,
+                              ? AppSpacing.m
+                              : AppSpacing.l,
                         ),
                       ),
                     Center(
@@ -369,6 +371,14 @@ class _HomeViewState extends State<_HomeView> {
   );
 }
 
+/// A text button no taller than a section label (Home's "See all").
+final _compactButton = TextButton.styleFrom(
+  minimumSize: const Size(0, 32),
+  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s),
+  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+  visualDensity: VisualDensity.compact,
+);
+
 /// One of Home's sections, with [gap] under it.
 class _HomeSection extends StatelessWidget {
   const _HomeSection(
@@ -435,6 +445,8 @@ class _HomeSection extends StatelessWidget {
             : TextButton(
                 key: const Key('homeSeeAll'),
                 onPressed: () => context.go(Routes.transactions),
+                // No taller than the label beside it.
+                style: _compactButton,
                 child: Text(l.seeAll),
               ),
         child: s.recent!.isEmpty
@@ -836,7 +848,7 @@ class _SummaryCard extends StatelessWidget {
                   ],
                 ],
               ),
-              SizedBox(height: deep ? AppSpacing.l : AppSpacing.s),
+              SizedBox(height: deep ? AppSpacing.m : AppSpacing.s),
               // Loans are left out, as everywhere money in or out is
               // counted. A long pair wraps rather than cutting off; deep
               // gives each its own column.
@@ -869,9 +881,9 @@ class _SummaryCard extends StatelessWidget {
                 ],
               ),
               if (deep) ...[
-                const SizedBox(height: AppSpacing.l),
-                Divider(height: 1, thickness: 1, color: c.line),
                 const SizedBox(height: AppSpacing.m),
+                Divider(height: 1, thickness: 1, color: c.line),
+                const SizedBox(height: AppSpacing.s),
               ],
               if (overall != null)
                 _Figure(
@@ -1035,7 +1047,10 @@ class _AccountsLayoutButton extends StatelessWidget {
     final l = context.l10n;
     return IconButton(
       key: const Key('accountsLayout'),
-      visualDensity: VisualDensity.compact,
+      // No taller than the label beside it (#228).
+      constraints: const BoxConstraints.tightFor(width: 40, height: 32),
+      padding: EdgeInsets.zero,
+      style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
       tooltip: grid ? l.accountsAsRow : l.accountsAsGrid,
       icon: Icon(
         grid ? AppIcons.accountsRow : AppIcons.accountsGrid,
